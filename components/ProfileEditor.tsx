@@ -24,7 +24,7 @@ export default function ProfileEditor() {
   const [mood, setMood] = useState<Mood>("understand");
   const [saved, setSaved] = useState(false);
 
-  const myExperiences = experiences.filter((e) => ["stars-ramon", "coffee-old-city"].includes(e.id));
+  const myExperiences = experiences.filter((e) => ["stars-ramon", "game-night-beer-sheva"].includes(e.id));
 
   const toggleNeed = (n: NeedId) => {
     setSaved(false);
@@ -32,6 +32,7 @@ export default function ProfileEditor() {
   };
 
   return (
+    <>
     <form
       onSubmit={(e) => {
         e.preventDefault();
@@ -133,6 +134,7 @@ export default function ProfileEditor() {
                 key={n}
                 type="button"
                 aria-pressed={active}
+                title={N.hint}
                 onClick={() => toggleNeed(n)}
                 className={`flex items-center gap-3 rounded-2xl border-2 p-4 text-start font-semibold transition ${
                   active
@@ -179,19 +181,23 @@ export default function ProfileEditor() {
         </div>
       </section>
 
-      <div className="sticky bottom-24 z-20 mt-10 flex items-center gap-4 md:bottom-6">
+      {/* ---------- כפתור שמירה אחד, בסוף הטופס ---------- */}
+      <div className="mt-12 flex flex-col gap-3 border-t border-sand-200 pt-8 sm:flex-row sm:items-center">
         <button
           type="submit"
-          className="rounded-full bg-terracotta-500 px-10 py-4 text-lg font-bold text-white shadow-lg transition hover:bg-terracotta-600"
+          className="w-full rounded-full bg-terracotta-500 px-10 py-4 text-lg font-bold text-white shadow-md transition hover:bg-terracotta-600 sm:w-auto"
         >
-          שמירה
+          שמירת הפרופיל
         </button>
-        {saved && (
-          <p role="status" className="rounded-full bg-olive-100 px-4 py-2 font-semibold text-olive-700">
-            נשמר! ✓
-          </p>
-        )}
+        <p role="status" aria-live="polite" className="text-center sm:text-start">
+          {saved && (
+            <span className="inline-block rounded-full bg-olive-100 px-4 py-2 font-semibold text-olive-700">
+              נשמר! ✓
+            </span>
+          )}
+        </p>
       </div>
+    </form>
 
       {/* ---------- החוויות שלי ---------- */}
       <section aria-labelledby="mine-title" className="mt-14">
@@ -220,6 +226,6 @@ export default function ProfileEditor() {
           ))}
         </ul>
       </section>
-    </form>
+    </>
   );
 }

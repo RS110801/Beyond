@@ -1,11 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Check, RotateCcw, SearchX } from "lucide-react";
+import { Check, MapPin, RotateCcw, SearchX } from "lucide-react";
 import ExperienceCard from "./ExperienceCard";
 import { experiences, getPlace } from "@/lib/data";
-import { CATEGORIES, MOODS, NEEDS, NEED_IDS } from "@/lib/labels";
-import type { Category, Mood, NeedId } from "@/lib/types";
+import { CATEGORIES, MOODS, NEEDS, NEED_IDS, REGIONS, meetsNeed } from "@/lib/labels";
+import type { Category, Mood, NeedId, Region } from "@/lib/types";
 
 function Chip({
   active,
@@ -35,6 +35,7 @@ function Chip({
 export default function ExperienceBrowser({ initialMood }: { initialMood: Mood | null }) {
   const [mood, setMood] = useState<Mood | null>(initialMood);
   const [category, setCategory] = useState<Category | null>(null);
+  const [region, setRegion] = useState<Region | null>(null);
   const [needs, setNeeds] = useState<NeedId[]>([]);
 
   const toggleNeed = (n: NeedId) =>
@@ -45,15 +46,16 @@ export default function ExperienceBrowser({ initialMood }: { initialMood: Mood |
       experiences
         .filter((e) => !mood || e.moods.includes(mood))
         .filter((e) => !category || e.category === category)
+        .filter((e) => !region || getPlace(e.placeId).region === region)
         .filter((e) => {
           const place = getPlace(e.placeId);
-          return needs.every((n) => place.features[n] === "yes");
+          return needs.every((n) => meetsNeed(e, place, n));
         })
         .sort((a, b) => a.date.localeCompare(b.date)),
-    [mood, category, needs],
+    [mood, category, region, needs],
   );
 
-  const hasFilters = mood || category || needs.length > 0;
+  const hasFilters = mood || category || region || needs.length > 0;
 
   return (
     <>
@@ -95,8 +97,26 @@ export default function ExperienceBrowser({ initialMood }: { initialMood: Mood |
         </div>
       </section>
 
+      {/* ---------- אזור ---------- */}
+      <section aria-labelledby="region-filter" className="mt-7">
+        <h2 id="region-filter" className="font-bold text-ink-900">
+          איפה בארץ?
+        </h2>
+        <div className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1 md:mx-0 md:flex-wrap md:px-0">
+          <Chip active={!region} onClick={() => setRegion(null)}>
+            כל הארץ
+          </Chip>
+          {(Object.keys(REGIONS) as Region[]).map((r) => (
+            <Chip key={r} active={region === r} onClick={() => setRegion(region === r ? null : r)}>
+              <MapPin className="h-4 w-4" aria-hidden="true" />
+              {REGIONS[r]}
+            </Chip>
+          ))}
+        </div>
+      </section>
+
       {/* ---------- סוג פעילות ---------- */}
-      <section aria-labelledby="cat-filter" className="mt-7">
+      <section aria-labelledby="cat-filter" className="mt-6">
         <h2 id="cat-filter" className="font-bold text-ink-900">
           סוג פעילות
         </h2>
@@ -131,6 +151,7 @@ export default function ExperienceBrowser({ initialMood }: { initialMood: Mood |
                 key={n}
                 type="button"
                 aria-pressed={active}
+                title={N.hint}
                 onClick={() => toggleNeed(n)}
                 className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2.5 font-medium transition ${
                   active
@@ -161,6 +182,7 @@ export default function ExperienceBrowser({ initialMood }: { initialMood: Mood |
             onClick={() => {
               setMood(null);
               setCategory(null);
+              setRegion(null);
               setNeeds([]);
             }}
             className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 font-medium text-terracotta-600 hover:bg-terracotta-50"

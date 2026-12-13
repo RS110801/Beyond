@@ -3,8 +3,8 @@
 import { useState } from "react";
 import Image from "next/image";
 import { CalendarDays, Check, MapPin, PartyPopper, Users } from "lucide-react";
-import { places } from "@/lib/data";
-import { CATEGORIES, MOODS, NEEDS, NEED_IDS, formatDate } from "@/lib/labels";
+import { HOST_IMAGE_CHOICES, places } from "@/lib/data";
+import { CATEGORIES, MOODS, NEEDS, PLACE_NEED_IDS, REGIONS, formatDate } from "@/lib/labels";
 import type { Category, Mood } from "@/lib/types";
 
 const field =
@@ -21,6 +21,7 @@ export default function CreateExperienceForm() {
   const [capacity, setCapacity] = useState(8);
   const [plusOne, setPlusOne] = useState(true);
   const [description, setDescription] = useState("");
+  const [image, setImage] = useState(HOST_IMAGE_CHOICES[0].src);
   const [done, setDone] = useState(false);
 
   const place = places.find((p) => p.id === placeId)!;
@@ -132,6 +133,37 @@ export default function CreateExperienceForm() {
           </label>
         </fieldset>
 
+        {/* תמונה */}
+        <fieldset className="rounded-3xl border border-sand-200 bg-white p-6">
+          <legend className="px-2 text-xl font-bold text-ink-900">תמונה לחוויה</legend>
+          <p className="text-ink-700">בחרו תמונה שמרגישה כמו החוויה שלכם. (העלאת תמונה משלכם תגיע בקרוב.)</p>
+          <div role="radiogroup" aria-label="בחירת תמונה" className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {HOST_IMAGE_CHOICES.map((img) => {
+              const active = image === img.src;
+              return (
+                <button
+                  key={img.src}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  aria-label={img.alt}
+                  onClick={() => setImage(img.src)}
+                  className={`relative aspect-[4/3] overflow-hidden rounded-2xl ring-offset-2 transition ${
+                    active ? "ring-4 ring-terracotta-500" : "opacity-85 hover:opacity-100"
+                  }`}
+                >
+                  <Image src={img.src} alt="" fill sizes="(min-width: 640px) 180px, 45vw" className="object-cover" />
+                  {active && (
+                    <span className="absolute left-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-terracotta-500 text-white shadow">
+                      <Check className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+
         {/* 2. איפה ומתי */}
         <fieldset className="rounded-3xl border border-sand-200 bg-white p-6">
           <legend className="px-2 text-xl font-bold text-ink-900">2. איפה ומתי?</legend>
@@ -140,7 +172,7 @@ export default function CreateExperienceForm() {
             <select value={placeId} onChange={(e) => setPlaceId(e.target.value)} className={field}>
               {places.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.name}, {p.city}
+                  {p.name}, {p.city} ({REGIONS[p.region]})
                 </option>
               ))}
             </select>
@@ -148,7 +180,7 @@ export default function CreateExperienceForm() {
           <div className="mt-4 rounded-2xl bg-olive-50 p-4">
             <p className="font-semibold text-olive-700">מה הקהילה אומרת על הנגישות שם:</p>
             <ul className="mt-2 flex flex-wrap gap-2">
-              {NEED_IDS.filter((n) => place.features[n] !== "no").map((n) => (
+              {PLACE_NEED_IDS.filter((n) => place.features[n] !== "no").map((n) => (
                 <li
                   key={n}
                   className={`rounded-full px-3 py-1 text-sm font-medium ${
@@ -220,7 +252,7 @@ export default function CreateExperienceForm() {
         <p className="mb-3 font-semibold text-ink-500">ככה זה ייראה:</p>
         <div className="overflow-hidden rounded-3xl bg-white shadow-xl">
           <div className="relative aspect-[4/3]">
-            <Image src={place.image} alt="" fill sizes="380px" className="object-cover" />
+            <Image src={image} alt="" fill sizes="380px" className="object-cover" />
             <span className="absolute right-3 top-3 rounded-full bg-white/95 px-3 py-1.5 text-sm font-semibold">
               {CATEGORIES[category].label}
             </span>

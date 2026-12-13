@@ -1,6 +1,6 @@
 import { Check, Lightbulb, Minus, Star, Users, X } from "lucide-react";
 import { placeScore, verifiedCount } from "@/lib/data";
-import { NEEDS, NEED_IDS } from "@/lib/labels";
+import { NEEDS, PLACE_NEED_IDS } from "@/lib/labels";
 import type { FeatureStatus, Place } from "@/lib/types";
 import RateAccessibility from "./RateAccessibility";
 
@@ -38,13 +38,13 @@ export default function AccessibilityCard({ place }: { place: Place }) {
       </div>
 
       <ul className="grid gap-x-6 gap-y-3 px-6 py-5 sm:grid-cols-2">
-        {NEED_IDS.map((n) => {
+        {PLACE_NEED_IDS.map((n) => {
           const s = STATUS[place.features[n]];
           const NeedIcon = NEEDS[n].icon;
           return (
             <li key={n} className="flex items-center justify-between gap-3">
-              <span className="flex items-center gap-2.5 text-ink-900">
-                <NeedIcon className="h-5 w-5 text-ink-500" aria-hidden="true" />
+              <span className="flex items-center gap-2.5 text-ink-900" title={NEEDS[n].hint}>
+                <NeedIcon className="h-5 w-5 shrink-0 text-ink-500" aria-hidden="true" />
                 {NEEDS[n].label}
               </span>
               <span

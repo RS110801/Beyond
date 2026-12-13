@@ -7,16 +7,27 @@ export type Mood = "live" | "understand" | "talk";
 /** סוג הפעילות */
 export type Category = "nature" | "photo" | "music" | "sport" | "food" | "talk";
 
-/** "מה עוזר לי" – צרכים שהמשתמש מסמן */
-export type NeedId =
+/** אזור בארץ */
+export type Region = "galilee" | "golan" | "haifa" | "telaviv" | "jerusalem" | "negev" | "eilat";
+
+/** "מה עוזר לי" – צרכים שקשורים למקום עצמו */
+export type PlaceNeedId =
   | "wheelchair"
-  | "quiet"
-  | "no_loud"
-  | "seating"
   | "parking"
   | "toilet"
+  | "seating"
   | "shade"
-  | "short_walk";
+  | "short_walk"
+  | "quiet"
+  | "no_loud"
+  | "no_sudden"
+  | "not_crowded"
+  | "service_dog";
+
+/** "מה עוזר לי" – צרכים שקשורים לאופן שבו החוויה מתנהלת */
+export type ExperienceNeedId = "leave_anytime" | "captions" | "transport";
+
+export type NeedId = PlaceNeedId | ExperienceNeedId;
 
 /** כן / חלקית / לא */
 export type FeatureStatus = "yes" | "partial" | "no";
@@ -33,10 +44,11 @@ export interface Place {
   id: string;
   name: string;
   city: string;
+  region: Region;
   address: string;
   image: string;
   about: string;
-  features: Record<NeedId, FeatureStatus>;
+  features: Record<PlaceNeedId, FeatureStatus>;
   tips: string; // טיפ מהקהילה
   reviews: PlaceReview[];
 }
@@ -51,6 +63,18 @@ export interface Host {
   hostedCount: number;
   bio: string;
   story?: string; // מופיע רק אם המארח בחר "כולם" ב"הסיפור שלי"
+}
+
+export type Level = "low" | "medium" | "high";
+
+/** "מה מצפה לך" – כדי שלא יהיו הפתעות */
+export interface WhatToExpect {
+  schedule: { time: string; text: string }[];
+  noise: Level;
+  noiseNote: string;
+  crowd: Level;
+  crowdNote: string;
+  quietCorner: string;
 }
 
 /** טבלת experiences */
@@ -70,9 +94,12 @@ export interface Experience {
   plusOne: boolean;
   price: number; // 0 = חינם
   image: string;
-  gallery: string[];
+  imageAlt: string;
+  gallery: { src: string; alt: string }[];
   description: string;
-  expect: string[];
+  included: string[];
   bring: string[];
   meetingPoint: string;
+  offers: ExperienceNeedId[];
+  expect: WhatToExpect;
 }

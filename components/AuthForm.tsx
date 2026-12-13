@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Eye, EyeOff } from "lucide-react";
-import { IMAGES } from "@/lib/data";
+import { IMG } from "@/lib/data";
 
 const field =
   "mt-1.5 w-full rounded-2xl border border-sand-300 bg-white px-4 py-3.5 text-ink-900 focus:border-terracotta-500";
@@ -25,7 +25,7 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
           <p className="mt-2 text-lg text-ink-700">
             {isSignup
               ? "רק שם, מייל וסיסמה. את כל השאר אפשר להשלים אחר כך, או לא."
-              : "המדבר התגעגע. בואו נמצא את החוויה הבאה."}
+              : "התגעגענו. בואו נמצא את החוויה הבאה."}
           </p>
 
           <form
@@ -109,8 +109,15 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
       </div>
 
       <div className="relative hidden lg:block">
-        <Image src={IMAGES.friendsHills} alt="חברים יושבים מחובקים מול הנוף" fill priority sizes="50vw" className="object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink-900/70 to-transparent" />
+        <Image
+          src={IMG.toast}
+          alt="שלושה חברים מרימים כוסית ומחייכים, אחד מהם בכיסא גלגלים"
+          fill
+          priority
+          sizes="50vw"
+          className="object-cover object-[55%_50%]"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#3a1d10]/80 via-transparent to-transparent" />
         <p className="absolute inset-x-0 bottom-0 p-12 text-3xl font-bold leading-snug text-white">
           &quot;הגעתי לבד. חזרתי הביתה עם שישה חברים חדשים ותמונה של שביל החלב.&quot;
           <span className="mt-3 block text-lg font-medium text-white/85">שני, משתתפת מבאר שבע</span>

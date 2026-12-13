@@ -2,9 +2,13 @@ import {
   Accessibility,
   Armchair,
   Bath,
+  Bus,
   Camera,
+  Captions,
   Car,
   Coffee,
+  Dog,
+  DoorOpen,
   Feather,
   Footprints,
   HeartHandshake,
@@ -14,11 +18,13 @@ import {
   Sparkles,
   Trophy,
   Umbrella,
+  Users,
   UtensilsCrossed,
   VolumeX,
+  ZapOff,
   type LucideIcon,
 } from "lucide-react";
-import type { Category, Mood, NeedId } from "./types";
+import type { Category, Experience, Level, Mood, NeedId, Place, PlaceNeedId, Region } from "./types";
 
 export const MOODS: Record<
   Mood,
@@ -29,21 +35,21 @@ export const MOODS: Record<
     short: "לצאת לחיות",
     description: "אוויר, נוף, קצת אדרנלין. בא לי לעשות משהו.",
     icon: Sparkles,
-    image: "https://images.unsplash.com/photo-1511988617509-a57c8a288659",
+    image: "https://images.unsplash.com/photo-1787926534838-0934c2a04e11",
   },
   understand: {
     label: "מישהו שמבין",
     short: "מישהו שמבין",
     description: "להיות עם אנשים שעברו משהו דומה. בלי להסביר.",
     icon: HeartHandshake,
-    image: "https://images.unsplash.com/photo-1491438590914-bc09fcaaf77a",
+    image: "https://images.unsplash.com/photo-1781552100479-3477d78d6e82",
   },
   talk: {
     label: "רק לדבר",
     short: "רק לדבר",
     description: "קפה, שיחה טובה, ואולי צחוק אחד או שניים.",
     icon: MessageCircle,
-    image: "https://images.unsplash.com/photo-1543269865-cbf427effbad",
+    image: "https://images.unsplash.com/photo-1569937715499-e7b9f4c8d847",
   },
 };
 
@@ -56,16 +62,55 @@ export const CATEGORIES: Record<Category, { label: string; icon: LucideIcon }> =
   talk: { label: "קפה ושיחות", icon: Coffee },
 };
 
-export const NEEDS: Record<NeedId, { label: string; icon: LucideIcon }> = {
-  wheelchair: { label: "נגיש לכיסא גלגלים", icon: Accessibility },
-  quiet: { label: "מקום שקט", icon: Feather },
-  no_loud: { label: "בלי רעשים חזקים", icon: VolumeX },
-  seating: { label: "יש איפה לשבת", icon: Armchair },
-  parking: { label: "חניה קרובה", icon: Car },
-  toilet: { label: "שירותים נגישים", icon: Bath },
-  shade: { label: "צל ומחסה", icon: Umbrella },
-  short_walk: { label: "מעט הליכה", icon: Footprints },
+export const REGIONS: Record<Region, string> = {
+  galilee: "הגליל",
+  golan: "הגולן",
+  haifa: "חיפה והסביבה",
+  telaviv: "תל אביב",
+  jerusalem: "ירושלים",
+  negev: "באר שבע והנגב",
+  eilat: "אילת",
 };
+
+/** "מה עוזר לי". hint = ההסבר שמופיע כשעוברים עם העכבר */
+export const NEEDS: Record<NeedId, { label: string; hint: string; icon: LucideIcon }> = {
+  wheelchair: { label: "נגיש לכיסא גלגלים", hint: "שבילים, כניסות ומעברים שמתאימים לכיסא גלגלים", icon: Accessibility },
+  parking: { label: "חניה קרובה", hint: "חניית נכים או חניה במרחק קצר מהמפגש", icon: Car },
+  toilet: { label: "שירותים נגישים", hint: "שירותים מותאמים במקום או ממש קרוב", icon: Bath },
+  seating: { label: "יש איפה לשבת", hint: "ספסלים או כיסאות לאורך כל החוויה", icon: Armchair },
+  shade: { label: "צל ומחסה", hint: "יש איפה להסתתר משמש או מרוח", icon: Umbrella },
+  short_walk: { label: "מעט הליכה", hint: "מרחקי הליכה קצרים, בלי עליות קשות", icon: Footprints },
+  quiet: { label: "מקום שקט", hint: "סביבה רגועה, בלי המולה", icon: Feather },
+  no_loud: { label: "בלי רעשים חזקים", hint: "בלי מוזיקה רועשת או רמקולים", icon: VolumeX },
+  no_sudden: { label: "בלי רעשים פתאומיים", hint: "בלי זיקוקים, פיצוצים או רעשים מפתיעים", icon: ZapOff },
+  not_crowded: { label: "לא צפוף", hint: "מקום מרווח, בלי דוחק של אנשים", icon: Users },
+  service_dog: { label: "כלב שירות/טיפולי מתקבל בברכה", hint: "אפשר להגיע עם כלב שירות או כלב טיפולי", icon: Dog },
+  leave_anytime: { label: "אפשר לצאת באמצע", hint: "אפשר ללכת מתי שרוצים, בלי להסביר לאף אחד", icon: DoorOpen },
+  captions: { label: "כתוביות או שפת סימנים", hint: "יש כתוביות, מתורגמן/ית לשפת סימנים או הסבר כתוב", icon: Captions },
+  transport: { label: "הסעה", hint: "יש הסעה מאורגנת לחוויה וחזרה", icon: Bus },
+};
+
+export const PLACE_NEED_IDS: PlaceNeedId[] = [
+  "wheelchair",
+  "parking",
+  "toilet",
+  "seating",
+  "shade",
+  "short_walk",
+  "quiet",
+  "no_loud",
+  "no_sudden",
+  "not_crowded",
+  "service_dog",
+];
+
+/** האם החוויה עונה על צורך מסוים (לפי המקום או לפי מה שהמארח מציע) */
+export function meetsNeed(e: Experience, place: Place, n: NeedId) {
+  if (n === "leave_anytime" || n === "captions" || n === "transport") return e.offers.includes(n);
+  return place.features[n] === "yes";
+}
+
+export const LEVELS: Record<Level, string> = { low: "נמוכה", medium: "בינונית", high: "גבוהה" };
 
 export const NEED_IDS = Object.keys(NEEDS) as NeedId[];
 

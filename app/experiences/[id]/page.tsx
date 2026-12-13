@@ -8,15 +8,36 @@ import {
   CalendarDays,
   Check,
   Clock,
+  Feather,
   MapPin,
   Backpack,
   Users,
+  Volume2,
 } from "lucide-react";
 import AccessibilityCard from "@/components/AccessibilityCard";
 import JoinPanel from "@/components/JoinPanel";
 import ExperienceCard from "@/components/ExperienceCard";
 import { experiences, getExperience, getHost, getPlace } from "@/lib/data";
-import { CATEGORIES, MOODS, formatDate } from "@/lib/labels";
+import { CATEGORIES, LEVELS, MOODS, NEEDS, REGIONS, formatDate } from "@/lib/labels";
+import type { Level } from "@/lib/types";
+
+const LEVEL_STYLE: Record<Level, string> = {
+  low: "bg-olive-100 text-olive-700",
+  medium: "bg-sunset-100 text-terracotta-700",
+  high: "bg-terracotta-100 text-terracotta-700",
+};
+
+/** פס של 3 נקודות שמראה רמה */
+function LevelDots({ level }: { level: Level }) {
+  const n = level === "low" ? 1 : level === "medium" ? 2 : 3;
+  return (
+    <span className="flex gap-1" aria-hidden="true">
+      {[1, 2, 3].map((i) => (
+        <span key={i} className={`h-2.5 w-6 rounded-full ${i <= n ? "bg-terracotta-500" : "bg-sand-200"}`} />
+      ))}
+    </span>
+  );
+}
 
 export function generateStaticParams() {
   return experiences.map((e) => ({ id: e.id }));
@@ -45,7 +66,7 @@ export default async function ExperiencePage({ params }: { params: Promise<{ id:
     .slice(0, 4);
 
   return (
-    <div className="mx-auto max-w-7xl px-5 pt-24 md:px-8">
+    <div className="mx-auto max-w-7xl px-5 pb-24 pt-24 md:px-8 lg:pb-0">
       <Link
         href="/experiences"
         className="inline-flex items-center gap-1.5 rounded-full py-2 pe-3 font-medium text-ink-700 hover:text-terracotta-600"
@@ -70,18 +91,18 @@ export default async function ExperiencePage({ params }: { params: Promise<{ id:
         <h1 className="mt-3 text-3xl font-extrabold leading-tight text-ink-900 md:text-5xl">{e.title}</h1>
         <p className="mt-2 flex items-center gap-1.5 text-lg text-ink-700">
           <MapPin className="h-5 w-5 shrink-0" aria-hidden="true" />
-          {place.name}, {place.city}
+          {place.name}, {place.city} · {REGIONS[place.region]}
         </p>
       </header>
 
       {/* ---------- גלריה ---------- */}
       <div className="mt-6 grid h-[46vh] min-h-72 grid-cols-4 grid-rows-2 gap-2 overflow-hidden rounded-[2rem] md:h-[58vh]">
         <div className="relative col-span-4 row-span-2 md:col-span-3">
-          <Image src={e.image} alt={e.title} fill priority sizes="(min-width: 768px) 75vw, 100vw" className="object-cover" />
+          <Image src={e.image} alt={e.imageAlt} fill priority sizes="(min-width: 768px) 75vw, 100vw" className="object-cover" />
         </div>
-        {e.gallery.map((g, i) => (
-          <div key={g} className="relative hidden md:block">
-            <Image src={g} alt={`תמונה נוספת ${i + 1}`} fill sizes="25vw" className="object-cover" />
+        {e.gallery.map((g) => (
+          <div key={g.src} className="relative hidden md:block">
+            <Image src={g.src} alt={g.alt} fill sizes="25vw" className="object-cover" />
           </div>
         ))}
       </div>
@@ -151,9 +172,9 @@ export default async function ExperiencePage({ params }: { params: Promise<{ id:
             <p className="mt-3 text-lg leading-relaxed text-ink-700">{e.description}</p>
             <div className="mt-6 grid gap-6 sm:grid-cols-2">
               <div>
-                <h3 className="font-bold text-ink-900">מה מחכה לכם</h3>
+                <h3 className="font-bold text-ink-900">מה כלול</h3>
                 <ul className="mt-2 space-y-2">
-                  {e.expect.map((x) => (
+                  {e.included.map((x) => (
                     <li key={x} className="flex gap-2 text-ink-700">
                       <Check className="mt-1 h-4 w-4 shrink-0 text-olive-600" aria-hidden="true" />
                       {x}
@@ -180,6 +201,87 @@ export default async function ExperiencePage({ params }: { params: Promise<{ id:
                 {e.meetingPoint}
               </span>
             </p>
+          </section>
+
+          {/* ---------- מה מצפה לך ---------- */}
+          <section aria-labelledby="expect-title" className="rounded-3xl border border-sand-200 bg-white p-6">
+            <h2 id="expect-title" className="text-2xl font-bold text-ink-900">
+              מה מצפה לך
+            </h2>
+            <p className="mt-1 text-ink-700">ככה זה ייראה, שלב אחרי שלב. בלי הפתעות.</p>
+
+            <ol className="relative mt-5 space-y-4 border-s-2 border-sand-200 ps-6">
+              {e.expect.schedule.map((step) => (
+                <li key={step.time + step.text} className="relative">
+                  <span
+                    className="absolute -start-[31px] top-1.5 h-3.5 w-3.5 rounded-full border-2 border-white bg-terracotta-500"
+                    aria-hidden="true"
+                  />
+                  <span className="font-bold text-terracotta-600" dir="ltr">
+                    {step.time}
+                  </span>
+                  <span className="ms-3 text-ink-900">{step.text}</span>
+                </li>
+              ))}
+            </ol>
+
+            <dl className="mt-6 grid gap-4 sm:grid-cols-2">
+              <div className="rounded-2xl bg-sand-50 p-4">
+                <dt className="flex flex-wrap items-center justify-between gap-2 font-semibold text-ink-900">
+                  <span className="flex items-center gap-2">
+                    <Volume2 className="h-5 w-5 text-ink-500" aria-hidden="true" />
+                    רמת רעש
+                  </span>
+                  <span className="flex items-center gap-2">
+                    <LevelDots level={e.expect.noise} />
+                    <span className={`rounded-full px-2.5 py-0.5 text-sm ${LEVEL_STYLE[e.expect.noise]}`}>
+                      {LEVELS[e.expect.noise]}
+                    </span>
+                  </span>
+                </dt>
+                <dd className="mt-2 text-ink-700">{e.expect.noiseNote}</dd>
+              </div>
+              <div className="rounded-2xl bg-sand-50 p-4">
+                <dt className="flex flex-wrap items-center justify-between gap-2 font-semibold text-ink-900">
+                  <span className="flex items-center gap-2">
+                    <Users className="h-5 w-5 text-ink-500" aria-hidden="true" />
+                    כמה צפוף
+                  </span>
+                  <span className="flex items-center gap-2">
+                    <LevelDots level={e.expect.crowd} />
+                    <span className={`rounded-full px-2.5 py-0.5 text-sm ${LEVEL_STYLE[e.expect.crowd]}`}>
+                      {LEVELS[e.expect.crowd]}
+                    </span>
+                  </span>
+                </dt>
+                <dd className="mt-2 text-ink-700">{e.expect.crowdNote}</dd>
+              </div>
+              <div className="rounded-2xl bg-olive-50 p-4 sm:col-span-2">
+                <dt className="flex items-center gap-2 font-semibold text-olive-700">
+                  <Feather className="h-5 w-5" aria-hidden="true" />
+                  פינה שקטה, אם צריך הפסקה
+                </dt>
+                <dd className="mt-1 text-ink-900">{e.expect.quietCorner}</dd>
+              </div>
+            </dl>
+
+            {e.offers.length > 0 && (
+              <ul className="mt-5 flex flex-wrap gap-2" aria-label="מה החוויה מציעה">
+                {e.offers.map((n) => {
+                  const N = NEEDS[n];
+                  return (
+                    <li
+                      key={n}
+                      title={N.hint}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-sky-100 px-3 py-1.5 font-medium text-sky-700"
+                    >
+                      <N.icon className="h-4 w-4" aria-hidden="true" />
+                      {N.label}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
           </section>
 
           {/* ---------- כרטיס נגישות ---------- */}
