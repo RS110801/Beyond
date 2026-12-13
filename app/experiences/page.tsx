@@ -1,0 +1,24 @@
+import type { Metadata } from "next";
+import ExperienceBrowser from "@/components/ExperienceBrowser";
+import type { Mood } from "@/lib/types";
+
+export const metadata: Metadata = { title: "חוויות בנגב" };
+
+export default async function ExperiencesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ mood?: string }>;
+}) {
+  const { mood } = await searchParams;
+  const initialMood = (["live", "understand", "talk"].includes(mood ?? "") ? mood : null) as Mood | null;
+
+  return (
+    <div className="mx-auto max-w-7xl px-5 pt-28 md:px-8">
+      <h1 className="text-4xl font-extrabold text-ink-900 md:text-5xl">חוויות בנגב</h1>
+      <p className="mt-2 text-lg text-ink-700">
+        מה בא לך היום? בוחרים מצב רוח ומה עוזר לך, ואנחנו נראה רק מה שמתאים.
+      </p>
+      <ExperienceBrowser initialMood={initialMood} />
+    </div>
+  );
+}

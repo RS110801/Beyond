@@ -1,0 +1,18 @@
+# ספריות שמתקינים מחדש בכל מחשב
+/node_modules
+
+# קבצי בנייה
+/.next/
+/out/
+/build
+*.tsbuildinfo
+next-env.d.ts
+
+# מפתחות סודיים – לעולם לא עולים ל-GitHub!
+.env
+.env*.local
+
+# שונות
+.DS_Store
+*.log
+.vercel

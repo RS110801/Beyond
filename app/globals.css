@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+/* ===== פלטת הצבעים של הנגב ===== */
+@theme {
+  --font-sans: var(--font-heebo), "Assistant", system-ui, sans-serif;
+
+  /* חול */
+  --color-sand-50: #fbf7f1;
+  --color-sand-100: #f5ede0;
+  --color-sand-200: #eadbc4;
+  --color-sand-300: #dcc3a0;
+
+  /* טרקוטה – הצבע הראשי לכפתורים */
+  --color-terracotta-50: #fbefe9;
+  --color-terracotta-100: #f6dccf;
+  --color-terracotta-500: #b4532f;
+  --color-terracotta-600: #9c4426;
+  --color-terracotta-700: #7f361e;
+
+  /* כתום של שקיעה – לקישוטים */
+  --color-sunset-100: #fde6d3;
+  --color-sunset-300: #f7c873;
+  --color-sunset-400: #f08a4b;
+  --color-sunset-500: #e2702f;
+
+  /* ירוק זית */
+  --color-olive-50: #f4f5ec;
+  --color-olive-100: #e8ebd7;
+  --color-olive-600: #5f6b3a;
+  --color-olive-700: #4a5430;
+
+  /* שמיים בהירים */
+  --color-sky-50: #f1f7fb;
+  --color-sky-100: #e2eff6;
+  --color-sky-300: #a9cfe3;
+  --color-sky-700: #2f6a8a;
+
+  /* טקסט – חום כהה וחם במקום שחור */
+  --color-ink-900: #2b211b;
+  --color-ink-700: #4f4239;
+  --color-ink-500: #6f6055;
+
+  --animate-fade-up: fade-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+/* טקסט קצת יותר גדול מהרגיל – נוח יותר לקריאה */
+html {
+  font-size: 106.25%;
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-sand-50);
+  color: var(--color-ink-900);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* מסגרת ברורה כשמנווטים עם מקלדת */
+:focus-visible {
+  outline: 3px solid var(--color-sky-700);
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+
+/* מי שביקש פחות תנועה במחשב – לא יקבל אנימציות */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* פס גלילה אופקי בלי פס נראה */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

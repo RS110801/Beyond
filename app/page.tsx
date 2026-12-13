@@ -1,0 +1,311 @@
+import Image from "next/image";
+import Link from "next/link";
+import {
+  ArrowLeft,
+  BadgeCheck,
+  Check,
+  EyeOff,
+  HeartHandshake,
+  Quote,
+  ShieldCheck,
+  UserPlus,
+  Users,
+} from "lucide-react";
+import ExperienceCard from "@/components/ExperienceCard";
+import { IMAGES, experiences, getHost } from "@/lib/data";
+import { MOODS } from "@/lib/labels";
+import type { Mood } from "@/lib/types";
+
+export default function HomePage() {
+  const upcoming = [...experiences].sort((a, b) => a.date.localeCompare(b.date)).slice(0, 8);
+  const amit = getHost("amit");
+
+  return (
+    <>
+      {/* ============ HERO ============ */}
+      <section className="relative isolate flex min-h-[92vh] items-end overflow-hidden">
+        <Image
+          src={IMAGES.hero}
+          alt="קבוצת חברים מחובקים מול שקיעה על גבעה"
+          fill
+          priority
+          sizes="100vw"
+          className="-z-10 object-cover"
+        />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink-900/85 via-ink-900/35 to-ink-900/20" />
+
+        <div className="mx-auto w-full max-w-7xl px-5 pb-14 pt-32 md:px-8 md:pb-20">
+          <p className="animate-fade-up inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-1.5 font-medium text-white backdrop-blur-md">
+            <span className="h-2 w-2 rounded-full bg-sunset-300" aria-hidden="true" />
+            עכשיו בבאר שבע ובנגב
+          </p>
+          <h1 className="animate-fade-up mt-5 max-w-3xl text-5xl font-extrabold leading-[1.05] text-white [animation-delay:80ms] md:text-7xl">
+            לצאת לחיות,
+            <br />
+            <span className="text-sunset-300">בתנאים שלך.</span>
+          </h1>
+          <p className="animate-fade-up mt-5 max-w-xl text-xl leading-relaxed text-white/90 [animation-delay:160ms] md:text-2xl">
+            טיולים, צילום, הופעות וספורט בקבוצות קטנות, במקומות שבאמת נגישים. עם אנשים שבאים ליהנות, כמוך.
+          </p>
+
+          {/* ---------- מה בא לך היום? ---------- */}
+          <div className="animate-fade-up mt-10 [animation-delay:240ms]">
+            <h2 className="text-2xl font-bold text-white">מה בא לך היום?</h2>
+            <ul className="mt-4 grid gap-3 sm:grid-cols-3 md:gap-4">
+              {(Object.keys(MOODS) as Mood[]).map((m) => {
+                const mood = MOODS[m];
+                return (
+                  <li key={m}>
+                    <Link
+                      href={`/experiences?mood=${m}`}
+                      className="group flex items-center gap-4 rounded-3xl bg-white/95 p-3 pe-5 shadow-lg backdrop-blur transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-2xl"
+                    >
+                      <span className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl">
+                        <Image
+                          src={mood.image}
+                          alt=""
+                          fill
+                          sizes="80px"
+                          className="object-cover transition-transform duration-500 group-hover:scale-110"
+                        />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-center gap-1.5 text-lg font-bold text-ink-900">
+                          <mood.icon className="h-5 w-5 text-terracotta-500" aria-hidden="true" />
+                          {mood.label}
+                        </span>
+                        <span className="mt-0.5 block text-sm leading-snug text-ink-700">
+                          {mood.description}
+                        </span>
+                      </span>
+                      <ArrowLeft
+                        className="h-5 w-5 shrink-0 text-ink-500 transition-transform group-hover:-translate-x-1 group-hover:text-terracotta-500"
+                        aria-hidden="true"
+                      />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* ============ קורה בקרוב ============ */}
+      <section className="mx-auto max-w-7xl px-5 pt-20 md:px-8" aria-labelledby="upcoming-title">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <h2 id="upcoming-title" className="text-3xl font-extrabold text-ink-900 md:text-4xl">
+              קורה בקרוב בנגב
+            </h2>
+            <p className="mt-2 text-lg text-ink-700">קבוצות של 6-12 אנשים. נשארו עוד מקומות.</p>
+          </div>
+          <Link
+            href="/experiences"
+            className="hidden shrink-0 items-center gap-1.5 rounded-full px-4 py-2 font-semibold text-terracotta-600 hover:bg-terracotta-50 sm:inline-flex"
+          >
+            לכל החוויות
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+        <ul className="no-scrollbar -mx-5 mt-8 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-4 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 lg:grid-cols-4">
+          {upcoming.map((e, i) => (
+            <li key={e.id} className="w-[78%] shrink-0 snap-start sm:w-[45%] md:w-auto">
+              <ExperienceCard experience={e} priority={i < 2} />
+            </li>
+          ))}
+        </ul>
+        <Link
+          href="/experiences"
+          className="mt-4 flex items-center justify-center gap-1.5 rounded-full border-2 border-ink-900 py-3 font-semibold sm:hidden"
+        >
+          לכל החוויות
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+        </Link>
+      </section>
+
+      {/* ============ איך זה עובד ============ */}
+      <section className="mx-auto max-w-7xl px-5 pt-24 md:px-8" aria-labelledby="how-title">
+        <div className="grid items-center gap-12 lg:grid-cols-2">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] shadow-xl lg:aspect-[5/6]">
+            <Image
+              src={IMAGES.hikers}
+              alt="חברים מטיילים ביחד בין סלעים ומחייכים"
+              fill
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              className="object-cover"
+            />
+          </div>
+          <div>
+            <h2 id="how-title" className="text-3xl font-extrabold text-ink-900 md:text-4xl">
+              פשוט לצאת. בלי להסביר כלום.
+            </h2>
+            <p className="mt-3 text-lg leading-relaxed text-ink-700">
+              אנחנו לא אפליקציית היכרויות. החוויה במרכז, לא הפרצופים. בוחרים מה בא לכם, ואנחנו דואגים לכל השאר.
+            </p>
+            <ol className="mt-8 space-y-6">
+              {[
+                {
+                  t: "בוחרים מצב רוח",
+                  d: "לצאת לחיות, מישהו שמבין, או רק לדבר. אנחנו מראים רק חוויות שמתאימות לרגע.",
+                },
+                {
+                  t: "מסמנים מה עוזר לכם",
+                  d: "מקום שקט? חניה קרובה? כיסא גלגלים? כל מקום מגיע עם כרטיס נגישות שהקהילה בדקה.",
+                },
+                {
+                  t: "מצטרפים, אפשר עם פלוס אחד",
+                  d: "קבוצה קטנה, מארח שמכיר את המקום, ואפשר להביא חבר או בן משפחה.",
+                },
+              ].map((s, i) => (
+                <li key={s.t} className="flex gap-4">
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-terracotta-500 text-xl font-extrabold text-white">
+                    {i + 1}
+                  </span>
+                  <div>
+                    <h3 className="text-xl font-bold text-ink-900">{s.t}</h3>
+                    <p className="mt-1 text-lg leading-relaxed text-ink-700">{s.d}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      {/* ============ נגישות שהקהילה בדקה ============ */}
+      <section className="mx-auto max-w-7xl px-5 pt-24 md:px-8" aria-labelledby="verified-title">
+        <div className="relative isolate overflow-hidden rounded-[2rem] bg-ink-900">
+          <Image
+            src={IMAGES.canyon}
+            alt=""
+            fill
+            sizes="100vw"
+            className="-z-10 object-cover opacity-45"
+          />
+          <div className="grid items-center gap-10 p-8 md:p-14 lg:grid-cols-2">
+            <div>
+              <h2 id="verified-title" className="text-3xl font-extrabold text-white md:text-4xl">
+                &quot;נגיש&quot; זה לא רק שלט.
+              </h2>
+              <p className="mt-4 text-lg leading-relaxed text-white/90">
+                לכל מקום יש כרטיס נגישות שאנשים מהקהילה מאמתים אחרי שהיו שם. מה באמת נגיש, מה רק חלקית, ומה כדאי לדעת לפני שיוצאים.
+              </p>
+              <Link
+                href="/experiences/sunset-ramon#a11y-title"
+                className="mt-7 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 font-semibold text-ink-900 transition hover:bg-sand-100"
+              >
+                לראות כרטיס נגישות לדוגמה
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+            <div className="rounded-3xl bg-white/95 p-6 shadow-2xl backdrop-blur" aria-hidden="true">
+              <p className="text-lg font-bold text-ink-900">טיילת שפת המכתש, מצפה רמון</p>
+              <p className="mt-1 text-sm text-ink-500">32 אנשים אימתו · ★ 4.5</p>
+              <ul className="mt-4 space-y-2.5">
+                {["נגיש לכיסא גלגלים", "שירותים נגישים", "חניה קרובה", "מקום שקט"].map((t) => (
+                  <li key={t} className="flex items-center justify-between">
+                    <span className="text-ink-900">{t}</span>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-olive-100 px-2.5 py-0.5 text-sm font-semibold text-olive-700">
+                      <Check className="h-3.5 w-3.5" /> כן
+                    </span>
+                  </li>
+                ))}
+                <li className="flex items-center justify-between">
+                  <span className="text-ink-900">צל ומחסה</span>
+                  <span className="rounded-full bg-sunset-100 px-2.5 py-0.5 text-sm font-semibold text-terracotta-700">
+                    חלקית
+                  </span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ============ ממטופל למארח ============ */}
+      <section className="mx-auto max-w-7xl px-5 pt-24 md:px-8" aria-labelledby="host-title">
+        <div className="grid items-center gap-10 rounded-[2rem] bg-sand-100 p-8 md:grid-cols-[auto_1fr] md:p-12">
+          <div className="relative mx-auto h-44 w-44 overflow-hidden rounded-full ring-8 ring-white md:h-56 md:w-56">
+            <Image src={amit.avatar} alt={`תמונה של ${amit.name}`} fill sizes="224px" className="object-cover" />
+          </div>
+          <div>
+            <p className="font-semibold text-terracotta-600">ממשתתף למארח</p>
+            <h2 id="host-title" className="mt-1 text-3xl font-extrabold text-ink-900 md:text-4xl">
+              יש לך משהו שאת/ה אוהב/ת? תוביל/י את זה.
+            </h2>
+            <blockquote className="mt-5 flex gap-3 text-xl leading-relaxed text-ink-700">
+              <Quote className="mt-1 h-6 w-6 shrink-0 -scale-x-100 text-sunset-400" aria-hidden="true" />
+              <p>
+                הגעתי ל-BEYOND כמשתתף בסדנת צילום. היום אני מארח שתיים בחודש, וזה החלק הכי טוב בשבוע שלי.
+                <span className="mt-2 block text-base font-semibold text-ink-900">
+                  {amit.name}, מארח צילום בבאר שבע
+                </span>
+              </p>
+            </blockquote>
+            <Link
+              href="/host/new"
+              className="mt-7 inline-flex items-center gap-2 rounded-full bg-terracotta-500 px-6 py-3 font-semibold text-white shadow-sm transition hover:bg-terracotta-600"
+            >
+              ליצור חוויה משלי
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* ============ בטיחות ופרטיות ============ */}
+      <section className="mx-auto max-w-7xl px-5 pt-24 md:px-8" aria-labelledby="safety-title">
+        <h2 id="safety-title" className="text-center text-3xl font-extrabold text-ink-900 md:text-4xl">
+          בטוח, נעים, ובקצב שלך
+        </h2>
+        <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            { icon: Users, t: "מפגש ראשון בקבוצה", d: "תמיד. אף פעם לא אחד על אחד בפעם הראשונה." },
+            { icon: BadgeCheck, t: "משתמשים מאומתים", d: "תג כחול למי שאימת זהות. המארחים שלנו מאומתים." },
+            { icon: EyeOff, t: "הסיפור שלך, שלך", d: "את/ה מחליט/ה מי יודע מה קרה לך. אפשר גם אף אחד." },
+            { icon: UserPlus, t: "פלוס אחד", d: "אפשר להצטרף עם חבר, בן משפחה או מלווה." },
+          ].map(({ icon: Icon, t, d }) => (
+            <li key={t} className="rounded-3xl border border-sand-200 bg-white p-6 transition hover:-translate-y-1 hover:shadow-lg">
+              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-sky-100 text-sky-700">
+                <Icon className="h-6 w-6" aria-hidden="true" />
+              </span>
+              <h3 className="mt-4 text-lg font-bold text-ink-900">{t}</h3>
+              <p className="mt-1.5 leading-relaxed text-ink-700">{d}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* ============ קריאה לפעולה ============ */}
+      <section className="mx-auto max-w-7xl px-5 pt-24 md:px-8">
+        <div className="relative isolate overflow-hidden rounded-[2rem] px-8 py-16 text-center md:py-24">
+          <Image src={IMAGES.dunesOrange} alt="" fill sizes="100vw" className="-z-10 object-cover" />
+          <div className="absolute inset-0 -z-10 bg-terracotta-700/60" />
+          <HeartHandshake className="mx-auto h-12 w-12 text-sunset-300" aria-hidden="true" />
+          <h2 className="mx-auto mt-4 max-w-2xl text-3xl font-extrabold text-white md:text-5xl">
+            המדבר מחכה. וגם אנחנו.
+          </h2>
+          <p className="mx-auto mt-4 max-w-lg text-lg text-white/90">
+            הרשמה לוקחת דקה. אפשר לדלג על כל מה שלא בא לך לספר.
+          </p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Link
+              href="/signup"
+              className="rounded-full bg-white px-7 py-3.5 text-lg font-bold text-terracotta-700 shadow-lg transition hover:scale-[1.03]"
+            >
+              בואו נתחיל
+            </Link>
+            <Link
+              href="/experiences"
+              className="inline-flex items-center gap-2 rounded-full border-2 border-white px-7 py-3.5 text-lg font-semibold text-white transition hover:bg-white/10"
+            >
+              <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+              קודם רק להציץ
+            </Link>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
