@@ -7,6 +7,8 @@ import { HOST_IMAGE_CHOICES, places } from "@/lib/data";
 import { CATEGORIES, MOODS, NEEDS, PLACE_NEED_IDS, REGIONS, formatDate } from "@/lib/labels";
 import type { Category, Mood } from "@/lib/types";
 import { useAddr } from "./Addr";
+import { VerifyNotice } from "./VerificationBadge";
+import { useMyProfile } from "@/lib/my-profile";
 
 const field =
   "mt-1.5 w-full rounded-2xl border border-sand-300 bg-white px-4 py-3 text-ink-900 placeholder:text-ink-500/70 focus:border-terracotta-500";
@@ -14,6 +16,8 @@ const field =
 /** טופס יצירת חוויה. בשלב 4 זה יישמר בטבלת experiences */
 export default function CreateExperienceForm() {
   const a = useAddr();
+  const [me] = useMyProfile();
+  const [needVerify, setNeedVerify] = useState(false);
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState<Category>("nature");
   const [moods, setMoods] = useState<Mood[]>(["live"]);
@@ -55,6 +59,10 @@ export default function CreateExperienceForm() {
         className="space-y-8"
         onSubmit={(e) => {
           e.preventDefault();
+          if (me.verification !== "verified") {
+            setNeedVerify(true);
+            return;
+          }
           setDone(true);
           window.scrollTo({ top: 0, behavior: "smooth" });
         }}
@@ -245,6 +253,7 @@ export default function CreateExperienceForm() {
         >
           פרסום החוויה
         </button>
+        {needVerify && me.verification !== "verified" && <VerifyNotice status={me.verification} action="תארח/י חוויה" />}
       </form>
 
       {/* ---------- תצוגה מקדימה ---------- */}

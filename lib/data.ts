@@ -17,6 +17,7 @@ export const IMG = {
   familyHike: local("galilee-family-hike"),
   campfire: local("desert-campfire"),
   labrador: local("labrador-yarkon-park"),
+  brotherDog: local("brother-dog"), // תמונה אמיתית: בחור עם הכלבה שלו באוטו
   // מקומות בישראל (Unsplash)
   ramonCliffs: u("1652813720491-c85135e2a665"),
   ramonRed: u("1624946905412-8e325fb66e6d"),
@@ -592,7 +593,6 @@ export const experiences: Experience[] = [
     capacity: 10,
     joined: 6,
     plusOne: true,
-    price: 0,
     image: IMG.ramonFriends,
     imageAlt: "חברים מחובקים על שפת מכתש רמון בשקיעה, אחד בכיסא גלגלים ואחת עם פרוטזה",
     gallery: [
@@ -634,7 +634,6 @@ export const experiences: Experience[] = [
     capacity: 8,
     joined: 5,
     plusOne: true,
-    price: 0,
     image: IMG.ramonStars,
     imageAlt: "שובל כוכבים מעל צוקי המכתש בלילה",
     gallery: [
@@ -676,7 +675,6 @@ export const experiences: Experience[] = [
     capacity: 12,
     joined: 9,
     plusOne: true,
-    price: 0,
     image: IMG.basketball,
     imageAlt: "שחקנים ושחקניות בכיסאות גלגלים זורקים לסל באולם ספורט",
     gallery: [],
@@ -714,7 +712,6 @@ export const experiences: Experience[] = [
     capacity: 10,
     joined: 4,
     plusOne: true,
-    price: 49,
     image: IMG.eilatObservatory,
     imageAlt: "המצפה התת־ימי בתוך מפרץ אילת",
     gallery: [
@@ -755,7 +752,6 @@ export const experiences: Experience[] = [
     capacity: 8,
     joined: 4,
     plusOne: true,
-    price: 0,
     image: IMG.jerusalemGold,
     imageAlt: "חומות העיר העתיקה באור זהב",
     gallery: [
@@ -795,7 +791,6 @@ export const experiences: Experience[] = [
     capacity: 6,
     joined: 4,
     plusOne: true,
-    price: 89,
     image: IMG.concert,
     imageAlt: "קהל מול במה מוארת בהופעה",
     gallery: [
@@ -835,7 +830,6 @@ export const experiences: Experience[] = [
     capacity: 10,
     joined: 6,
     plusOne: true,
-    price: 0,
     image: IMG.beachChairs,
     imageAlt: "כיסאות חוף נגישים עם גלגלים גדולים, מתחת לסוכך קש",
     gallery: [
@@ -876,7 +870,6 @@ export const experiences: Experience[] = [
     capacity: 8,
     joined: 3,
     plusOne: true,
-    price: 0,
     image: IMG.yarkonRiver,
     imageAlt: "נחל הירקון בין עצי אקליפטוס",
     gallery: [{ src: IMG.yarkonLake, alt: "האגם בפארק הירקון" }],
@@ -914,7 +907,6 @@ export const experiences: Experience[] = [
     capacity: 8,
     joined: 3,
     plusOne: true,
-    price: 0,
     image: IMG.haifaGardens,
     imageAlt: "הגנים הבהאיים בחיפה מעל העיר והנמל",
     gallery: [
@@ -953,7 +945,6 @@ export const experiences: Experience[] = [
     capacity: 12,
     joined: 7,
     plusOne: true,
-    price: 0,
     image: IMG.haifaHarbor,
     imageAlt: "חומת אבן ודקלים מעל הים בשקיעה",
     gallery: [{ src: IMG.haifaGardens, alt: "הגנים הבהאיים מעל חיפה" }],
@@ -991,7 +982,6 @@ export const experiences: Experience[] = [
     capacity: 10,
     joined: 6,
     plusOne: true,
-    price: 120,
     image: IMG.golanHills,
     imageAlt: "גבעות הגולן בשעת ערב",
     gallery: [{ src: IMG.golanField, alt: "שדה פריחה ברמת הגולן" }],
@@ -1029,7 +1019,6 @@ export const experiences: Experience[] = [
     capacity: 10,
     joined: 5,
     plusOne: true,
-    price: 0,
     image: IMG.golanField,
     imageAlt: "שדה פריחה ירוק וצהוב ברמת הגולן",
     gallery: [
@@ -1070,7 +1059,6 @@ export const experiences: Experience[] = [
     capacity: 10,
     joined: 6,
     plusOne: true,
-    price: 35,
     image: IMG.kinneretClouds,
     imageAlt: "קרני שמש מבעד לעננים מעל העמק",
     gallery: [{ src: IMG.galileeTree, alt: "עץ בודד על גבעה בגליל" }],
@@ -1108,7 +1096,6 @@ export const experiences: Experience[] = [
     capacity: 10,
     joined: 4,
     plusOne: true,
-    price: 0,
     image: IMG.kinneret,
     imageAlt: "הכנרת והארבל ביום בהיר",
     gallery: [
@@ -1149,7 +1136,6 @@ export const experiences: Experience[] = [
     capacity: 6,
     joined: 3,
     plusOne: true,
-    price: 0,
     image: IMG.jaffaCafe,
     imageAlt: "שולחן עץ בבית קפה עם קפה, תה, רוגלך ושקית במבה",
     gallery: [
@@ -1190,7 +1176,6 @@ export const experiences: Experience[] = [
     capacity: 12,
     joined: 8,
     plusOne: true,
-    price: 0,
     image: IMG.dogMeetup,
     imageAlt: "אנשים וכלבים בגינת כלבים, אחד מהם בכיסא גלגלים ואחת עם פרוטזה",
     gallery: [
@@ -1231,7 +1216,6 @@ export const experiences: Experience[] = [
     capacity: 14,
     joined: 8,
     plusOne: true,
-    price: 0,
     image: IMG.familyHike,
     imageAlt: "משפחות מטיילות בשביל עפר בגליל, אבא עם פרוטזה הולך יד ביד עם הבת שלו",
     gallery: [
@@ -1272,7 +1256,6 @@ export const experiences: Experience[] = [
     capacity: 10,
     joined: 7,
     plusOne: true,
-    price: 0,
     image: IMG.campfire,
     imageAlt: "חברים יושבים סביב מדורה במדבר בלילה, אחד מנגן בגיטרה",
     gallery: [

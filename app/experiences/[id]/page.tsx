@@ -356,7 +356,6 @@ export default async function ExperiencePage({ params }: { params: Promise<{ id:
             capacity={e.capacity}
             joined={e.joined}
             plusOneAllowed={e.plusOne}
-            price={e.price}
             dateLabel={formatDate(e.date)}
             timeLabel={`${e.start}–${e.end}`}
             hostFirstName={host.name.split(" ")[0]}

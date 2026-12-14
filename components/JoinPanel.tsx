@@ -4,6 +4,8 @@ import { useState } from "react";
 import { CalendarDays, Clock, PartyPopper, ShieldCheck, UserPlus, Users } from "lucide-react";
 import { spotsLeftText } from "@/lib/labels";
 import { useAddr } from "./Addr";
+import { VerifyNotice } from "./VerificationBadge";
+import { useMyProfile } from "@/lib/my-profile";
 
 const RELATIONS = ["חבר/ה", "בן/בת משפחה", "בן/בת זוג", "מלווה"];
 
@@ -13,7 +15,6 @@ export default function JoinPanel({
   capacity,
   joined,
   plusOneAllowed,
-  price,
   dateLabel,
   timeLabel,
   hostFirstName,
@@ -22,13 +23,15 @@ export default function JoinPanel({
   capacity: number;
   joined: number;
   plusOneAllowed: boolean;
-  price: number;
   dateLabel: string;
   timeLabel: string;
   hostFirstName: string;
 }) {
   const a = useAddr();
+  const [me] = useMyProfile();
+  const verified = me.verification === "verified";
   const [isIn, setIsIn] = useState(false);
+  const [needVerify, setNeedVerify] = useState(false);
   const [plusOne, setPlusOne] = useState(false);
   const [relation, setRelation] = useState(RELATIONS[0]);
 
@@ -40,10 +43,8 @@ export default function JoinPanel({
   return (
     <>
       <div className="rounded-3xl border border-sand-200 bg-white p-6 shadow-xl shadow-sand-200/60">
-        <p className="text-2xl font-extrabold text-ink-900">
-          {price === 0 ? "חינם" : `₪${price}`}
-          <span className="text-base font-normal text-ink-500"> {price === 0 ? "· על חשבון הקהילה" : "לאדם"}</span>
-        </p>
+        <p className="text-2xl font-extrabold text-ink-900">ללא עלות</p>
+        <p className="mt-0.5 text-sm text-ink-500">בחסות שותפי BEYOND</p>
 
         <ul className="mt-4 space-y-2 text-ink-700">
           <li className="flex items-center gap-2">
@@ -144,12 +145,17 @@ export default function JoinPanel({
             <button
               type="button"
               disabled={left <= 0}
-              onClick={() => setIsIn(true)}
+              onClick={() => (verified ? setIsIn(true) : setNeedVerify(true))}
               className="mt-5 w-full rounded-full bg-terracotta-500 px-6 py-4 text-lg font-bold text-white shadow-md transition hover:bg-terracotta-600 hover:shadow-lg active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {left <= 0 ? "הקבוצה מלאה" : plusOne ? "אנחנו מצטרפים" : a("אני מצטרף/ת")}
             </button>
             <p className="mt-3 text-center text-sm text-ink-500">אפשר לבטל עד 24 שעות לפני, בלי לתת הסבר.</p>
+            {needVerify && !verified && (
+              <div className="mt-5">
+                <VerifyNotice status={me.verification} action="תצטרף/י לחוויה" />
+              </div>
+            )}
           </>
         )}
 
@@ -169,6 +175,9 @@ export default function JoinPanel({
             </div>
             <a
               href="#join"
+              onClick={() => {
+                if (!verified) setNeedVerify(true);
+              }}
               className="shrink-0 rounded-full bg-terracotta-500 px-6 py-3 text-lg font-bold text-white shadow-md"
             >
               {a("אני מצטרף/ת")}

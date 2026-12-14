@@ -16,6 +16,7 @@ import {
   UserPlus,
 } from "lucide-react";
 import Avatar from "./Avatar";
+import { VerificationBadge } from "./VerificationBadge";
 import {
   AddressPicker,
   InterestPicker,
@@ -220,7 +221,7 @@ export default function ProfileView() {
 
   // ---------------------------------------------------------------- צפייה
   const badges = [
-    { on: profile.verified, icon: BadgeCheck, t: a("מאומת/ת"), d: a("אומת/ה כפצוע/ת צה\"ל"), cls: "bg-terracotta-100 text-terracotta-700" },
+    { on: profile.verification === "verified", icon: BadgeCheck, t: a("מאומת/ת"), d: a("אומת/ה כפצוע/ת צה\"ל"), cls: "bg-terracotta-100 text-terracotta-700" },
     { on: hosted.length > 0, icon: Megaphone, t: a("מארח/ת"), d: a("אירח/ה חוויה"), cls: "bg-terracotta-100 text-terracotta-700" },
     { on: past.length >= 5, icon: Award, t: a("השתתף/ה ב-5 חוויות"), d: "חלק מהקהילה", cls: "bg-terracotta-100 text-terracotta-700" },
   ];
@@ -247,15 +248,14 @@ export default function ProfileView() {
         <div className="min-w-0 flex-1">
           <h1 className="flex flex-wrap items-center justify-center gap-2 text-3xl font-extrabold text-ink-900 md:justify-start md:text-4xl">
             {profile.name}
-            {profile.verified ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-terracotta-100 px-3 py-1 text-base font-semibold text-terracotta-700">
-                <BadgeCheck className="h-5 w-5" aria-hidden="true" />
-                {a("משתמש/ת מאומת/ת")}
-              </span>
-            ) : (
-              <span className="rounded-full bg-white px-3 py-1 text-base font-medium text-ink-700">
-                {a("אימות כפצוע/ת צה\"ל – בקרוב")}
-              </span>
+            <VerificationBadge status={profile.verification} />
+            {profile.verification !== "verified" && (
+              <Link
+                href="/verify"
+                className="rounded-full px-2 py-1 text-base font-semibold text-terracotta-600 underline underline-offset-4 hover:text-terracotta-700"
+              >
+                {profile.verification === "pending" ? "לפרטים" : "לאימות"}
+              </Link>
             )}
           </h1>
           <p className="mt-2 text-lg font-medium text-ink-900">
@@ -538,7 +538,7 @@ function PublicPreview({
           <div>
             <p className="flex flex-wrap items-center gap-2 text-2xl font-extrabold text-ink-900">
               {profile.name}
-              {profile.verified && (
+              {profile.verification === "verified" && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-terracotta-100 px-2.5 py-0.5 text-sm font-semibold text-terracotta-700">
                   <BadgeCheck className="h-4 w-4" aria-hidden="true" />
                   {a("מאומת/ת")}

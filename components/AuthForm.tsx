@@ -117,7 +117,7 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
           {isSignup && (
             <p className="mt-5 rounded-2xl bg-sand-100 p-4 text-ink-700">
               {a(
-                "אחרי ההרשמה נאמת שאת/ה פצוע/ת צה\"ל, בגוף או בנפש. בני משפחה וחברים לא צריכים להירשם: הם מגיעים איתך כפלוס אחד.",
+                "אפשר להירשם ולהסתכל בחופשיות. כדי להצטרף לחוויות, מאמתים פעם אחת שאת/ה פצוע/ת צה\"ל, בגוף או בנפש. בני משפחה וחברים לא צריכים להירשם: הם מגיעים איתך כפלוס אחד.",
               )}
             </p>
           )}
@@ -136,17 +136,17 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
 
       <div className="relative hidden lg:block">
         <Image
-          src={IMG.labrador}
-          alt="בחור יושב על הדשא בפארק הירקון ומחבק את הלברדור שלו"
+          src={IMG.brotherDog}
+          alt="בחור עם הכלבה שלו"
           fill
           priority
           sizes="50vw"
-          className="object-cover object-[55%_50%]"
+          className="object-cover object-[50%_30%]"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#2A1F1A]/80 via-transparent to-transparent" />
         <p className="absolute inset-x-0 bottom-0 p-12 text-3xl font-bold leading-snug text-white">
-          &quot;הגעתי לבד עם לואי. חזרנו הביתה עם חברים חדשים, גם אני וגם הוא.&quot;
-          <span className="mt-3 block text-lg font-medium text-white/85">יונתן, משתתף במפגש הכלבים בירקון</span>
+          &quot;הגעתי לבד עם הכלבה שלי. חזרנו הביתה עם חברים חדשים, גם אני וגם היא.&quot;
+          <span className="mt-3 block text-lg font-medium text-white/85">משתתף במפגש הכלבים</span>
         </p>
       </div>
     </div>

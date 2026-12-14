@@ -17,7 +17,7 @@ export const DEFAULT_PROFILE: MyProfile = {
   story: "נפצעתי במילואים ב-2024. היום אני בעיקר מחפש/ת אנשים לצאת איתם, בלי להסביר יותר מדי.",
   plusOne: { name: "דנה", relation: "אחותי" },
   since: "נובמבר 2026",
-  verified: true,
+  verification: "verified",
 };
 
 /** פרופיל ריק למי שנרשם/ה עכשיו */
@@ -33,7 +33,7 @@ export function newProfile(name: string): MyProfile {
     story: "",
     plusOne: null,
     since: new Intl.DateTimeFormat("he-IL", { month: "long", year: "numeric" }).format(new Date()),
-    verified: false,
+    verification: "none",
     fresh: true,
   };
 }
@@ -53,7 +53,14 @@ export function readProfile(): MyProfile {
   if (typeof window === "undefined") return DEFAULT_PROFILE;
   try {
     const raw = window.localStorage.getItem(KEY);
-    return raw ? { ...DEFAULT_PROFILE, ...JSON.parse(raw) } : DEFAULT_PROFILE;
+    if (!raw) return DEFAULT_PROFILE;
+    const stored = JSON.parse(raw);
+    // פרופילים ששמרנו לפני שהיה אימות: verified=true/false → verification
+    if (!stored.verification && typeof stored.verified === "boolean") {
+      stored.verification = stored.verified ? "verified" : "none";
+    }
+    delete stored.verified;
+    return { ...DEFAULT_PROFILE, ...stored };
   } catch {
     return DEFAULT_PROFILE;
   }

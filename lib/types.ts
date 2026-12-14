@@ -25,6 +25,9 @@ export type Interest =
   | "art"
   | "volunteering";
 
+/** אימות כפצוע/ת צה"ל: לא מאומת/ת → בבדיקה (מסמך הועלה) → מאומת/ת. בשלב 3 – טבלת verifications */
+export type VerificationStatus = "none" | "pending" | "verified";
+
 /** "איך לפנות אלייך?" – f = את, m = אתה, x = לא משנה (את/ה) */
 export type Address = "f" | "m" | "x";
 
@@ -107,7 +110,7 @@ export interface MyProfile {
   story: string;
   plusOne: { name: string; relation: string } | null;
   since: string;
-  verified: boolean;
+  verification: VerificationStatus;
   /** נרשם/ה עכשיו – עוד אין היסטוריית חוויות */
   fresh?: boolean;
 }
@@ -139,7 +142,6 @@ export interface Experience {
   capacity: number;
   joined: number; // בשלב 3 נספור מטבלת participants
   plusOne: boolean;
-  price: number; // 0 = חינם
   image: string;
   imageAlt: string;
   gallery: { src: string; alt: string }[];

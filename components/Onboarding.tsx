@@ -70,6 +70,14 @@ export default function Onboarding() {
         <p className="mt-3 text-lg leading-relaxed text-ink-700">
           הפרופיל שלך מוכן. אפשר לשנות כל דבר בו מתי שרוצים, ולראות בדיוק איך אחרים רואים אותך.
         </p>
+        {p.verification !== "verified" && (
+          <p className="mt-4 rounded-2xl bg-terracotta-50 p-4 text-ink-900">
+            {addr("נשאר רק דבר אחד: כדי להצטרף לחוויות, מאמתים פעם אחת שאת/ה פצוע/ת צה\"ל.", p.address)}{" "}
+            <Link href="/verify" className="font-bold text-terracotta-600 underline underline-offset-4">
+              לאימות
+            </Link>
+          </p>
+        )}
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link
             href="/experiences"
