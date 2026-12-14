@@ -8,6 +8,8 @@ export default function unsplashLoader({
   width: number;
   quality?: number;
 }) {
+  // תמונות שלנו (מתיקיית public) – כבר דחוסות, מגישים כמו שהן
+  if (src.startsWith("/")) return `${src}?w=${width}`;
   const url = new URL(src);
   url.searchParams.set("auto", "format");
   url.searchParams.set("fit", "crop");

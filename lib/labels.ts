@@ -9,6 +9,8 @@ import {
   Coffee,
   Dog,
   DoorOpen,
+  Eye,
+  Lock,
   Feather,
   Footprints,
   HeartHandshake,
@@ -24,7 +26,18 @@ import {
   ZapOff,
   type LucideIcon,
 } from "lucide-react";
-import type { Category, Experience, Level, Mood, NeedId, Place, PlaceNeedId, Region } from "./types";
+import type {
+  Category,
+  Experience,
+  Interest,
+  Level,
+  Mood,
+  NeedId,
+  Place,
+  PlaceNeedId,
+  Region,
+  StoryVisibility,
+} from "./types";
 
 export const MOODS: Record<
   Mood,
@@ -35,21 +48,21 @@ export const MOODS: Record<
     short: "לצאת לחיות",
     description: "אוויר, נוף, קצת אדרנלין. בא לי לעשות משהו.",
     icon: Sparkles,
-    image: "https://images.unsplash.com/photo-1787926534838-0934c2a04e11",
+    image: "/images/wheelchair-basketball.jpg",
   },
   understand: {
     label: "מישהו שמבין",
     short: "מישהו שמבין",
     description: "להיות עם אנשים שעברו משהו דומה. בלי להסביר.",
     icon: HeartHandshake,
-    image: "https://images.unsplash.com/photo-1781552100479-3477d78d6e82",
+    image: "/images/dog-park-meetup.jpg",
   },
   talk: {
     label: "רק לדבר",
     short: "רק לדבר",
     description: "קפה, שיחה טובה, ואולי צחוק אחד או שניים.",
     icon: MessageCircle,
-    image: "https://images.unsplash.com/photo-1569937715499-e7b9f4c8d847",
+    image: "/images/jaffa-cafe-bamba.jpg",
   },
 };
 
@@ -63,14 +76,66 @@ export const CATEGORIES: Record<Category, { label: string; icon: LucideIcon }> =
 };
 
 export const REGIONS: Record<Region, string> = {
-  galilee: "הגליל",
+  north: "הצפון והגליל",
   golan: "הגולן",
   haifa: "חיפה והסביבה",
-  telaviv: "תל אביב",
+  center: "המרכז ותל אביב",
   jerusalem: "ירושלים",
-  negev: "באר שבע והנגב",
+  south: "הדרום",
   eilat: "אילת",
 };
+
+/** "מה אני אוהב/ת" – כל תחום עם צבע משלו */
+export const INTERESTS: Record<Interest, { label: string; cls: string }> = {
+  nature: { label: "טבע וטיולים", cls: "bg-olive-100 text-olive-700" },
+  photo: { label: "צילום", cls: "bg-sky-100 text-sky-700" },
+  sport: { label: "ספורט", cls: "bg-terracotta-100 text-terracotta-700" },
+  music: { label: "מוזיקה", cls: "bg-sunset-100 text-terracotta-700" },
+  food: { label: "אוכל", cls: "bg-sand-200 text-ink-900" },
+  dogs: { label: "כלבים", cls: "bg-sunset-100 text-terracotta-700" },
+  games: { label: "משחקים", cls: "bg-sky-100 text-sky-700" },
+  sea: { label: "ים", cls: "bg-sky-100 text-sky-700" },
+  coffee: { label: "בתי קפה", cls: "bg-sand-200 text-ink-900" },
+  stars: { label: "כוכבים ולילה", cls: "bg-ink-900 text-white" },
+  art: { label: "אמנות ויצירה", cls: "bg-terracotta-50 text-terracotta-700" },
+  volunteering: { label: "התנדבות", cls: "bg-olive-100 text-olive-700" },
+};
+export const INTEREST_IDS = Object.keys(INTERESTS) as Interest[];
+
+/** "הסיפור שלי" – שלוש האפשרויות, עם הסבר מרגיע */
+export const STORY_OPTIONS: Record<
+  StoryVisibility,
+  { title: string; desc: string; who: string; icon: LucideIcon }
+> = {
+  none: {
+    title: "אף אחד",
+    desc: "זה נשאר רק אצלך. בפרופיל לא יופיע כלום על זה, ואף אחד לא ישאל.",
+    who: "אף אחד לא רואה את הסיפור שלך",
+    icon: Lock,
+  },
+  similar: {
+    title: "מי שעבר משהו דומה",
+    desc: "רק מי שגם סימן/ה שעבר/ה משהו דומה יוכל לקרוא. אנשים שמבינים, בלי שתצטרך/י להסביר.",
+    who: "רק מי שעבר משהו דומה רואה את הסיפור שלך",
+    icon: Users,
+  },
+  everyone: {
+    title: "כולם",
+    desc: "את/ה רוצה לשתף. כל מי שנכנס לפרופיל שלך יוכל לקרוא. אפשר לשנות מתי שרוצים.",
+    who: "כל מי שנכנס לפרופיל רואה את הסיפור שלך",
+    icon: Eye,
+  },
+};
+
+/**
+ * האם הצופה רואה את הסיפור של מישהו.
+ * "עבר משהו דומה" = הצופה עצמו בחר לשתף את הסיפור שלו (לא "אף אחד").
+ */
+export function storyVisibleTo(owner: StoryVisibility, viewer: StoryVisibility) {
+  if (owner === "everyone") return true;
+  if (owner === "similar") return viewer !== "none";
+  return false;
+}
 
 /** "מה עוזר לי". hint = ההסבר שמופיע כשעוברים עם העכבר */
 export const NEEDS: Record<NeedId, { label: string; hint: string; icon: LucideIcon }> = {

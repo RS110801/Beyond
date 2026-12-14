@@ -3,8 +3,10 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
 import { IMG } from "@/lib/data";
+import { newProfile, saveProfile } from "@/lib/my-profile";
 
 const field =
   "mt-1.5 w-full rounded-2xl border border-sand-300 bg-white px-4 py-3.5 text-ink-900 focus:border-terracotta-500";
@@ -13,7 +15,8 @@ const field =
 export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const isSignup = mode === "signup";
   const [showPass, setShowPass] = useState(false);
-  const [msg, setMsg] = useState("");
+  const [name, setName] = useState("");
+  const router = useRouter();
 
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
@@ -32,13 +35,26 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
             className="mt-8 space-y-4"
             onSubmit={(e) => {
               e.preventDefault();
-              setMsg("ההתחברות האמיתית תעבוד בשלב 3, כשנחבר את Supabase.");
+              // בשלב 3 זה יעבור דרך Supabase. בינתיים שומרים את השם בדפדפן וממשיכים.
+              if (isSignup) {
+                saveProfile(newProfile(name.trim()));
+                router.push("/welcome");
+              } else {
+                router.push("/profile");
+              }
             }}
           >
             {isSignup && (
               <label className="block">
                 <span className="font-semibold">איך לקרוא לך?</span>
-                <input required autoComplete="given-name" className={field} placeholder="שם פרטי" />
+                <input
+                  required
+                  autoComplete="given-name"
+                  className={field}
+                  placeholder="שם פרטי"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                />
               </label>
             )}
             <label className="block">
@@ -89,11 +105,6 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
               {isSignup ? "יצירת חשבון" : "התחברות"}
             </button>
 
-            {msg && (
-              <p role="status" className="rounded-2xl bg-sky-50 p-4 text-ink-900">
-                {msg}
-              </p>
-            )}
           </form>
 
           <p className="mt-6 text-center text-ink-700">
@@ -110,8 +121,8 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
 
       <div className="relative hidden lg:block">
         <Image
-          src={IMG.toast}
-          alt="שלושה חברים מרימים כוסית ומחייכים, אחד מהם בכיסא גלגלים"
+          src={IMG.labrador}
+          alt="בחור יושב על הדשא בפארק הירקון ומחבק את הלברדור שלו"
           fill
           priority
           sizes="50vw"
@@ -119,8 +130,8 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#3a1d10]/80 via-transparent to-transparent" />
         <p className="absolute inset-x-0 bottom-0 p-12 text-3xl font-bold leading-snug text-white">
-          &quot;הגעתי לבד. חזרתי הביתה עם שישה חברים חדשים ותמונה של שביל החלב.&quot;
-          <span className="mt-3 block text-lg font-medium text-white/85">שני, משתתפת מבאר שבע</span>
+          &quot;הגעתי לבד עם לואי. חזרנו הביתה עם חברים חדשים, גם אני וגם הוא.&quot;
+          <span className="mt-3 block text-lg font-medium text-white/85">יונתן, משתתף במפגש הכלבים בירקון</span>
         </p>
       </div>
     </div>

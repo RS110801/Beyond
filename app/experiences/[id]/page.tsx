@@ -17,6 +17,9 @@ import {
 import AccessibilityCard from "@/components/AccessibilityCard";
 import JoinPanel from "@/components/JoinPanel";
 import ExperienceCard from "@/components/ExperienceCard";
+import Avatar from "@/components/Avatar";
+import ProfilePeek from "@/components/ProfilePeek";
+import { participantsFor } from "@/lib/people";
 import { experiences, getExperience, getHost, getPlace } from "@/lib/data";
 import { CATEGORIES, LEVELS, MOODS, NEEDS, REGIONS, formatDate } from "@/lib/labels";
 import type { Level } from "@/lib/types";
@@ -61,6 +64,8 @@ export default async function ExperiencePage({ params }: { params: Promise<{ id:
   const place = getPlace(e.placeId);
   const host = getHost(e.hostId);
   const cat = CATEGORIES[e.category];
+  const people = participantsFor(e);
+  const g = e.gallery.slice(0, 2);
   const more = experiences
     .filter((x) => x.id !== e.id && x.moods.some((m) => e.moods.includes(m)))
     .slice(0, 4);
@@ -97,12 +102,19 @@ export default async function ExperiencePage({ params }: { params: Promise<{ id:
 
       {/* ---------- גלריה ---------- */}
       <div className="mt-6 grid h-[46vh] min-h-72 grid-cols-4 grid-rows-2 gap-2 overflow-hidden rounded-[2rem] md:h-[58vh]">
-        <div className="relative col-span-4 row-span-2 md:col-span-3">
-          <Image src={e.image} alt={e.imageAlt} fill priority sizes="(min-width: 768px) 75vw, 100vw" className="object-cover" />
+        <div className={`relative col-span-4 row-span-2 ${g.length > 0 ? "md:col-span-3" : ""}`}>
+          <Image
+            src={e.image}
+            alt={e.imageAlt}
+            fill
+            priority
+            sizes={g.length > 0 ? "(min-width: 768px) 75vw, 100vw" : "100vw"}
+            className="object-cover"
+          />
         </div>
-        {e.gallery.map((g) => (
-          <div key={g.src} className="relative hidden md:block">
-            <Image src={g.src} alt={g.alt} fill sizes="25vw" className="object-cover" />
+        {g.map((x) => (
+          <div key={x.src} className={`relative hidden md:block ${g.length === 1 ? "row-span-2" : ""}`}>
+            <Image src={x.src} alt={x.alt} fill sizes="25vw" className="object-cover" />
           </div>
         ))}
       </div>
@@ -138,9 +150,9 @@ export default async function ExperiencePage({ params }: { params: Promise<{ id:
 
           {/* ---------- המארח ---------- */}
           <section aria-labelledby="host-title" className="flex gap-5">
-            <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full">
-              <Image src={host.avatar} alt={`תמונה של ${host.name}`} fill sizes="80px" className="object-cover" />
-            </div>
+            <ProfilePeek person={host} bio={host.bio} isHost className="h-fit shrink-0">
+              <Avatar name={host.name} src={host.avatar} size="lg" />
+            </ProfilePeek>
             <div>
               <h2 id="host-title" className="flex flex-wrap items-center gap-2 text-xl font-bold text-ink-900">
                 המארח/ת: {host.name}
@@ -155,7 +167,16 @@ export default async function ExperiencePage({ params }: { params: Promise<{ id:
                 אירח/ה {host.hostedCount} חוויות · ב-BEYOND מאז {host.since}
               </p>
               <p className="mt-2 text-lg leading-relaxed text-ink-700">{host.bio}</p>
-              {host.story && (
+              <ProfilePeek
+                person={host}
+                bio={host.bio}
+                isHost
+                label={`לפרופיל הקצר של ${host.name}`}
+                className="mt-2 font-semibold text-terracotta-600 underline underline-offset-4"
+              >
+                לפרופיל של {host.name.split(" ")[0]}
+              </ProfilePeek>
+              {host.story && host.storyVisibility === "everyone" && (
                 <p className="mt-3 rounded-2xl bg-sand-100 p-4 leading-relaxed text-ink-700">
                   <span className="font-semibold text-ink-900">הסיפור של {host.name.split(" ")[0]}: </span>
                   {host.story}
@@ -163,6 +184,36 @@ export default async function ExperiencePage({ params }: { params: Promise<{ id:
               )}
             </div>
           </section>
+
+          {/* ---------- מי כבר מצטרף/ת ---------- */}
+          {people.length > 0 && (
+            <section aria-labelledby="people-title">
+              <h2 id="people-title" className="text-2xl font-bold text-ink-900">
+                מי כבר מצטרף/ת
+              </h2>
+              <p className="mt-1 text-ink-700">
+                לוחצים על מישהו כדי לראות פרופיל קצר. כל אחד/ת בוחר/ת בעצמו/ה מה לשתף.
+              </p>
+              <ul className="mt-4 flex flex-wrap gap-3">
+                {people.map((p) => (
+                  <li key={p.id}>
+                    <ProfilePeek person={p} className="flex w-20 flex-col items-center gap-1.5 p-1">
+                      <Avatar name={p.name} src={p.avatar} size="md" />
+                      <span className="text-sm font-medium text-ink-900">{p.name}</span>
+                    </ProfilePeek>
+                  </li>
+                ))}
+                {e.joined > people.length && (
+                  <li className="flex w-20 flex-col items-center gap-1.5 p-1 text-sm text-ink-500">
+                    <span className="grid h-12 w-12 place-items-center rounded-full bg-sand-100 font-bold text-ink-700">
+                      +{e.joined - people.length}
+                    </span>
+                    ועוד
+                  </li>
+                )}
+              </ul>
+            </section>
+          )}
 
           {/* ---------- על החוויה ---------- */}
           <section aria-labelledby="about-title">

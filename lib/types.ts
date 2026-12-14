@@ -8,7 +8,40 @@ export type Mood = "live" | "understand" | "talk";
 export type Category = "nature" | "photo" | "music" | "sport" | "food" | "talk";
 
 /** אזור בארץ */
-export type Region = "galilee" | "golan" | "haifa" | "telaviv" | "jerusalem" | "negev" | "eilat";
+export type Region = "north" | "golan" | "haifa" | "center" | "jerusalem" | "south" | "eilat";
+
+/** "מה אני אוהב/ת" */
+export type Interest =
+  | "nature"
+  | "photo"
+  | "sport"
+  | "music"
+  | "food"
+  | "dogs"
+  | "games"
+  | "sea"
+  | "coffee"
+  | "stars"
+  | "art"
+  | "volunteering";
+
+/** "הסיפור שלי" – מי יודע מה קרה לי */
+export type StoryVisibility = "none" | "similar" | "everyone";
+
+/** פרופיל כפי שאחרים רואים אותו (מארחים ומשתתפים) */
+export interface PublicPerson {
+  id: string;
+  name: string;
+  region: Region;
+  avatar?: string; // אם אין – עיגול עם האות הראשונה
+  verified: boolean;
+  since: string;
+  interests: Interest[];
+  storyVisibility: StoryVisibility;
+  story?: string;
+  hostedCount: number;
+  joinedCount: number;
+}
 
 /** "מה עוזר לי" – צרכים שקשורים למקום עצמו */
 export type PlaceNeedId =
@@ -54,15 +87,25 @@ export interface Place {
 }
 
 /** מארחים (בשלב 3 – חלק מטבלת profiles) */
-export interface Host {
-  id: string;
-  name: string;
-  avatar: string;
-  verified: boolean;
-  since: string;
-  hostedCount: number;
+export interface Host extends PublicPerson {
   bio: string;
-  story?: string; // מופיע רק אם המארח בחר "כולם" ב"הסיפור שלי"
+}
+
+/** הפרופיל שלי (בשלב 3 – טבלת profiles) */
+export interface MyProfile {
+  name: string;
+  region: Region;
+  photo?: string;
+  interests: Interest[];
+  needs: NeedId[];
+  mood: Mood;
+  storyVisibility: StoryVisibility;
+  story: string;
+  plusOne: { name: string; relation: string } | null;
+  since: string;
+  verified: boolean;
+  /** נרשם/ה עכשיו – עוד אין היסטוריית חוויות */
+  fresh?: boolean;
 }
 
 export type Level = "low" | "medium" | "high";

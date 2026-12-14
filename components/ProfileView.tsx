@@ -1,0 +1,577 @@
+"use client";
+
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import {
+  ArrowRight,
+  Award,
+  BadgeCheck,
+  CalendarDays,
+  Eye,
+  EyeOff,
+  Megaphone,
+  Pencil,
+  ShieldCheck,
+  UserPlus,
+} from "lucide-react";
+import Avatar from "./Avatar";
+import { InterestPicker, NeedPicker, PhotoPicker, RegionPicker, StoryPicker, fieldCls } from "./ProfileFields";
+import { experiences } from "@/lib/data";
+import { INTERESTS, MOODS, NEEDS, REGIONS, STORY_OPTIONS, formatDate, storyVisibleTo } from "@/lib/labels";
+import { MY_HOSTED, MY_PAST, MY_UPCOMING_IDS, useMyProfile } from "@/lib/my-profile";
+import type { Mood, MyProfile, StoryVisibility } from "@/lib/types";
+
+type Mode = "view" | "edit" | "public";
+
+const card = "rounded-3xl border border-sand-200 bg-white p-6";
+
+function SectionTitle({ id, children }: { id: string; children: ReactNode }) {
+  return (
+    <h2 id={id} className="text-2xl font-bold text-ink-900">
+      {children}
+    </h2>
+  );
+}
+
+/** הפרופיל שלי: צפייה, עריכה, ו"איך אחרים רואים אותי". בשלב 3 יישמר ב-Supabase */
+export default function ProfileView() {
+  const [profile, save] = useMyProfile();
+  const [mode, setMode] = useState<Mode>("view");
+  const [draft, setDraft] = useState<MyProfile>(profile);
+  const [saved, setSaved] = useState(false);
+  const topRef = useRef<HTMLDivElement>(null);
+
+  const past = profile.fresh ? [] : MY_PAST;
+  const hosted = profile.fresh ? [] : MY_HOSTED;
+  const upcoming = profile.fresh ? [] : experiences.filter((e) => MY_UPCOMING_IDS.includes(e.id));
+
+  const switchTo = (m: Mode) => {
+    if (m === "edit") setDraft(profile);
+    setSaved(false);
+    setMode(m);
+  };
+
+  useEffect(() => {
+    topRef.current?.focus();
+    window.scrollTo({ top: 0 });
+  }, [mode]);
+
+  // ---------------------------------------------------------------- עריכה
+  if (mode === "edit") {
+    const set = (patch: Partial<MyProfile>) => setDraft({ ...draft, ...patch });
+    return (
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          save({ ...draft, name: draft.name.trim() || profile.name });
+          setMode("view");
+          setSaved(true);
+        }}
+      >
+        <div ref={topRef} tabIndex={-1} className="outline-none">
+          <button
+            type="button"
+            onClick={() => switchTo("view")}
+            className="inline-flex items-center gap-1.5 rounded-full py-2 pe-3 font-medium text-ink-700 hover:text-terracotta-600"
+          >
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            חזרה לפרופיל בלי לשמור
+          </button>
+          <h1 className="mt-2 text-4xl font-extrabold text-ink-900">עריכת הפרופיל</h1>
+          <p className="mt-2 text-lg text-ink-700">משנים מה שרוצים, ושומרים פעם אחת למטה.</p>
+        </div>
+
+        <div className="mt-8 space-y-6">
+          <section aria-labelledby="e-basic" className={`${card} space-y-6`}>
+            <SectionTitle id="e-basic">קצת עליי</SectionTitle>
+            <label className="block">
+              <span className="font-semibold">שם</span>
+              <input value={draft.name} onChange={(e) => set({ name: e.target.value })} className={fieldCls} />
+            </label>
+            <RegionPicker value={draft.region} onChange={(region) => set({ region })} />
+            <PhotoPicker name={draft.name} photo={draft.photo} onChange={(photo) => set({ photo })} />
+          </section>
+
+          <section aria-labelledby="e-love" className={card}>
+            <SectionTitle id="e-love">מה אני אוהב/ת</SectionTitle>
+            <div className="mt-4">
+              <InterestPicker value={draft.interests} onChange={(interests) => set({ interests })} />
+            </div>
+          </section>
+
+          <section aria-labelledby="e-mood" className={card}>
+            <SectionTitle id="e-mood">בדרך כלל בא לי...</SectionTitle>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {(Object.keys(MOODS) as Mood[]).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  aria-pressed={draft.mood === m}
+                  onClick={() => set({ mood: m })}
+                  className={`rounded-full border-2 px-5 py-2.5 font-semibold transition ${
+                    draft.mood === m
+                      ? "border-ink-900 bg-ink-900 text-white"
+                      : "border-sand-300 bg-white hover:border-ink-900"
+                  }`}
+                >
+                  {MOODS[m].label}
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <section aria-labelledby="e-needs" className={card}>
+            <SectionTitle id="e-needs">מה עוזר לי</SectionTitle>
+            <p className="mt-1 text-ink-700">
+              לא שואלים &quot;מה הנכות שלך&quot;. רק מה עוזר לך ליהנות. זה לא מופיע בפרופיל הציבורי.
+            </p>
+            <div className="mt-4">
+              <NeedPicker value={draft.needs} onChange={(needs) => set({ needs })} />
+            </div>
+          </section>
+
+          <section aria-labelledby="e-story" className={card}>
+            <SectionTitle id="e-story">הסיפור שלי: מי יודע?</SectionTitle>
+            <div className="mt-4">
+              <StoryPicker
+                value={draft.storyVisibility}
+                story={draft.story}
+                onChange={(storyVisibility) => set({ storyVisibility })}
+                onStory={(story) => set({ story })}
+              />
+            </div>
+          </section>
+
+          <section aria-labelledby="e-plus" className={card}>
+            <SectionTitle id="e-plus">הפלוס אחד שלי</SectionTitle>
+            <p className="mt-1 text-ink-700">מי שבא/ה איתך בדרך כלל: חבר/ה, בן/בת משפחה או מלווה.</p>
+            <label className="mt-4 flex items-center gap-3">
+              <input
+                type="checkbox"
+                checked={draft.plusOne !== null}
+                onChange={(e) => set({ plusOne: e.target.checked ? { name: "", relation: "" } : null })}
+                className="h-5 w-5 accent-terracotta-500"
+              />
+              <span className="font-semibold">יש לי פלוס אחד קבוע</span>
+            </label>
+            {draft.plusOne && (
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                <label className="block">
+                  <span className="font-semibold">שם</span>
+                  <input
+                    value={draft.plusOne.name}
+                    onChange={(e) => set({ plusOne: { ...draft.plusOne!, name: e.target.value } })}
+                    className={fieldCls}
+                  />
+                </label>
+                <label className="block">
+                  <span className="font-semibold">מי זה בשבילך?</span>
+                  <input
+                    value={draft.plusOne.relation}
+                    onChange={(e) => set({ plusOne: { ...draft.plusOne!, relation: e.target.value } })}
+                    className={fieldCls}
+                    placeholder="אחותי, חבר מהצבא, מלווה..."
+                  />
+                </label>
+              </div>
+            )}
+          </section>
+        </div>
+
+        {/* כפתור שמירה אחד, בסוף. לא צף ולא מסתיר כלום */}
+        <div className="mt-10 flex flex-col gap-3 border-t border-sand-200 pt-8 sm:flex-row sm:items-center">
+          <button
+            type="submit"
+            className="w-full rounded-full bg-terracotta-500 px-10 py-4 text-lg font-bold text-white shadow-md transition hover:bg-terracotta-600 sm:w-auto"
+          >
+            שמירת השינויים
+          </button>
+          <button
+            type="button"
+            onClick={() => switchTo("view")}
+            className="w-full rounded-full px-6 py-4 font-semibold text-ink-700 hover:bg-sand-100 sm:w-auto"
+          >
+            ביטול
+          </button>
+        </div>
+      </form>
+    );
+  }
+
+  // ---------------------------------------------------------------- איך אחרים רואים אותי
+  if (mode === "public") return <PublicPreview profile={profile} onBack={() => switchTo("view")} topRef={topRef} />;
+
+  // ---------------------------------------------------------------- צפייה
+  const badges = [
+    { on: profile.verified, icon: BadgeCheck, t: "מאומת/ת", d: "זהות אומתה", cls: "bg-sky-100 text-sky-700" },
+    { on: hosted.length > 0, icon: Megaphone, t: "מארח/ת", d: "אירח/ה חוויה", cls: "bg-terracotta-100 text-terracotta-700" },
+    { on: past.length >= 5, icon: Award, t: "השתתף/ה ב-5 חוויות", d: "חלק מהקהילה", cls: "bg-olive-100 text-olive-700" },
+  ];
+  const mood = MOODS[profile.mood];
+  const story = STORY_OPTIONS[profile.storyVisibility];
+
+  return (
+    <div>
+      <p role="status" aria-live="polite">
+        {saved && (
+          <span className="mb-4 inline-block rounded-full bg-olive-100 px-4 py-2 font-semibold text-olive-700">
+            נשמר! ✓
+          </span>
+        )}
+      </p>
+
+      {/* ---------- כרטיס עליון ---------- */}
+      <div
+        ref={topRef}
+        tabIndex={-1}
+        className="flex flex-col items-center gap-6 rounded-[2rem] bg-gradient-to-l from-sand-100 to-sunset-100 p-8 text-center outline-none md:flex-row md:text-start"
+      >
+        <Avatar name={profile.name} src={profile.photo} size="xl" className="ring-8 ring-white" />
+        <div className="min-w-0 flex-1">
+          <h1 className="flex flex-wrap items-center justify-center gap-2 text-3xl font-extrabold text-ink-900 md:justify-start md:text-4xl">
+            {profile.name}
+            {profile.verified ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-sky-100 px-3 py-1 text-base font-semibold text-sky-700">
+                <BadgeCheck className="h-5 w-5" aria-hidden="true" />
+                משתמש/ת מאומת/ת
+              </span>
+            ) : (
+              <span className="rounded-full bg-white/70 px-3 py-1 text-base font-medium text-ink-700">
+                אימות זהות – בקרוב
+              </span>
+            )}
+          </h1>
+          <p className="mt-2 text-lg text-ink-700">
+            {REGIONS[profile.region]} · חבר/ה ב-BEYOND מאז {profile.since}
+          </p>
+        </div>
+        <div className="flex flex-wrap justify-center gap-2">
+          <button
+            type="button"
+            onClick={() => switchTo("edit")}
+            className="inline-flex items-center gap-2 rounded-full bg-ink-900 px-5 py-3 font-semibold text-white transition hover:bg-ink-700"
+          >
+            <Pencil className="h-4 w-4" aria-hidden="true" />
+            עריכת הפרופיל
+          </button>
+          <button
+            type="button"
+            onClick={() => switchTo("public")}
+            className="inline-flex items-center gap-2 rounded-full border-2 border-ink-900 bg-white px-5 py-2.5 font-semibold text-ink-900 transition hover:bg-sand-50"
+          >
+            <Eye className="h-4 w-4" aria-hidden="true" />
+            איך אחרים רואים אותי
+          </button>
+        </div>
+      </div>
+
+      {/* ---------- תגים ---------- */}
+      <ul className="mt-6 grid gap-3 sm:grid-cols-3" aria-label="התגים שלי">
+        {badges.map((b) => (
+          <li
+            key={b.t}
+            className={`flex items-center gap-3 rounded-2xl p-4 ${b.on ? b.cls : "bg-sand-50 text-ink-500"}`}
+          >
+            <b.icon className="h-7 w-7 shrink-0" aria-hidden="true" />
+            <span>
+              <span className="block font-bold">{b.t}</span>
+              <span className="block text-sm">{b.on ? b.d : "עוד לא, אבל בדרך"}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+        {/* ---------- מה אני אוהב/ת ---------- */}
+        <section aria-labelledby="love-title" className={card}>
+          <SectionTitle id="love-title">מה אני אוהב/ת</SectionTitle>
+          {profile.interests.length > 0 ? (
+            <ul className="mt-4 flex flex-wrap gap-2">
+              {profile.interests.map((i) => (
+                <li key={i} className={`rounded-full px-4 py-2 font-semibold ${INTERESTS[i].cls}`}>
+                  {INTERESTS[i].label}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-3 text-ink-500">עוד לא בחרת. אפשר להוסיף בעריכה.</p>
+          )}
+        </section>
+
+        {/* ---------- בדרך כלל בא לי ---------- */}
+        <section aria-labelledby="mood-title" className={card}>
+          <SectionTitle id="mood-title">בדרך כלל בא לי</SectionTitle>
+          <Link
+            href={`/experiences?mood=${profile.mood}`}
+            className="group mt-4 flex items-center gap-4 rounded-2xl bg-sand-50 p-3 transition hover:bg-sand-100"
+          >
+            <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl">
+              <Image src={mood.image} alt="" fill sizes="64px" className="object-cover" />
+            </span>
+            <span>
+              <span className="flex items-center gap-1.5 text-lg font-bold text-ink-900">
+                <mood.icon className="h-5 w-5 text-terracotta-500" aria-hidden="true" />
+                {mood.label}
+              </span>
+              <span className="block text-ink-700">{mood.description}</span>
+            </span>
+          </Link>
+        </section>
+
+        {/* ---------- מה עוזר לי ---------- */}
+        <section aria-labelledby="needs-title" className={card}>
+          <SectionTitle id="needs-title">מה עוזר לי</SectionTitle>
+          <p className="mt-1 flex items-center gap-1.5 text-sm text-ink-500">
+            <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+            רק את/ה, ומארחי חוויות שהצטרפת אליהן, רואים את זה.
+          </p>
+          {profile.needs.length > 0 ? (
+            <ul className="mt-4 grid gap-2.5 sm:grid-cols-2">
+              {profile.needs.map((n) => {
+                const N = NEEDS[n];
+                return (
+                  <li key={n} className="flex items-center gap-2.5 text-ink-900">
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-olive-50 text-olive-700">
+                      <N.icon className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    {N.label}
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="mt-3 text-ink-500">לא סימנת כלום. זה בסדר גמור.</p>
+          )}
+        </section>
+
+        {/* ---------- הסיפור שלי ---------- */}
+        <section aria-labelledby="story-title" className={card}>
+          <SectionTitle id="story-title">הסיפור שלי</SectionTitle>
+          <p className="mt-3 flex items-center gap-2 rounded-2xl bg-sand-100 px-4 py-3 font-semibold text-ink-900">
+            <story.icon className="h-5 w-5 shrink-0 text-terracotta-600" aria-hidden="true" />
+            {story.who}
+          </p>
+          {profile.storyVisibility !== "none" && profile.story && (
+            <p className="mt-3 leading-relaxed text-ink-700">&quot;{profile.story}&quot;</p>
+          )}
+        </section>
+
+        {/* ---------- פלוס אחד ---------- */}
+        <section aria-labelledby="plus-title" className={card}>
+          <SectionTitle id="plus-title">הפלוס אחד שלי</SectionTitle>
+          {profile.plusOne && profile.plusOne.name ? (
+            <p className="mt-4 flex items-center gap-3">
+              <Avatar name={profile.plusOne.name} size="md" />
+              <span>
+                <span className="block text-lg font-bold text-ink-900">{profile.plusOne.name}</span>
+                {profile.plusOne.relation && <span className="block text-ink-700">{profile.plusOne.relation}</span>}
+              </span>
+            </p>
+          ) : (
+            <p className="mt-3 flex items-center gap-2 text-ink-500">
+              <UserPlus className="h-5 w-5" aria-hidden="true" />
+              אין עדיין. אפשר להוסיף בעריכה, או לבחור בכל חוויה מחדש.
+            </p>
+          )}
+        </section>
+      </div>
+
+      {/* ---------- החוויות שלי ---------- */}
+      <section aria-labelledby="mine-title" className="mt-12">
+        <h2 id="mine-title" className="text-3xl font-extrabold text-ink-900">
+          החוויות שלי
+        </h2>
+
+        <h3 className="mt-6 text-xl font-bold text-ink-900">קרובות</h3>
+        {upcoming.length > 0 ? (
+          <ul className="mt-3 grid gap-4 sm:grid-cols-2">
+            {upcoming.map((e) => (
+              <li key={e.id}>
+                <Link
+                  href={`/experiences/${e.id}`}
+                  className="group flex items-center gap-4 rounded-3xl border border-sand-200 bg-white p-3 transition hover:shadow-lg"
+                >
+                  <span className="relative h-20 w-24 shrink-0 overflow-hidden rounded-2xl">
+                    <Image src={e.image} alt="" fill sizes="96px" className="object-cover" />
+                  </span>
+                  <span>
+                    <span className="block font-bold text-ink-900 group-hover:text-terracotta-600">{e.title}</span>
+                    <span className="mt-1 flex items-center gap-1.5 text-ink-700">
+                      <CalendarDays className="h-4 w-4" aria-hidden="true" />
+                      {formatDate(e.date, "short")} · {e.start}
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-3 text-ink-700">
+            עוד לא נרשמת לחוויה.{" "}
+            <Link href="/experiences" className="font-semibold text-terracotta-600 underline underline-offset-4">
+              בואו נמצא אחת
+            </Link>
+          </p>
+        )}
+
+        <div className="mt-8 grid gap-6 md:grid-cols-2">
+          <div>
+            <h3 className="text-xl font-bold text-ink-900">השתתפתי ({past.length})</h3>
+            {past.length > 0 ? (
+              <ul className="mt-3 divide-y divide-sand-200 rounded-3xl border border-sand-200 bg-white">
+                {past.map((x) => (
+                  <li key={x.title + x.date} className="flex justify-between gap-3 px-5 py-3.5">
+                    <span className="font-medium text-ink-900">{x.title}</span>
+                    <span className="shrink-0 text-ink-500">
+                      {x.place} · {formatDate(x.date, "short")}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-3 text-ink-500">כאן יופיעו החוויות שהיית בהן.</p>
+            )}
+          </div>
+          <div>
+            <h3 className="text-xl font-bold text-ink-900">אירחתי ({hosted.length})</h3>
+            {hosted.length > 0 ? (
+              <ul className="mt-3 divide-y divide-sand-200 rounded-3xl border border-sand-200 bg-white">
+                {hosted.map((x) => (
+                  <li key={x.title + x.date} className="flex justify-between gap-3 px-5 py-3.5">
+                    <span className="font-medium text-ink-900">{x.title}</span>
+                    <span className="shrink-0 text-ink-500">
+                      {x.guests} משתתפים · {formatDate(x.date, "short")}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            <Link
+              href="/host/new"
+              className="mt-3 inline-flex items-center gap-2 rounded-full bg-terracotta-50 px-5 py-2.5 font-semibold text-terracotta-700 hover:bg-terracotta-100"
+            >
+              <Megaphone className="h-4 w-4" aria-hidden="true" />
+              {hosted.length > 0 ? "לארח עוד חוויה" : "לארח חוויה ראשונה"}
+            </Link>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+/** "איך אחרים רואים אותי" – בדיוק מה שמשתתפים אחרים יראו */
+function PublicPreview({
+  profile,
+  onBack,
+  topRef,
+}: {
+  profile: MyProfile;
+  onBack: () => void;
+  topRef: RefObject<HTMLDivElement | null>;
+}) {
+  const [viewer, setViewer] = useState<StoryVisibility>("none");
+  const first = profile.name.split(" ")[0];
+  const showStory = !!profile.story && storyVisibleTo(profile.storyVisibility, viewer);
+  const hiddenStory = profile.storyVisibility !== "none" && !showStory;
+
+  return (
+    <div>
+      <div ref={topRef} tabIndex={-1} className="outline-none">
+        <button
+          type="button"
+          onClick={onBack}
+          className="inline-flex items-center gap-1.5 rounded-full py-2 pe-3 font-medium text-ink-700 hover:text-terracotta-600"
+        >
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          חזרה לפרופיל שלי
+        </button>
+        <h1 className="mt-2 text-4xl font-extrabold text-ink-900">איך אחרים רואים אותי</h1>
+        <p className="mt-2 text-lg text-ink-700">
+          ככה נראה הכרטיס שלך כשמישהו לוחץ עליך בחוויה. אפשר לבחור מי מסתכל:
+        </p>
+      </div>
+
+      <fieldset className="mt-5">
+        <legend className="sr-only">מי מסתכל?</legend>
+        <div className="flex flex-wrap gap-2">
+          {[
+            { v: "none" as StoryVisibility, t: "משתתף/ת רגיל/ה" },
+            { v: "similar" as StoryVisibility, t: "מישהו שעבר משהו דומה" },
+          ].map((o) => (
+            <button
+              key={o.v}
+              type="button"
+              aria-pressed={viewer === o.v}
+              onClick={() => setViewer(o.v)}
+              className={`rounded-full border-2 px-5 py-2.5 font-semibold transition ${
+                viewer === o.v ? "border-ink-900 bg-ink-900 text-white" : "border-sand-300 bg-white hover:border-ink-900"
+              }`}
+            >
+              {o.t}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+
+      <div className="mt-6 max-w-md rounded-[2rem] border border-sand-200 bg-white p-6 shadow-xl">
+        <div className="flex items-center gap-4">
+          <Avatar name={profile.name} src={profile.photo} size="lg" />
+          <div>
+            <p className="flex flex-wrap items-center gap-2 text-2xl font-extrabold text-ink-900">
+              {profile.name}
+              {profile.verified && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-sky-100 px-2.5 py-0.5 text-sm font-semibold text-sky-700">
+                  <BadgeCheck className="h-4 w-4" aria-hidden="true" />
+                  מאומת/ת
+                </span>
+              )}
+            </p>
+            <p className="mt-1 text-ink-700">{REGIONS[profile.region]}</p>
+          </div>
+        </div>
+        <p className="mt-3 text-sm text-ink-500">ב-BEYOND מאז {profile.since}</p>
+
+        {profile.interests.length > 0 && (
+          <div className="mt-5">
+            <p className="font-bold text-ink-900">{first} אוהב/ת</p>
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {profile.interests.map((i) => (
+                <li key={i} className={`rounded-full px-3 py-1 text-sm font-medium ${INTERESTS[i].cls}`}>
+                  {INTERESTS[i].label}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {showStory && (
+          <div className="mt-5 rounded-2xl bg-sand-100 p-4">
+            <p className="font-bold text-ink-900">הסיפור של {first}</p>
+            <p className="mt-1 leading-relaxed text-ink-700">{profile.story}</p>
+          </div>
+        )}
+      </div>
+
+      <ul className="mt-6 max-w-2xl space-y-2 text-ink-700">
+        {hiddenStory && (
+          <li className="flex items-start gap-2">
+            <EyeOff className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
+            הסיפור שלך מוסתר מהצופה הזה. רק מי שעבר משהו דומה יראה אותו.
+          </li>
+        )}
+        {profile.storyVisibility === "none" && (
+          <li className="flex items-start gap-2">
+            <EyeOff className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
+            בחרת שאף אחד לא יראה את הסיפור שלך, אז הוא לא מופיע לאף אחד.
+          </li>
+        )}
+        <li className="flex items-start gap-2">
+          <ShieldCheck className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
+          &quot;מה עוזר לי&quot; לא מופיע כאן. רק מארחי חוויות שהצטרפת אליהן רואים אותו, כדי להתכונן.
+        </li>
+      </ul>
+    </div>
+  );
+}

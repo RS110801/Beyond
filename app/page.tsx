@@ -25,12 +25,12 @@ export default function HomePage() {
       {/* ============ HERO ============ */}
       <section className="relative isolate flex min-h-[92vh] items-end overflow-hidden">
         <Image
-          src={IMG.picnicFriends}
-          alt="שלושה חברים צוחקים סביב שולחן פיקניק ביער, אחד מהם בכיסא גלגלים"
+          src={IMG.ramonFriends}
+          alt="חברים מתחבקים מול השקיעה על שפת מכתש רמון, אחד מהם בכיסא גלגלים"
           fill
           priority
           sizes="100vw"
-          className="-z-10 object-cover object-[50%_35%]"
+          className="-z-10 object-cover object-[50%_40%]"
         />
         {/* שכבה חמה ושקופה: כהה רק למטה, איפה שהטקסט */}
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#3a1d10]/90 via-[#7f361e]/25 to-transparent" />
@@ -39,7 +39,7 @@ export default function HomePage() {
         <div className="mx-auto w-full max-w-7xl px-5 pb-14 pt-32 md:px-8 md:pb-20">
           <p className="animate-fade-up inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-1.5 font-medium text-white backdrop-blur-md">
             <span className="h-2 w-2 rounded-full bg-sunset-300" aria-hidden="true" />
-            מתחילים בנגב, בדרך לכל הארץ
+            מהגולן ועד אילת · קבוצות קטנות
           </p>
           <h1 className="animate-fade-up mt-5 max-w-3xl text-5xl font-extrabold leading-[1.05] text-white [animation-delay:80ms] md:text-7xl">
             לצאת לחיות,
@@ -131,8 +131,8 @@ export default function HomePage() {
         <div className="grid items-center gap-12 lg:grid-cols-2">
           <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] shadow-xl lg:aspect-[5/6]">
             <Image
-              src={IMG.cafeTable}
-              alt="קבוצת חברים בכיסאות גלגלים יושבים סביב שולחן בחוץ ומדברים"
+              src={IMG.familyHike}
+              alt="משפחות מטיילות יחד בשביל ירוק בגליל"
               fill
               sizes="(min-width: 1024px) 50vw, 100vw"
               className="object-cover"
@@ -227,11 +227,17 @@ export default function HomePage() {
 
       {/* ============ ממטופל למארח ============ */}
       <section className="mx-auto max-w-7xl px-5 pt-24 md:px-8" aria-labelledby="host-title">
-        <div className="grid items-center gap-10 rounded-[2rem] bg-sand-100 p-8 md:grid-cols-[auto_1fr] md:p-12">
-          <div className="relative mx-auto h-44 w-44 overflow-hidden rounded-full ring-8 ring-white md:h-56 md:w-56">
-            <Image src={amit.avatar} alt={`תמונה של ${amit.name}`} fill sizes="224px" className="object-cover" />
+        <div className="grid items-center gap-8 overflow-hidden rounded-[2rem] bg-sand-100 lg:grid-cols-2">
+          <div className="relative aspect-[4/3] w-full lg:h-full lg:min-h-[420px]">
+            <Image
+              src={IMG.hostTalk}
+              alt="מארח עם פרוטזה ברגל מספר לקבוצה קטנה על מה שהוא אוהב"
+              fill
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              className="object-cover"
+            />
           </div>
-          <div>
+          <div className="px-8 pb-10 lg:py-12 lg:ps-0 lg:pe-12">
             <p className="font-semibold text-terracotta-600">ממשתתף למארח</p>
             <h2 id="host-title" className="mt-1 text-3xl font-extrabold text-ink-900 md:text-4xl">
               יש לך משהו שאת/ה אוהב/ת? תוביל/י את זה.

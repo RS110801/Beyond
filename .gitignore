@@ -16,3 +16,6 @@ next-env.d.ts
 .DS_Store
 *.log
 .vercel
+
+# תמונות מקור (גדולות) – לא עולות ל-GitHub. הגרסאות הדחוסות ב-public/images
+/new-images

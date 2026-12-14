@@ -30,7 +30,7 @@ export default function Footer() {
         </div>
       </div>
       <div className="border-t border-sand-200 py-5 text-center text-sm text-ink-500">
-        נבנה באהבה בבאר שבע · © 2027 BEYOND
+        נבנה באהבה בישראל · © 2027 BEYOND
       </div>
     </footer>
   );
