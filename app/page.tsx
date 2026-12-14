@@ -33,9 +33,9 @@ export default function HomePage() {
           sizes="100vw"
           className="-z-10 object-cover object-[50%_40%]"
         />
-        {/* שכבה חמה ושקופה: כהה רק למטה, איפה שהטקסט */}
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#111827]/85 via-[#111827]/20 to-transparent" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-l from-[#111827]/40 via-transparent to-transparent" />
+        {/* שכבה כהה ושקופה מאחורי הטקסט, כדי שהכתום והלבן יהיו קריאים */}
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#111827]/90 via-[#111827]/50 to-[#111827]/10" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-l from-[#111827]/55 via-[#111827]/10 to-transparent" />
 
         <div className="mx-auto w-full max-w-7xl px-5 pb-14 pt-32 md:px-8 md:pb-20">
           <p className="animate-fade-up inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-1.5 font-medium text-white backdrop-blur-md">
@@ -45,7 +45,7 @@ export default function HomePage() {
           <h1 className="animate-fade-up mt-5 max-w-3xl text-5xl font-extrabold leading-[1.05] text-white [animation-delay:80ms] md:text-7xl">
             לצאת לחיות,
             <br />
-            <span className="text-sunset-300">בתנאים שלך.</span>
+            <span className="text-terracotta-500 [text-shadow:0_2px_18px_rgba(17,24,39,0.55)]">בתנאים שלך.</span>
           </h1>
           <p className="animate-fade-up mt-5 max-w-xl text-xl leading-relaxed text-white/90 [animation-delay:160ms] md:text-2xl">
             טיולים, צילום, הופעות וספורט בקבוצות קטנות, במקומות שבאמת נגישים. לפצועי ופצועות צה&quot;ל, בגוף ובנפש.
@@ -95,7 +95,8 @@ export default function HomePage() {
       </section>
 
       {/* ============ מה זה BEYOND? ============ */}
-      <section aria-labelledby="about-title" className="mx-auto max-w-4xl px-5 pt-20 md:px-8 md:pt-28">
+      <section className="bg-white py-20 md:py-24" aria-labelledby="about-title">
+        <div className="mx-auto max-w-4xl px-5 md:px-8">
         <span className="block h-1.5 w-14 rounded-full bg-terracotta-500" aria-hidden="true" />
         <h2 id="about-title" className="mt-5 text-3xl font-extrabold text-ink-900 md:text-4xl">
           מה זה BEYOND?
@@ -116,10 +117,12 @@ export default function HomePage() {
             </Addr>
           </p>
         </div>
+        </div>
       </section>
 
       {/* ============ קורה בקרוב ============ */}
-      <section className="mx-auto max-w-7xl px-5 pt-20 md:px-8" aria-labelledby="upcoming-title">
+      <section className="bg-sand-100 py-20 md:py-24" aria-labelledby="upcoming-title">
+        <div className="mx-auto max-w-7xl px-5 md:px-8">
         <div className="flex items-end justify-between gap-4">
           <div>
             <h2 id="upcoming-title" className="text-3xl font-extrabold text-ink-900 md:text-4xl">
@@ -149,10 +152,12 @@ export default function HomePage() {
           לכל החוויות
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         </Link>
+        </div>
       </section>
 
       {/* ============ איך זה עובד ============ */}
-      <section className="mx-auto max-w-7xl px-5 pt-24 md:px-8" aria-labelledby="how-title">
+      <section className="bg-sky-50 py-20 md:py-24" aria-labelledby="how-title">
+        <div className="mx-auto max-w-7xl px-5 md:px-8">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
           <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] shadow-xl lg:aspect-[5/6]">
             <Image
@@ -186,7 +191,7 @@ export default function HomePage() {
                 },
               ].map((s, i) => (
                 <li key={s.t} className="flex gap-4">
-                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-terracotta-500 text-xl font-extrabold text-white">
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-terracotta-100 text-xl font-extrabold text-terracotta-700">
                     {i + 1}
                   </span>
                   <div>
@@ -198,10 +203,12 @@ export default function HomePage() {
             </ol>
           </div>
         </div>
+        </div>
       </section>
 
       {/* ============ נגישות שהקהילה בדקה ============ */}
-      <section className="mx-auto max-w-7xl px-5 pt-24 md:px-8" aria-labelledby="verified-title">
+      <section className="bg-white py-20 md:py-24" aria-labelledby="verified-title">
+        <div className="mx-auto max-w-7xl px-5 md:px-8">
         <div className="relative isolate overflow-hidden rounded-[2rem] bg-ink-900">
           <Image
             src={IMG.ramonCanyon}
@@ -233,7 +240,7 @@ export default function HomePage() {
                 {["נגיש לכיסא גלגלים", "שירותים נגישים", "חניה קרובה", "מקום שקט"].map((t) => (
                   <li key={t} className="flex items-center justify-between">
                     <span className="text-ink-900">{t}</span>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-olive-100 px-2.5 py-0.5 text-sm font-semibold text-olive-700">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-sky-100 px-2.5 py-0.5 text-sm font-semibold text-sky-700">
                       <Check className="h-3.5 w-3.5" /> כן
                     </span>
                   </li>
@@ -248,11 +255,13 @@ export default function HomePage() {
             </div>
           </div>
         </div>
+        </div>
       </section>
 
       {/* ============ ממטופל למארח ============ */}
-      <section className="mx-auto max-w-7xl px-5 pt-24 md:px-8" aria-labelledby="host-title">
-        <div className="grid grid-cols-1 items-center gap-8 overflow-hidden rounded-[2rem] bg-sand-100 lg:grid-cols-2">
+      <section className="bg-sand-100 py-20 md:py-24" aria-labelledby="host-title">
+        <div className="mx-auto max-w-7xl px-5 md:px-8">
+        <div className="grid grid-cols-1 items-center gap-8 overflow-hidden rounded-[2rem] bg-white shadow-sm lg:grid-cols-2">
           <div className="relative aspect-[4/3] w-full lg:h-full lg:min-h-[420px]">
             <Image
               src={IMG.hostTalk}
@@ -287,10 +296,12 @@ export default function HomePage() {
             </Link>
           </div>
         </div>
+        </div>
       </section>
 
       {/* ============ בטיחות ופרטיות ============ */}
-      <section className="mx-auto max-w-7xl px-5 pt-24 md:px-8" aria-labelledby="safety-title">
+      <section className="bg-sky-50 py-20 md:py-24" aria-labelledby="safety-title">
+        <div className="mx-auto max-w-7xl px-5 md:px-8">
         <h2 id="safety-title" className="text-center text-3xl font-extrabold text-ink-900 md:text-4xl">
           בטוח, נעים, ובקצב שלך
         </h2>
@@ -310,7 +321,7 @@ export default function HomePage() {
             },
           ].map(({ icon: Icon, t, d }) => (
             <li key={t} className="rounded-3xl border border-sand-200 bg-white p-6 transition hover:-translate-y-1 hover:shadow-lg">
-              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-sky-100 text-sky-700">
+              <span className="grid h-12 w-12 place-items-center rounded-full bg-sky-100 text-sky-700">
                 <Icon className="h-6 w-6" aria-hidden="true" />
               </span>
               <h3 className="mt-4 text-lg font-bold text-ink-900">{t}</h3>
@@ -320,14 +331,14 @@ export default function HomePage() {
             </li>
           ))}
         </ul>
+        </div>
       </section>
 
       {/* ============ קריאה לפעולה ============ */}
-      <section className="mx-auto max-w-7xl px-5 pt-24 md:px-8">
-        <div className="relative isolate overflow-hidden rounded-[2rem] px-8 py-16 text-center md:py-24">
-          <Image src={IMG.ramonRed} alt="" fill sizes="100vw" className="-z-10 object-cover" />
-          <div className="absolute inset-0 -z-10 bg-[#111827]/55" />
-          <HeartHandshake className="mx-auto h-12 w-12 text-sunset-300" aria-hidden="true" />
+      <section className="bg-white py-20 md:py-24">
+        <div className="mx-auto max-w-7xl px-5 md:px-8">
+        <div className="relative isolate overflow-hidden rounded-[2rem] bg-sky-800 px-8 py-16 text-center md:py-24">
+          <HeartHandshake className="mx-auto h-12 w-12 text-terracotta-100" aria-hidden="true" />
           <h2 className="mx-auto mt-4 max-w-2xl text-3xl font-extrabold text-white md:text-5xl">
             הדרך מחכה. וגם אנחנו.
           </h2>
@@ -337,7 +348,7 @@ export default function HomePage() {
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link
               href="/signup"
-              className="rounded-full bg-white px-7 py-3.5 text-lg font-bold text-terracotta-700 shadow-lg transition hover:scale-[1.03]"
+              className="rounded-full bg-terracotta-500 px-7 py-3.5 text-lg font-bold text-white shadow-lg transition hover:scale-[1.03] hover:bg-terracotta-600"
             >
               בואו נתחיל
             </Link>
@@ -349,6 +360,7 @@ export default function HomePage() {
               קודם רק להציץ
             </Link>
           </div>
+        </div>
         </div>
       </section>
     </>

@@ -124,14 +124,18 @@ export default async function ExperiencePage({ params }: { params: Promise<{ id:
           {/* ---------- פרטים מהירים ---------- */}
           <ul className="grid grid-cols-1 gap-4 rounded-3xl border border-sand-200 bg-white p-5 sm:grid-cols-3">
             <li className="flex items-center gap-3">
-              <CalendarDays className="h-6 w-6 text-terracotta-500" aria-hidden="true" />
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-terracotta-100 text-terracotta-600">
+                <CalendarDays className="h-5 w-5" aria-hidden="true" />
+              </span>
               <span>
                 <span className="block text-sm text-ink-500">מתי</span>
                 <span className="font-semibold">{formatDate(e.date)}</span>
               </span>
             </li>
             <li className="flex items-center gap-3">
-              <Clock className="h-6 w-6 text-terracotta-500" aria-hidden="true" />
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-terracotta-100 text-terracotta-600">
+                <Clock className="h-5 w-5" aria-hidden="true" />
+              </span>
               <span>
                 <span className="block text-sm text-ink-500">שעות</span>
                 <span className="font-semibold">
@@ -140,7 +144,9 @@ export default async function ExperiencePage({ params }: { params: Promise<{ id:
               </span>
             </li>
             <li className="flex items-center gap-3">
-              <Users className="h-6 w-6 text-terracotta-500" aria-hidden="true" />
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-terracotta-100 text-terracotta-600">
+                <Users className="h-5 w-5" aria-hidden="true" />
+              </span>
               <span>
                 <span className="block text-sm text-ink-500">גודל הקבוצה</span>
                 <span className="font-semibold">עד {e.capacity} אנשים</span>
@@ -280,7 +286,9 @@ export default async function ExperiencePage({ params }: { params: Promise<{ id:
               <div className="rounded-2xl bg-sand-50 p-4">
                 <dt className="flex flex-wrap items-center justify-between gap-2 font-semibold text-ink-900">
                   <span className="flex items-center gap-2">
-                    <Volume2 className="h-5 w-5 text-ink-500" aria-hidden="true" />
+                    <span className="grid h-8 w-8 place-items-center rounded-full bg-terracotta-100 text-terracotta-600">
+                      <Volume2 className="h-4 w-4" aria-hidden="true" />
+                    </span>
                     רמת רעש
                   </span>
                   <span className="flex items-center gap-2">
@@ -295,7 +303,9 @@ export default async function ExperiencePage({ params }: { params: Promise<{ id:
               <div className="rounded-2xl bg-sand-50 p-4">
                 <dt className="flex flex-wrap items-center justify-between gap-2 font-semibold text-ink-900">
                   <span className="flex items-center gap-2">
-                    <Users className="h-5 w-5 text-ink-500" aria-hidden="true" />
+                    <span className="grid h-8 w-8 place-items-center rounded-full bg-terracotta-100 text-terracotta-600">
+                      <Users className="h-4 w-4" aria-hidden="true" />
+                    </span>
                     כמה צפוף
                   </span>
                   <span className="flex items-center gap-2">
@@ -307,8 +317,8 @@ export default async function ExperiencePage({ params }: { params: Promise<{ id:
                 </dt>
                 <dd className="mt-2 text-ink-700">{e.expect.crowdNote}</dd>
               </div>
-              <div className="rounded-2xl bg-olive-50 p-4 sm:col-span-2">
-                <dt className="flex items-center gap-2 font-semibold text-olive-700">
+              <div className="rounded-2xl bg-sky-50 p-4 sm:col-span-2">
+                <dt className="flex items-center gap-2 font-semibold text-sky-700">
                   <Feather className="h-5 w-5" aria-hidden="true" />
                   פינה שקטה, אם צריך הפסקה
                 </dt>

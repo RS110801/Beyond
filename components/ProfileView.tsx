@@ -253,12 +253,12 @@ export default function ProfileView() {
                 {a("משתמש/ת מאומת/ת")}
               </span>
             ) : (
-              <span className="rounded-full bg-white/70 px-3 py-1 text-base font-medium text-ink-700">
+              <span className="rounded-full bg-white px-3 py-1 text-base font-medium text-ink-700">
                 {a("אימות כפצוע/ת צה\"ל – בקרוב")}
               </span>
             )}
           </h1>
-          <p className="mt-2 text-lg text-ink-700">
+          <p className="mt-2 text-lg font-medium text-ink-900">
             {REGIONS[profile.region]} · {a("חבר/ה")} ב-BEYOND מאז {profile.since}
           </p>
         </div>

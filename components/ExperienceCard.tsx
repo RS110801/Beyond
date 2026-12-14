@@ -53,7 +53,7 @@ export default function ExperienceCard({
             const Icon = NEEDS[n].icon;
             return (
               <li key={n} className="group/tip relative">
-                <span className="grid h-8 w-8 place-items-center rounded-full bg-white/95 text-olive-700 shadow-sm">
+                <span className="grid h-8 w-8 place-items-center rounded-full bg-sky-100 text-sky-700 shadow-sm">
                   <Icon className="h-4 w-4" />
                 </span>
                 <span className="pointer-events-none absolute bottom-full start-0 mb-2 hidden w-max max-w-52 rounded-xl bg-ink-900 px-3 py-2 text-sm leading-snug text-white shadow-lg group-hover/tip:block">

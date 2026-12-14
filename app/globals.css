@@ -14,7 +14,7 @@
      500 = רקע כפתור (טקסט לבן מודגש וגדול, ניגודיות 3:1 לטקסט גדול)
      600/700 = כתום כהה יותר לטקסט על לבן (ניגודיות מעל 4.5:1) */
   --color-terracotta-50: #fff3ed;
-  --color-terracotta-100: #ffe2d4;
+  --color-terracotta-100: #ffe8dd;
   --color-terracotta-500: #f26b3a;
   --color-terracotta-600: #c2410c;
   --color-terracotta-700: #9a3412;
@@ -36,11 +36,12 @@
   --color-sky-100: #e0f5f4;
   --color-sky-300: #9fdad6;
   --color-sky-500: #2ba6a0;
-  --color-sky-700: #0f6e69;
+  --color-sky-700: #0f6e6a;
+  --color-sky-800: #0e5f5c;
 
   /* טקסט – אפור כהה ונקי */
   --color-ink-900: #1f2937;
-  --color-ink-700: #374151;
+  --color-ink-700: #6b7280;
   --color-ink-500: #6b7280;
 
   --animate-fade-up: fade-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;

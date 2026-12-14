@@ -86,7 +86,7 @@ export default function JoinPanel({
           <div role="status" className="mt-6 rounded-2xl bg-olive-100 p-5 text-center">
             <PartyPopper className="mx-auto h-9 w-9 text-olive-700" aria-hidden="true" />
             <p className="mt-2 text-xl font-bold text-olive-700">{a("איזה כיף, את/ה בפנים!")}</p>
-            <p className="mt-1 text-ink-700">
+            <p className="mt-1 text-ink-900">
               שמרנו לך מקום{plusOne ? ` ועוד מקום ל${relation}` : ""}. יום לפני תגיע הודעה מ{hostFirstName} עם
               כל הפרטים.
             </p>
@@ -116,7 +116,7 @@ export default function JoinPanel({
                   />
                   <span>
                     <span className="flex items-center gap-1.5 font-bold text-ink-900">
-                      <UserPlus className="h-4 w-4 text-terracotta-500" aria-hidden="true" />
+                      <UserPlus className="h-4 w-4 text-sky-700" aria-hidden="true" />
                       פלוס אחד
                     </span>
                     <span className="text-sm text-ink-700">

@@ -177,14 +177,14 @@ export default function CreateExperienceForm() {
               ))}
             </select>
           </label>
-          <div className="mt-4 rounded-2xl bg-olive-50 p-4">
-            <p className="font-semibold text-olive-700">מה הקהילה אומרת על הנגישות שם:</p>
+          <div className="mt-4 rounded-2xl bg-sky-50 p-4">
+            <p className="font-semibold text-sky-700">מה הקהילה אומרת על הנגישות שם:</p>
             <ul className="mt-2 flex flex-wrap gap-2">
               {PLACE_NEED_IDS.filter((n) => place.features[n] !== "no").map((n) => (
                 <li
                   key={n}
                   className={`rounded-full px-3 py-1 text-sm font-medium ${
-                    place.features[n] === "yes" ? "bg-olive-100 text-olive-700" : "bg-sunset-100 text-terracotta-700"
+                    place.features[n] === "yes" ? "bg-sky-100 text-sky-700" : "bg-sunset-100 text-terracotta-700"
                   }`}
                 >
                   {NEEDS[n].label}

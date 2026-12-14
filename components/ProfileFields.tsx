@@ -235,7 +235,7 @@ export function StoryPicker({
                 />
                 <span
                   className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${
-                    on ? "bg-terracotta-500 text-white" : "bg-sand-100 text-ink-700"
+                    on ? "bg-terracotta-500 text-white" : "bg-terracotta-100 text-terracotta-600"
                   }`}
                 >
                   <o.icon className="h-5 w-5" aria-hidden="true" />
