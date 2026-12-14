@@ -48,7 +48,7 @@ export default function HomePage() {
             <span className="text-sunset-300">בתנאים שלך.</span>
           </h1>
           <p className="animate-fade-up mt-5 max-w-xl text-xl leading-relaxed text-white/90 [animation-delay:160ms] md:text-2xl">
-            טיולים, צילום, הופעות וספורט בקבוצות קטנות, במקומות שבאמת נגישים. לפצועי ופצועות צה&quot;ל, בגוף ובנפש, מהגולן ועד אילת.
+            טיולים, צילום, הופעות וספורט בקבוצות קטנות, במקומות שבאמת נגישים. לפצועי ופצועות צה&quot;ל, בגוף ובנפש.
           </p>
 
           {/* ---------- מה בא לך היום? ---------- */}
