@@ -34,7 +34,7 @@ export default function Header() {
           : "border-b border-sand-200 bg-white/90 backdrop-blur-md"
       }`}
     >
-      <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-4 px-5 md:px-8">
+      <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-5 md:px-8">
         <Logo light={transparent} />
 
         <nav aria-label="תפריט ראשי" className="hidden items-center gap-1 md:flex">
@@ -59,7 +59,7 @@ export default function Header() {
           })}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <Link
             href="/login"
             className={`hidden rounded-full px-4 py-2 font-medium transition-colors sm:inline-block ${
@@ -70,7 +70,7 @@ export default function Header() {
           </Link>
           <Link
             href="/signup"
-            className="rounded-full bg-terracotta-500 px-5 py-2 text-lg font-bold text-white shadow-sm transition hover:bg-terracotta-600 hover:shadow-md"
+            className="whitespace-nowrap rounded-full bg-terracotta-500 px-4 py-2 text-lg font-bold text-white sm:px-5 shadow-sm transition hover:bg-terracotta-600 hover:shadow-md"
           >
             הצטרפות
           </Link>

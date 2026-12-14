@@ -115,7 +115,7 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
           </form>
 
           {isSignup && (
-            <p className="mt-5 rounded-2xl bg-sky-50 p-4 text-ink-700">
+            <p className="mt-5 rounded-2xl bg-sand-100 p-4 text-ink-700">
               {a(
                 "אחרי ההרשמה נאמת שאת/ה פצוע/ת צה\"ל, בגוף או בנפש. בני משפחה וחברים לא צריכים להירשם: הם מגיעים איתך כפלוס אחד.",
               )}
@@ -143,7 +143,7 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
           sizes="50vw"
           className="object-cover object-[55%_50%]"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#111827]/80 via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#2A1F1A]/80 via-transparent to-transparent" />
         <p className="absolute inset-x-0 bottom-0 p-12 text-3xl font-bold leading-snug text-white">
           &quot;הגעתי לבד עם לואי. חזרנו הביתה עם חברים חדשים, גם אני וגם הוא.&quot;
           <span className="mt-3 block text-lg font-medium text-white/85">יונתן, משתתף במפגש הכלבים בירקון</span>

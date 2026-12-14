@@ -155,14 +155,14 @@ export default function ExperienceBrowser({ initialMood }: { initialMood: Mood |
                 onClick={() => toggleNeed(n)}
                 className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2.5 font-medium transition ${
                   active
-                    ? "border-sky-700 bg-sky-700 text-white"
-                    : "border-sand-300 bg-white text-ink-900 hover:border-sky-700"
+                    ? "border-terracotta-700 bg-terracotta-700 text-white"
+                    : "border-sand-300 bg-white text-ink-900 hover:border-terracotta-700"
                 }`}
               >
                 {active ? (
                   <Check className="h-4 w-4" aria-hidden="true" />
                 ) : (
-                  <N.icon className="h-4 w-4 text-olive-700" aria-hidden="true" />
+                  <N.icon className="h-4 w-4 text-terracotta-700" aria-hidden="true" />
                 )}
                 {N.label}
               </button>

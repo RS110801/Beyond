@@ -5,9 +5,9 @@ import type { FeatureStatus, Place } from "@/lib/types";
 import RateAccessibility from "./RateAccessibility";
 
 const STATUS: Record<FeatureStatus, { label: string; icon: typeof Check; cls: string }> = {
-  yes: { label: "כן", icon: Check, cls: "bg-sky-100 text-sky-700" },
-  partial: { label: "חלקית", icon: Minus, cls: "bg-sunset-100 text-terracotta-700" },
-  no: { label: "לא", icon: X, cls: "bg-sand-100 text-ink-500" },
+  yes: { label: "כן", icon: Check, cls: "bg-terracotta-100 text-terracotta-700" },
+  partial: { label: "חלקית", icon: Minus, cls: "bg-sand-200 text-ink-900" },
+  no: { label: "לא", icon: X, cls: "bg-white text-ink-500 ring-1 ring-sand-300" },
 };
 
 /** כרטיס הנגישות של המקום – מאומת על ידי הקהילה */
@@ -18,7 +18,7 @@ export default function AccessibilityCard({ place }: { place: Place }) {
       aria-labelledby="a11y-title"
       className="overflow-hidden rounded-3xl border border-sand-200 bg-white shadow-sm"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sand-200 bg-sky-50 px-6 py-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sand-200 bg-sand-100 px-6 py-5">
         <div>
           <h2 id="a11y-title" className="text-xl font-bold text-ink-900">
             כרטיס נגישות: {place.name}
@@ -44,7 +44,7 @@ export default function AccessibilityCard({ place }: { place: Place }) {
           return (
             <li key={n} className="flex items-center justify-between gap-3">
               <span className="flex items-center gap-2.5 text-ink-900" title={NEEDS[n].hint}>
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-sky-100 text-sky-700">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-terracotta-100 text-terracotta-700">
                   <NeedIcon className="h-4 w-4" aria-hidden="true" />
                 </span>
                 {NEEDS[n].label}
@@ -74,7 +74,7 @@ export default function AccessibilityCard({ place }: { place: Place }) {
           {place.reviews.map((r) => (
             <li key={r.author + r.date}>
               <div className="flex items-center gap-2">
-                <span className="grid h-8 w-8 place-items-center rounded-full bg-sky-100 font-bold text-sky-700">
+                <span className="grid h-8 w-8 place-items-center rounded-full bg-terracotta-100 font-bold text-terracotta-700">
                   {r.author[0]}
                 </span>
                 <span className="font-semibold">{r.author}</span>

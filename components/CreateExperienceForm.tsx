@@ -177,14 +177,14 @@ export default function CreateExperienceForm() {
               ))}
             </select>
           </label>
-          <div className="mt-4 rounded-2xl bg-sky-50 p-4">
-            <p className="font-semibold text-sky-700">מה הקהילה אומרת על הנגישות שם:</p>
+          <div className="mt-4 rounded-2xl bg-sand-100 p-4">
+            <p className="font-semibold text-terracotta-700">מה הקהילה אומרת על הנגישות שם:</p>
             <ul className="mt-2 flex flex-wrap gap-2">
               {PLACE_NEED_IDS.filter((n) => place.features[n] !== "no").map((n) => (
                 <li
                   key={n}
                   className={`rounded-full px-3 py-1 text-sm font-medium ${
-                    place.features[n] === "yes" ? "bg-sky-100 text-sky-700" : "bg-sunset-100 text-terracotta-700"
+                    place.features[n] === "yes" ? "bg-terracotta-100 text-terracotta-700" : "bg-sunset-100 text-terracotta-700"
                   }`}
                 >
                   {NEEDS[n].label}
@@ -233,7 +233,7 @@ export default function CreateExperienceForm() {
               <span className="block text-ink-700">משתתפים יוכלו להביא איתם חבר, בן משפחה או מלווה. זו הדרך היחידה של מי שלא רשום להצטרף.</span>
             </span>
           </label>
-          <p className="mt-4 rounded-2xl bg-sky-50 p-4 text-ink-900">
+          <p className="mt-4 rounded-2xl bg-sand-100 p-4 text-ink-900">
             <span className="font-semibold">חשוב לדעת: </span>
             המפגש הראשון של כל משתתף/ת תמיד בקבוצה ובמקום ציבורי. {a("כדי לארח צריך להיות משתמש/ת מאומת/ת.")}
           </p>
@@ -277,7 +277,7 @@ export default function CreateExperienceForm() {
             </p>
             <div className="mt-3 flex flex-wrap gap-1.5">
               {moods.map((m) => (
-                <span key={m} className="rounded-full bg-sky-100 px-2.5 py-0.5 text-sm font-medium text-sky-700">
+                <span key={m} className="rounded-full bg-terracotta-100 px-2.5 py-0.5 text-sm font-medium text-terracotta-700">
                   {MOODS[m].label}
                 </span>
               ))}

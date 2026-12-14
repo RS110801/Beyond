@@ -220,9 +220,9 @@ export default function ProfileView() {
 
   // ---------------------------------------------------------------- צפייה
   const badges = [
-    { on: profile.verified, icon: BadgeCheck, t: a("מאומת/ת"), d: a("אומת/ה כפצוע/ת צה\"ל"), cls: "bg-sky-100 text-sky-700" },
+    { on: profile.verified, icon: BadgeCheck, t: a("מאומת/ת"), d: a("אומת/ה כפצוע/ת צה\"ל"), cls: "bg-terracotta-100 text-terracotta-700" },
     { on: hosted.length > 0, icon: Megaphone, t: a("מארח/ת"), d: a("אירח/ה חוויה"), cls: "bg-terracotta-100 text-terracotta-700" },
-    { on: past.length >= 5, icon: Award, t: a("השתתף/ה ב-5 חוויות"), d: "חלק מהקהילה", cls: "bg-olive-100 text-olive-700" },
+    { on: past.length >= 5, icon: Award, t: a("השתתף/ה ב-5 חוויות"), d: "חלק מהקהילה", cls: "bg-terracotta-100 text-terracotta-700" },
   ];
   const mood = MOODS[profile.mood];
   const story = STORY_OPTIONS[profile.storyVisibility];
@@ -231,7 +231,7 @@ export default function ProfileView() {
     <div>
       <p role="status" aria-live="polite">
         {saved && (
-          <span className="mb-4 inline-block rounded-full bg-olive-100 px-4 py-2 font-semibold text-olive-700">
+          <span className="mb-4 inline-block rounded-full bg-terracotta-100 px-4 py-2 font-semibold text-terracotta-700">
             נשמר! ✓
           </span>
         )}
@@ -248,7 +248,7 @@ export default function ProfileView() {
           <h1 className="flex flex-wrap items-center justify-center gap-2 text-3xl font-extrabold text-ink-900 md:justify-start md:text-4xl">
             {profile.name}
             {profile.verified ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-sky-100 px-3 py-1 text-base font-semibold text-sky-700">
+              <span className="inline-flex items-center gap-1 rounded-full bg-terracotta-100 px-3 py-1 text-base font-semibold text-terracotta-700">
                 <BadgeCheck className="h-5 w-5" aria-hidden="true" />
                 {a("משתמש/ת מאומת/ת")}
               </span>
@@ -348,7 +348,7 @@ export default function ProfileView() {
                 const N = NEEDS[n];
                 return (
                   <li key={n} className="flex items-center gap-2.5 text-ink-900">
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-sky-100 text-sky-700">
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-terracotta-100 text-terracotta-700">
                       <N.icon className="h-5 w-5" aria-hidden="true" />
                     </span>
                     {N.label}
@@ -437,9 +437,9 @@ export default function ProfileView() {
             {past.length > 0 ? (
               <ul className="mt-3 divide-y divide-sand-200 rounded-3xl border border-sand-200 bg-white">
                 {past.map((x) => (
-                  <li key={x.title + x.date} className="flex justify-between gap-3 px-5 py-3.5">
+                  <li key={x.title + x.date} className="flex flex-wrap justify-between gap-x-3 gap-y-0.5 px-5 py-3.5">
                     <span className="font-medium text-ink-900">{x.title}</span>
-                    <span className="shrink-0 text-ink-500">
+                    <span className="text-ink-500">
                       {x.place} · {formatDate(x.date, "short")}
                     </span>
                   </li>
@@ -454,9 +454,9 @@ export default function ProfileView() {
             {hosted.length > 0 ? (
               <ul className="mt-3 divide-y divide-sand-200 rounded-3xl border border-sand-200 bg-white">
                 {hosted.map((x) => (
-                  <li key={x.title + x.date} className="flex justify-between gap-3 px-5 py-3.5">
+                  <li key={x.title + x.date} className="flex flex-wrap justify-between gap-x-3 gap-y-0.5 px-5 py-3.5">
                     <span className="font-medium text-ink-900">{x.title}</span>
-                    <span className="shrink-0 text-ink-500">
+                    <span className="text-ink-500">
                       {x.guests} משתתפים · {formatDate(x.date, "short")}
                     </span>
                   </li>
@@ -539,7 +539,7 @@ function PublicPreview({
             <p className="flex flex-wrap items-center gap-2 text-2xl font-extrabold text-ink-900">
               {profile.name}
               {profile.verified && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-sky-100 px-2.5 py-0.5 text-sm font-semibold text-sky-700">
+                <span className="inline-flex items-center gap-1 rounded-full bg-terracotta-100 px-2.5 py-0.5 text-sm font-semibold text-terracotta-700">
                   <BadgeCheck className="h-4 w-4" aria-hidden="true" />
                   {a("מאומת/ת")}
                 </span>

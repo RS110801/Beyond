@@ -2,10 +2,10 @@
 
 const COLORS = [
   "bg-terracotta-100 text-terracotta-700",
-  "bg-sky-100 text-sky-700",
-  "bg-olive-100 text-olive-700",
+  "bg-terracotta-600 text-white",
   "bg-sunset-300 text-ink-900",
-  "bg-sky-700 text-white",
+  "bg-sand-200 text-ink-900",
+  "bg-terracotta-700 text-white",
   "bg-sunset-100 text-terracotta-700",
 ];
 

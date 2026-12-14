@@ -90,18 +90,18 @@ export const REGIONS: Record<Region, string> = {
 
 /** "מה אני אוהב/ת" – כל תחום עם צבע משלו */
 export const INTERESTS: Record<Interest, { label: string; cls: string }> = {
-  nature: { label: "טבע וטיולים", cls: "bg-olive-100 text-olive-700" },
-  photo: { label: "צילום", cls: "bg-sky-100 text-sky-700" },
-  sport: { label: "ספורט", cls: "bg-terracotta-100 text-terracotta-700" },
-  music: { label: "מוזיקה", cls: "bg-sunset-100 text-terracotta-700" },
+  nature: { label: "טבע וטיולים", cls: "bg-terracotta-100 text-terracotta-700" },
+  photo: { label: "צילום", cls: "bg-sunset-100 text-terracotta-700" },
+  sport: { label: "ספורט", cls: "bg-terracotta-600 text-white" },
+  music: { label: "מוזיקה", cls: "bg-sunset-300 text-ink-900" },
   food: { label: "אוכל", cls: "bg-sand-200 text-ink-900" },
-  dogs: { label: "כלבים", cls: "bg-sunset-100 text-terracotta-700" },
-  games: { label: "משחקים", cls: "bg-sky-100 text-sky-700" },
-  sea: { label: "ים", cls: "bg-sky-100 text-sky-700" },
+  dogs: { label: "כלבים", cls: "bg-terracotta-100 text-terracotta-700" },
+  games: { label: "משחקים", cls: "bg-sunset-100 text-terracotta-700" },
+  sea: { label: "ים", cls: "bg-terracotta-50 text-terracotta-700" },
   coffee: { label: "בתי קפה", cls: "bg-sand-200 text-ink-900" },
   stars: { label: "כוכבים ולילה", cls: "bg-ink-900 text-white" },
-  art: { label: "אמנות ויצירה", cls: "bg-terracotta-50 text-terracotta-700" },
-  volunteering: { label: "התנדבות", cls: "bg-olive-100 text-olive-700" },
+  art: { label: "אמנות ויצירה", cls: "bg-sunset-300 text-ink-900" },
+  volunteering: { label: "התנדבות", cls: "bg-terracotta-600 text-white" },
 };
 export const INTEREST_IDS = Object.keys(INTERESTS) as Interest[];
 

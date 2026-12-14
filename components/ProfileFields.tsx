@@ -28,12 +28,12 @@ export function PhotoPicker({
   const id = useId();
   const [err, setErr] = useState("");
   return (
-    <div className="flex items-center gap-5">
+    <div className="flex flex-wrap items-center gap-5">
       <Avatar name={name || "?"} src={photo} size="xl" />
-      <div>
+      <div className="min-w-0">
         <label
           htmlFor={id}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-ink-900 px-5 py-2.5 font-semibold transition hover:bg-sand-100 focus-within:outline focus-within:outline-3 focus-within:outline-sky-700"
+          className="inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-ink-900 px-5 py-2.5 font-semibold transition hover:bg-sand-100 focus-within:outline focus-within:outline-3 focus-within:outline-terracotta-700"
         >
           <Camera className="h-5 w-5" aria-hidden="true" />
           {photo ? "להחליף תמונה" : "להוסיף תמונה"}
@@ -91,8 +91,8 @@ export function AddressPicker({ value, onChange }: { value: Address; onChange: (
             onClick={() => onChange(o.id)}
             className={`rounded-2xl border-2 px-5 py-2.5 text-start transition ${
               value === o.id
-                ? "border-sky-700 bg-sky-700 text-white"
-                : "border-sand-300 bg-white text-ink-900 hover:border-sky-700"
+                ? "border-terracotta-700 bg-terracotta-700 text-white"
+                : "border-sand-300 bg-white text-ink-900 hover:border-terracotta-700"
             }`}
           >
             <span className="block text-lg font-bold">{o.label}</span>
@@ -125,8 +125,8 @@ export function RegionPicker({
             onClick={() => onChange(r)}
             className={`rounded-full border-2 px-4 py-2 font-medium transition ${
               value === r
-                ? "border-sky-700 bg-sky-700 text-white"
-                : "border-sand-300 bg-white text-ink-900 hover:border-sky-700"
+                ? "border-terracotta-700 bg-terracotta-700 text-white"
+                : "border-sand-300 bg-white text-ink-900 hover:border-terracotta-700"
             }`}
           >
             {REGIONS[r]}
@@ -175,12 +175,12 @@ export function NeedPicker({ value, onChange }: { value: NeedId[]; onChange: (v:
               aria-pressed={on}
               onClick={() => onChange(toggle(value, n))}
               className={`flex w-full items-start gap-3 rounded-2xl border-2 p-3.5 text-start transition ${
-                on ? "border-sky-500 bg-sky-50" : "border-sand-200 bg-white hover:border-sand-300"
+                on ? "border-terracotta-500 bg-sand-100" : "border-sand-200 bg-white hover:border-sand-300"
               }`}
             >
               <span
                 className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${
-                  on ? "bg-sky-700 text-white" : "bg-sky-100 text-sky-700"
+                  on ? "bg-terracotta-700 text-white" : "bg-terracotta-100 text-terracotta-700"
                 }`}
               >
                 <N.icon className="h-5 w-5" aria-hidden="true" />
@@ -222,7 +222,7 @@ export function StoryPicker({
             return (
               <label
                 key={v}
-                className={`flex cursor-pointer items-start gap-4 rounded-2xl border-2 p-4 transition focus-within:outline focus-within:outline-3 focus-within:outline-sky-700 ${
+                className={`flex cursor-pointer items-start gap-4 rounded-2xl border-2 p-4 transition focus-within:outline focus-within:outline-3 focus-within:outline-terracotta-700 ${
                   on ? "border-terracotta-500 bg-terracotta-50" : "border-sand-200 bg-white hover:border-sand-300"
                 }`}
               >

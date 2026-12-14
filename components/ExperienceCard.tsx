@@ -40,7 +40,7 @@ export default function ExperienceCard({
             {cat.label}
           </span>
           {e.plusOne && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-sky-100 px-3 py-1.5 text-sm font-semibold text-sky-700 shadow-sm">
+            <span className="inline-flex items-center gap-1 rounded-full bg-terracotta-100 px-3 py-1.5 text-sm font-semibold text-terracotta-700 shadow-sm">
               <UserPlus className="h-4 w-4" aria-hidden="true" />
               פלוס אחד
             </span>
@@ -53,7 +53,7 @@ export default function ExperienceCard({
             const Icon = NEEDS[n].icon;
             return (
               <li key={n} className="group/tip relative">
-                <span className="grid h-8 w-8 place-items-center rounded-full bg-sky-100 text-sky-700 shadow-sm">
+                <span className="grid h-8 w-8 place-items-center rounded-full bg-terracotta-100 text-terracotta-700 shadow-sm">
                   <Icon className="h-4 w-4" />
                 </span>
                 <span className="pointer-events-none absolute bottom-full start-0 mb-2 hidden w-max max-w-52 rounded-xl bg-ink-900 px-3 py-2 text-sm leading-snug text-white shadow-lg group-hover/tip:block">
@@ -89,10 +89,10 @@ export default function ExperienceCard({
           <p className="flex items-center gap-1.5 text-sm text-ink-700">
             עם {host.name.split(" ")[0]}
             {host.verified && (
-              <BadgeCheck className="h-4 w-4 text-sky-700" aria-label="מארח/ת מאומת/ת" />
+              <BadgeCheck className="h-4 w-4 text-terracotta-700" aria-label="מארח/ת מאומת/ת" />
             )}
           </p>
-          <p className={`text-sm font-semibold ${left <= 3 ? "text-terracotta-600" : "text-olive-700"}`}>
+          <p className={`text-sm font-semibold ${left <= 3 ? "text-terracotta-600" : "text-terracotta-700"}`}>
             {spotsLeftText(left)}
           </p>
         </div>

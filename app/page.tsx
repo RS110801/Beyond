@@ -34,8 +34,8 @@ export default function HomePage() {
           className="-z-10 object-cover object-[50%_40%]"
         />
         {/* שכבה כהה ושקופה מאחורי הטקסט, כדי שהכתום והלבן יהיו קריאים */}
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#111827]/90 via-[#111827]/50 to-[#111827]/10" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-l from-[#111827]/55 via-[#111827]/10 to-transparent" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#2A1F1A]/90 via-[#2A1F1A]/50 to-[#2A1F1A]/10" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-l from-[#2A1F1A]/55 via-[#2A1F1A]/10 to-transparent" />
 
         <div className="mx-auto w-full max-w-7xl px-5 pb-14 pt-32 md:px-8 md:pb-20">
           <p className="animate-fade-up inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-1.5 font-medium text-white backdrop-blur-md">
@@ -45,7 +45,7 @@ export default function HomePage() {
           <h1 className="animate-fade-up mt-5 max-w-3xl text-5xl font-extrabold leading-[1.05] text-white [animation-delay:80ms] md:text-7xl">
             לצאת לחיות,
             <br />
-            <span className="text-terracotta-500 [text-shadow:0_2px_18px_rgba(17,24,39,0.55)]">בתנאים שלך.</span>
+            <span className="text-terracotta-500 [text-shadow:0_2px_18px_rgba(42,31,26,0.55)]">בתנאים שלך.</span>
           </h1>
           <p className="animate-fade-up mt-5 max-w-xl text-xl leading-relaxed text-white/90 [animation-delay:160ms] md:text-2xl">
             טיולים, צילום, הופעות וספורט בקבוצות קטנות, במקומות שבאמת נגישים. לפצועי ופצועות צה&quot;ל, בגוף ובנפש.
@@ -156,7 +156,7 @@ export default function HomePage() {
       </section>
 
       {/* ============ איך זה עובד ============ */}
-      <section className="bg-sky-50 py-20 md:py-24" aria-labelledby="how-title">
+      <section className="bg-white py-20 md:py-24" aria-labelledby="how-title">
         <div className="mx-auto max-w-7xl px-5 md:px-8">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
           <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] shadow-xl lg:aspect-[5/6]">
@@ -207,7 +207,7 @@ export default function HomePage() {
       </section>
 
       {/* ============ נגישות שהקהילה בדקה ============ */}
-      <section className="bg-white py-20 md:py-24" aria-labelledby="verified-title">
+      <section className="bg-sand-100 py-20 md:py-24" aria-labelledby="verified-title">
         <div className="mx-auto max-w-7xl px-5 md:px-8">
         <div className="relative isolate overflow-hidden rounded-[2rem] bg-ink-900">
           <Image
@@ -240,7 +240,7 @@ export default function HomePage() {
                 {["נגיש לכיסא גלגלים", "שירותים נגישים", "חניה קרובה", "מקום שקט"].map((t) => (
                   <li key={t} className="flex items-center justify-between">
                     <span className="text-ink-900">{t}</span>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-sky-100 px-2.5 py-0.5 text-sm font-semibold text-sky-700">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-terracotta-100 px-2.5 py-0.5 text-sm font-semibold text-terracotta-700">
                       <Check className="h-3.5 w-3.5" /> כן
                     </span>
                   </li>
@@ -259,9 +259,9 @@ export default function HomePage() {
       </section>
 
       {/* ============ ממטופל למארח ============ */}
-      <section className="bg-sand-100 py-20 md:py-24" aria-labelledby="host-title">
+      <section className="bg-white py-20 md:py-24" aria-labelledby="host-title">
         <div className="mx-auto max-w-7xl px-5 md:px-8">
-        <div className="grid grid-cols-1 items-center gap-8 overflow-hidden rounded-[2rem] bg-white shadow-sm lg:grid-cols-2">
+        <div className="grid grid-cols-1 items-center gap-8 overflow-hidden rounded-[2rem] bg-sand-100 lg:grid-cols-2">
           <div className="relative aspect-[4/3] w-full lg:h-full lg:min-h-[420px]">
             <Image
               src={IMG.hostTalk}
@@ -300,7 +300,7 @@ export default function HomePage() {
       </section>
 
       {/* ============ בטיחות ופרטיות ============ */}
-      <section className="bg-sky-50 py-20 md:py-24" aria-labelledby="safety-title">
+      <section className="bg-sand-100 py-20 md:py-24" aria-labelledby="safety-title">
         <div className="mx-auto max-w-7xl px-5 md:px-8">
         <h2 id="safety-title" className="text-center text-3xl font-extrabold text-ink-900 md:text-4xl">
           בטוח, נעים, ובקצב שלך
@@ -321,7 +321,7 @@ export default function HomePage() {
             },
           ].map(({ icon: Icon, t, d }) => (
             <li key={t} className="rounded-3xl border border-sand-200 bg-white p-6 transition hover:-translate-y-1 hover:shadow-lg">
-              <span className="grid h-12 w-12 place-items-center rounded-full bg-sky-100 text-sky-700">
+              <span className="grid h-12 w-12 place-items-center rounded-full bg-terracotta-100 text-terracotta-700">
                 <Icon className="h-6 w-6" aria-hidden="true" />
               </span>
               <h3 className="mt-4 text-lg font-bold text-ink-900">{t}</h3>
@@ -337,7 +337,7 @@ export default function HomePage() {
       {/* ============ קריאה לפעולה ============ */}
       <section className="bg-white py-20 md:py-24">
         <div className="mx-auto max-w-7xl px-5 md:px-8">
-        <div className="relative isolate overflow-hidden rounded-[2rem] bg-sky-800 px-8 py-16 text-center md:py-24">
+        <div className="relative isolate overflow-hidden rounded-[2rem] bg-terracotta-600 px-8 py-16 text-center md:py-24">
           <HeartHandshake className="mx-auto h-12 w-12 text-terracotta-100" aria-hidden="true" />
           <h2 className="mx-auto mt-4 max-w-2xl text-3xl font-extrabold text-white md:text-5xl">
             הדרך מחכה. וגם אנחנו.
@@ -348,7 +348,7 @@ export default function HomePage() {
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link
               href="/signup"
-              className="rounded-full bg-terracotta-500 px-7 py-3.5 text-lg font-bold text-white shadow-lg transition hover:scale-[1.03] hover:bg-terracotta-600"
+              className="rounded-full bg-white px-7 py-3.5 text-lg font-bold text-terracotta-600 shadow-lg transition hover:scale-[1.03] hover:bg-terracotta-50"
             >
               בואו נתחיל
             </Link>

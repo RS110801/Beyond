@@ -69,7 +69,7 @@ export default function ProfilePeek({
               <p className="flex flex-wrap items-center gap-2 text-2xl font-extrabold">
                 {person.name}
                 {person.verified && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-sky-100 px-2.5 py-0.5 text-sm font-semibold text-sky-700">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-terracotta-100 px-2.5 py-0.5 text-sm font-semibold text-terracotta-700">
                     <BadgeCheck className="h-4 w-4" aria-hidden="true" />
                     מאומת/ת
                   </span>

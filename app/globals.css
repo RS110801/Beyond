@@ -1,22 +1,24 @@
 @import "tailwindcss";
 
-/* ===== פלטת הצבעים: לבן, כתום שקיעה, טורקיז ===== */
+/* ===== פלטת הצבעים: חמה בלבד, בהשראת שקיעה במדבר ===== */
 @theme {
   --font-sans: var(--font-heebo), "Assistant", system-ui, sans-serif;
 
-  /* רקעים: לבן ברוב האתר, בז' בהיר מאוד לסקשנים מיוחדים */
-  --color-sand-50: #fffcf9;
-  --color-sand-100: #fff8f2;
-  --color-sand-200: #f3e9e0;
-  --color-sand-300: #e4d6c9;
+  /* רקעים: לבן, וחול בהיר מאוד לסקשנים לסירוגין */
+  --color-sand-50: #fffbf7;
+  --color-sand-100: #fff6ee;
+  --color-sand-200: #f2e4d8;
+  --color-sand-300: #e2cfbf;
 
-  /* כתום שקיעה – רק לכפתורים ראשיים ולהדגשות קטנות.
-     500 = רקע כפתור (טקסט לבן מודגש וגדול, ניגודיות 3:1 לטקסט גדול)
-     600/700 = כתום כהה יותר לטקסט על לבן (ניגודיות מעל 4.5:1) */
-  --color-terracotta-50: #fff3ed;
+  /* כתום שקיעה וכתום-אדום עמוק
+     500 = כפתורים ראשיים (טקסט לבן גדול ומודגש עליהם)
+     100 = אפרסק לתגיות ולעיגולי אייקונים, עם טקסט 700
+     600 = כתום-אדום עמוק לסקשנים בולטים ולכותרות משנה
+     700 = כהה יותר – ריחוף, וטקסט על אפרסק */
+  --color-terracotta-50: #fff1e8;
   --color-terracotta-100: #ffe8dd;
   --color-terracotta-500: #f26b3a;
-  --color-terracotta-600: #c2410c;
+  --color-terracotta-600: #b8441e;
   --color-terracotta-700: #9a3412;
 
   /* צהוב-כתום של שקיעה – לקישוטים */
@@ -25,24 +27,10 @@
   --color-sunset-400: #f79a5d;
   --color-sunset-500: #f26b3a;
 
-  /* ירוק רענן – "כן", הצלחה */
-  --color-olive-50: #eef8f1;
-  --color-olive-100: #dcf2e3;
-  --color-olive-600: #2f855a;
-  --color-olive-700: #276749;
-
-  /* טורקיז – הצבע השני. 100 לתגיות, 700 לטקסט עליהן (ניגודיות מעל 4.5:1) */
-  --color-sky-50: #f0faf9;
-  --color-sky-100: #e0f5f4;
-  --color-sky-300: #9fdad6;
-  --color-sky-500: #2ba6a0;
-  --color-sky-700: #0f6e6a;
-  --color-sky-800: #0e5f5c;
-
-  /* טקסט – אפור כהה ונקי */
-  --color-ink-900: #1f2937;
-  --color-ink-700: #6b7280;
-  --color-ink-500: #6b7280;
+  /* טקסט – כהה וחם */
+  --color-ink-900: #2a1f1a;
+  --color-ink-700: #6e625a;
+  --color-ink-500: #6e625a;
 
   --animate-fade-up: fade-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 
@@ -65,6 +53,13 @@ body {
   overflow-x: clip;
   max-width: 100%;
 }
+/* דפדפנים ישנים (למשל אייפון לפני iOS 16) */
+@supports not (overflow-x: clip) {
+  html,
+  body {
+    overflow-x: hidden;
+  }
+}
 
 html {
   font-size: 106.25%;
@@ -79,7 +74,7 @@ body {
 
 /* מסגרת ברורה כשמנווטים עם מקלדת */
 :focus-visible {
-  outline: 3px solid var(--color-sky-700);
+  outline: 3px solid var(--color-terracotta-700);
   outline-offset: 3px;
   border-radius: 10px;
 }

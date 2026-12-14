@@ -25,7 +25,7 @@ import { CATEGORIES, LEVELS, MOODS, NEEDS, REGIONS, formatDate } from "@/lib/lab
 import type { Level } from "@/lib/types";
 
 const LEVEL_STYLE: Record<Level, string> = {
-  low: "bg-olive-100 text-olive-700",
+  low: "bg-terracotta-100 text-terracotta-700",
   medium: "bg-sunset-100 text-terracotta-700",
   high: "bg-terracotta-100 text-terracotta-700",
 };
@@ -88,7 +88,7 @@ export default async function ExperiencePage({ params }: { params: Promise<{ id:
             {cat.label}
           </span>
           {e.moods.map((m) => (
-            <span key={m} className="rounded-full bg-sky-100 px-3 py-1 font-medium text-sky-700">
+            <span key={m} className="rounded-full bg-terracotta-100 px-3 py-1 font-medium text-terracotta-700">
               {MOODS[m].label}
             </span>
           ))}
@@ -163,7 +163,7 @@ export default async function ExperiencePage({ params }: { params: Promise<{ id:
               <h2 id="host-title" className="flex flex-wrap items-center gap-2 text-xl font-bold text-ink-900">
                 המארח/ת: {host.name}
                 {host.verified && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-sky-100 px-2.5 py-0.5 text-sm font-semibold text-sky-700">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-terracotta-100 px-2.5 py-0.5 text-sm font-semibold text-terracotta-700">
                     <BadgeCheck className="h-4 w-4" aria-hidden="true" />
                     מאומת/ת
                   </span>
@@ -233,7 +233,7 @@ export default async function ExperiencePage({ params }: { params: Promise<{ id:
                 <ul className="mt-2 space-y-2">
                   {e.included.map((x) => (
                     <li key={x} className="flex gap-2 text-ink-700">
-                      <Check className="mt-1 h-4 w-4 shrink-0 text-olive-600" aria-hidden="true" />
+                      <Check className="mt-1 h-4 w-4 shrink-0 text-terracotta-600" aria-hidden="true" />
                       {x}
                     </li>
                   ))}
@@ -251,8 +251,8 @@ export default async function ExperiencePage({ params }: { params: Promise<{ id:
                 </ul>
               </div>
             </div>
-            <p className="mt-6 flex items-start gap-2 rounded-2xl bg-sky-50 p-4 text-ink-900">
-              <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-sky-700" aria-hidden="true" />
+            <p className="mt-6 flex items-start gap-2 rounded-2xl bg-sand-100 p-4 text-ink-900">
+              <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-terracotta-700" aria-hidden="true" />
               <span>
                 <span className="font-semibold">נקודת מפגש: </span>
                 {e.meetingPoint}
@@ -317,8 +317,8 @@ export default async function ExperiencePage({ params }: { params: Promise<{ id:
                 </dt>
                 <dd className="mt-2 text-ink-700">{e.expect.crowdNote}</dd>
               </div>
-              <div className="rounded-2xl bg-sky-50 p-4 sm:col-span-2">
-                <dt className="flex items-center gap-2 font-semibold text-sky-700">
+              <div className="rounded-2xl bg-sand-100 p-4 sm:col-span-2">
+                <dt className="flex items-center gap-2 font-semibold text-terracotta-700">
                   <Feather className="h-5 w-5" aria-hidden="true" />
                   פינה שקטה, אם צריך הפסקה
                 </dt>
@@ -334,7 +334,7 @@ export default async function ExperiencePage({ params }: { params: Promise<{ id:
                     <li
                       key={n}
                       title={N.hint}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-sky-100 px-3 py-1.5 font-medium text-sky-700"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-terracotta-100 px-3 py-1.5 font-medium text-terracotta-700"
                     >
                       <N.icon className="h-4 w-4" aria-hidden="true" />
                       {N.label}

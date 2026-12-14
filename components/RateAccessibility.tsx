@@ -11,7 +11,7 @@ export default function RateAccessibility({ placeName }: { placeName: string }) 
 
   if (sent) {
     return (
-      <p role="status" className="mt-5 rounded-2xl bg-olive-100 p-4 font-medium text-olive-700">
+      <p role="status" className="mt-5 rounded-2xl bg-terracotta-100 p-4 font-medium text-terracotta-700">
         תודה! הדירוג שלך עוזר לאנשים אחרים לצאת בביטחון.
       </p>
     );
