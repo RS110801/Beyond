@@ -4,7 +4,7 @@ export default function Logo({ light = false }: { light?: boolean }) {
   return (
     <Link href="/" className="group inline-flex items-center gap-2" aria-label="BEYOND, לדף הבית">
       <svg viewBox="0 0 64 64" className="h-9 w-9 shrink-0" aria-hidden="true">
-        <rect width="64" height="64" rx="18" fill="#b4532f" />
+        <rect width="64" height="64" rx="18" fill="#F26B3A" />
         <circle
           cx="32"
           cy="30"
@@ -12,7 +12,7 @@ export default function Logo({ light = false }: { light?: boolean }) {
           fill="#f7c873"
           className="origin-center transition-transform duration-500 group-hover:-translate-y-0.5"
         />
-        <path d="M6 46c8-6 16-6 26 0s18 6 26 0v12H6z" fill="#f5ede0" />
+        <path d="M6 46c8-6 16-6 26 0s18 6 26 0v12H6z" fill="#FFF8F2" />
       </svg>
       <span
         dir="ltr"

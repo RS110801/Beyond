@@ -1,44 +1,47 @@
 @import "tailwindcss";
 
-/* ===== פלטת הצבעים של הנגב ===== */
+/* ===== פלטת הצבעים: לבן, כתום שקיעה, טורקיז ===== */
 @theme {
   --font-sans: var(--font-heebo), "Assistant", system-ui, sans-serif;
 
-  /* חול */
-  --color-sand-50: #fbf7f1;
-  --color-sand-100: #f5ede0;
-  --color-sand-200: #eadbc4;
-  --color-sand-300: #dcc3a0;
+  /* רקעים: לבן ברוב האתר, בז' בהיר מאוד לסקשנים מיוחדים */
+  --color-sand-50: #fffcf9;
+  --color-sand-100: #fff8f2;
+  --color-sand-200: #f3e9e0;
+  --color-sand-300: #e4d6c9;
 
-  /* טרקוטה – הצבע הראשי לכפתורים */
-  --color-terracotta-50: #fbefe9;
-  --color-terracotta-100: #f6dccf;
-  --color-terracotta-500: #b4532f;
-  --color-terracotta-600: #9c4426;
-  --color-terracotta-700: #7f361e;
+  /* כתום שקיעה – רק לכפתורים ראשיים ולהדגשות קטנות.
+     500 = רקע כפתור (טקסט לבן מודגש וגדול, ניגודיות 3:1 לטקסט גדול)
+     600/700 = כתום כהה יותר לטקסט על לבן (ניגודיות מעל 4.5:1) */
+  --color-terracotta-50: #fff3ed;
+  --color-terracotta-100: #ffe2d4;
+  --color-terracotta-500: #f26b3a;
+  --color-terracotta-600: #c2410c;
+  --color-terracotta-700: #9a3412;
 
-  /* כתום של שקיעה – לקישוטים */
-  --color-sunset-100: #fde6d3;
+  /* צהוב-כתום של שקיעה – לקישוטים */
+  --color-sunset-100: #ffecd9;
   --color-sunset-300: #f7c873;
-  --color-sunset-400: #f08a4b;
-  --color-sunset-500: #e2702f;
+  --color-sunset-400: #f79a5d;
+  --color-sunset-500: #f26b3a;
 
-  /* ירוק זית */
-  --color-olive-50: #f4f5ec;
-  --color-olive-100: #e8ebd7;
-  --color-olive-600: #5f6b3a;
-  --color-olive-700: #4a5430;
+  /* ירוק רענן – "כן", הצלחה */
+  --color-olive-50: #eef8f1;
+  --color-olive-100: #dcf2e3;
+  --color-olive-600: #2f855a;
+  --color-olive-700: #276749;
 
-  /* שמיים בהירים */
-  --color-sky-50: #f1f7fb;
-  --color-sky-100: #e2eff6;
-  --color-sky-300: #a9cfe3;
-  --color-sky-700: #2f6a8a;
+  /* טורקיז – הצבע השני. 100 לתגיות, 700 לטקסט עליהן (ניגודיות מעל 4.5:1) */
+  --color-sky-50: #f0faf9;
+  --color-sky-100: #e0f5f4;
+  --color-sky-300: #9fdad6;
+  --color-sky-500: #2ba6a0;
+  --color-sky-700: #0f6e69;
 
-  /* טקסט – חום כהה וחם במקום שחור */
-  --color-ink-900: #2b211b;
-  --color-ink-700: #4f4239;
-  --color-ink-500: #6f6055;
+  /* טקסט – אפור כהה ונקי */
+  --color-ink-900: #1f2937;
+  --color-ink-700: #374151;
+  --color-ink-500: #6b7280;
 
   --animate-fade-up: fade-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 
@@ -68,7 +71,7 @@ html {
 }
 
 body {
-  background: var(--color-sand-50);
+  background: #ffffff;
   color: var(--color-ink-900);
   -webkit-font-smoothing: antialiased;
 }

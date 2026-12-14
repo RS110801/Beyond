@@ -169,7 +169,7 @@ export default function JoinPanel({
             </div>
             <a
               href="#join"
-              className="shrink-0 rounded-full bg-terracotta-500 px-6 py-3 font-bold text-white shadow-md"
+              className="shrink-0 rounded-full bg-terracotta-500 px-6 py-3 text-lg font-bold text-white shadow-md"
             >
               {a("אני מצטרף/ת")}
             </a>

@@ -345,7 +345,7 @@ export default function ProfileView() {
                 const N = NEEDS[n];
                 return (
                   <li key={n} className="flex items-center gap-2.5 text-ink-900">
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-olive-50 text-olive-700">
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-sky-100 text-sky-700">
                       <N.icon className="h-5 w-5" aria-hidden="true" />
                     </span>
                     {N.label}

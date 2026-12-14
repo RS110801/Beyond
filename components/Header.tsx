@@ -31,7 +31,7 @@ export default function Header() {
       className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
         transparent
           ? "bg-gradient-to-b from-black/45 to-transparent"
-          : "border-b border-sand-200 bg-sand-50/90 backdrop-blur-md"
+          : "border-b border-sand-200 bg-white/90 backdrop-blur-md"
       }`}
     >
       <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-4 px-5 md:px-8">
@@ -70,7 +70,7 @@ export default function Header() {
           </Link>
           <Link
             href="/signup"
-            className="rounded-full bg-terracotta-500 px-5 py-2.5 font-semibold text-white shadow-sm transition hover:bg-terracotta-600 hover:shadow-md"
+            className="rounded-full bg-terracotta-500 px-5 py-2 text-lg font-bold text-white shadow-sm transition hover:bg-terracotta-600 hover:shadow-md"
           >
             הצטרפות
           </Link>

@@ -8,7 +8,7 @@ export default function NotFound() {
       <p className="mt-2 text-lg text-ink-700">הדף הזה לא קיים. אבל יש המון חוויות שכן.</p>
       <Link
         href="/experiences"
-        className="mt-6 inline-block rounded-full bg-terracotta-500 px-7 py-3.5 font-bold text-white hover:bg-terracotta-600"
+        className="mt-6 inline-block rounded-full bg-terracotta-500 px-7 py-3.5 text-lg font-bold text-white hover:bg-terracotta-600"
       >
         לכל החוויות
       </Link>

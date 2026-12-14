@@ -40,7 +40,7 @@ export default function ExperienceCard({
             {cat.label}
           </span>
           {e.plusOne && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-ink-900/75 px-3 py-1.5 text-sm font-medium text-white backdrop-blur-sm">
+            <span className="inline-flex items-center gap-1 rounded-full bg-sky-100 px-3 py-1.5 text-sm font-semibold text-sky-700 shadow-sm">
               <UserPlus className="h-4 w-4" aria-hidden="true" />
               פלוס אחד
             </span>

@@ -91,8 +91,8 @@ export function AddressPicker({ value, onChange }: { value: Address; onChange: (
             onClick={() => onChange(o.id)}
             className={`rounded-2xl border-2 px-5 py-2.5 text-start transition ${
               value === o.id
-                ? "border-terracotta-500 bg-terracotta-500 text-white"
-                : "border-sand-300 bg-white text-ink-900 hover:border-terracotta-500"
+                ? "border-sky-700 bg-sky-700 text-white"
+                : "border-sand-300 bg-white text-ink-900 hover:border-sky-700"
             }`}
           >
             <span className="block text-lg font-bold">{o.label}</span>
@@ -125,8 +125,8 @@ export function RegionPicker({
             onClick={() => onChange(r)}
             className={`rounded-full border-2 px-4 py-2 font-medium transition ${
               value === r
-                ? "border-terracotta-500 bg-terracotta-500 text-white"
-                : "border-sand-300 bg-white text-ink-900 hover:border-terracotta-500"
+                ? "border-sky-700 bg-sky-700 text-white"
+                : "border-sand-300 bg-white text-ink-900 hover:border-sky-700"
             }`}
           >
             {REGIONS[r]}
@@ -175,12 +175,12 @@ export function NeedPicker({ value, onChange }: { value: NeedId[]; onChange: (v:
               aria-pressed={on}
               onClick={() => onChange(toggle(value, n))}
               className={`flex w-full items-start gap-3 rounded-2xl border-2 p-3.5 text-start transition ${
-                on ? "border-olive-600 bg-olive-50" : "border-sand-200 bg-white hover:border-sand-300"
+                on ? "border-sky-500 bg-sky-50" : "border-sand-200 bg-white hover:border-sand-300"
               }`}
             >
               <span
                 className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${
-                  on ? "bg-olive-600 text-white" : "bg-sand-100 text-ink-700"
+                  on ? "bg-sky-700 text-white" : "bg-sky-100 text-sky-700"
                 }`}
               >
                 <N.icon className="h-5 w-5" aria-hidden="true" />

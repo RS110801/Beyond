@@ -34,8 +34,8 @@ export default function HomePage() {
           className="-z-10 object-cover object-[50%_40%]"
         />
         {/* שכבה חמה ושקופה: כהה רק למטה, איפה שהטקסט */}
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#3a1d10]/90 via-[#7f361e]/25 to-transparent" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-l from-[#3a1d10]/45 via-transparent to-transparent" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#111827]/85 via-[#111827]/20 to-transparent" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-l from-[#111827]/40 via-transparent to-transparent" />
 
         <div className="mx-auto w-full max-w-7xl px-5 pb-14 pt-32 md:px-8 md:pb-20">
           <p className="animate-fade-up inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-1.5 font-medium text-white backdrop-blur-md">
@@ -256,7 +256,7 @@ export default function HomePage() {
             </blockquote>
             <Link
               href="/host/new"
-              className="mt-7 inline-flex items-center gap-2 rounded-full bg-terracotta-500 px-6 py-3 font-semibold text-white shadow-sm transition hover:bg-terracotta-600"
+              className="mt-7 inline-flex items-center gap-2 rounded-full bg-terracotta-500 px-6 py-3 text-lg font-bold text-white shadow-sm transition hover:bg-terracotta-600"
             >
               ליצור חוויה משלי
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -294,7 +294,7 @@ export default function HomePage() {
       <section className="mx-auto max-w-7xl px-5 pt-24 md:px-8">
         <div className="relative isolate overflow-hidden rounded-[2rem] px-8 py-16 text-center md:py-24">
           <Image src={IMG.ramonRed} alt="" fill sizes="100vw" className="-z-10 object-cover" />
-          <div className="absolute inset-0 -z-10 bg-terracotta-700/55" />
+          <div className="absolute inset-0 -z-10 bg-[#111827]/55" />
           <HeartHandshake className="mx-auto h-12 w-12 text-sunset-300" aria-hidden="true" />
           <h2 className="mx-auto mt-4 max-w-2xl text-3xl font-extrabold text-white md:text-5xl">
             הדרך מחכה. וגם אנחנו.

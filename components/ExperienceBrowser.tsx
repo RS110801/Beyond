@@ -155,8 +155,8 @@ export default function ExperienceBrowser({ initialMood }: { initialMood: Mood |
                 onClick={() => toggleNeed(n)}
                 className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2.5 font-medium transition ${
                   active
-                    ? "border-olive-600 bg-olive-600 text-white"
-                    : "border-sand-300 bg-white text-ink-900 hover:border-olive-600"
+                    ? "border-sky-700 bg-sky-700 text-white"
+                    : "border-sand-300 bg-white text-ink-900 hover:border-sky-700"
                 }`}
               >
                 {active ? (

@@ -68,7 +68,7 @@ export default function RateAccessibility({ placeName }: { placeName: string }) 
       <button
         type="submit"
         disabled={!rating}
-        className="mt-3 rounded-full bg-terracotta-500 px-6 py-2.5 font-semibold text-white transition hover:bg-terracotta-600 disabled:cursor-not-allowed disabled:opacity-50"
+        className="mt-3 rounded-full bg-terracotta-500 px-6 py-2.5 text-lg font-bold text-white transition hover:bg-terracotta-600 disabled:cursor-not-allowed disabled:opacity-50"
       >
         שליחת דירוג
       </button>

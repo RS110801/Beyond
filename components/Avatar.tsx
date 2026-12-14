@@ -1,12 +1,12 @@
 /* eslint-disable @next/next/no-img-element */
 
 const COLORS = [
-  "bg-terracotta-500 text-white",
-  "bg-olive-600 text-white",
-  "bg-sky-700 text-white",
+  "bg-terracotta-100 text-terracotta-700",
+  "bg-sky-100 text-sky-700",
+  "bg-olive-100 text-olive-700",
   "bg-sunset-300 text-ink-900",
-  "bg-ink-700 text-white",
-  "bg-sand-300 text-ink-900",
+  "bg-sky-700 text-white",
+  "bg-sunset-100 text-terracotta-700",
 ];
 
 const SIZES = {
