@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CalendarDays, Clock, PartyPopper, ShieldCheck, UserPlus, Users } from "lucide-react";
 import { spotsLeftText } from "@/lib/labels";
+import { useAddr } from "./Addr";
 
 const RELATIONS = ["חבר/ה", "בן/בת משפחה", "בן/בת זוג", "מלווה"];
 
@@ -26,6 +27,7 @@ export default function JoinPanel({
   timeLabel: string;
   hostFirstName: string;
 }) {
+  const a = useAddr();
   const [isIn, setIsIn] = useState(false);
   const [plusOne, setPlusOne] = useState(false);
   const [relation, setRelation] = useState(RELATIONS[0]);
@@ -83,7 +85,7 @@ export default function JoinPanel({
         {isIn ? (
           <div role="status" className="mt-6 rounded-2xl bg-olive-100 p-5 text-center">
             <PartyPopper className="mx-auto h-9 w-9 text-olive-700" aria-hidden="true" />
-            <p className="mt-2 text-xl font-bold text-olive-700">איזה כיף, את/ה בפנים!</p>
+            <p className="mt-2 text-xl font-bold text-olive-700">{a("איזה כיף, את/ה בפנים!")}</p>
             <p className="mt-1 text-ink-700">
               שמרנו לך מקום{plusOne ? ` ועוד מקום ל${relation}` : ""}. יום לפני תגיע הודעה מ{hostFirstName} עם
               כל הפרטים.
@@ -145,7 +147,7 @@ export default function JoinPanel({
               onClick={() => setIsIn(true)}
               className="mt-5 w-full rounded-full bg-terracotta-500 px-6 py-4 text-lg font-bold text-white shadow-md transition hover:bg-terracotta-600 hover:shadow-lg active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {left <= 0 ? "הקבוצה מלאה" : plusOne ? "אנחנו מצטרפים" : "אני מצטרף/ת"}
+              {left <= 0 ? "הקבוצה מלאה" : plusOne ? "אנחנו מצטרפים" : a("אני מצטרף/ת")}
             </button>
             <p className="mt-3 text-center text-sm text-ink-500">אפשר לבטל עד 24 שעות לפני, בלי לתת הסבר.</p>
           </>
@@ -169,7 +171,7 @@ export default function JoinPanel({
               href="#join"
               className="shrink-0 rounded-full bg-terracotta-500 px-6 py-3 font-bold text-white shadow-md"
             >
-              אני מצטרף/ת
+              {a("אני מצטרף/ת")}
             </a>
           </div>
         </div>

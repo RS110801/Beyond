@@ -6,12 +6,14 @@ import { CalendarDays, Check, MapPin, PartyPopper, Users } from "lucide-react";
 import { HOST_IMAGE_CHOICES, places } from "@/lib/data";
 import { CATEGORIES, MOODS, NEEDS, PLACE_NEED_IDS, REGIONS, formatDate } from "@/lib/labels";
 import type { Category, Mood } from "@/lib/types";
+import { useAddr } from "./Addr";
 
 const field =
   "mt-1.5 w-full rounded-2xl border border-sand-300 bg-white px-4 py-3 text-ink-900 placeholder:text-ink-500/70 focus:border-terracotta-500";
 
 /** טופס יצירת חוויה. בשלב 4 זה יישמר בטבלת experiences */
 export default function CreateExperienceForm() {
+  const a = useAddr();
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState<Category>("nature");
   const [moods, setMoods] = useState<Mood[]>(["live"]);
@@ -34,8 +36,7 @@ export default function CreateExperienceForm() {
         <PartyPopper className="mx-auto h-14 w-14 text-terracotta-500" aria-hidden="true" />
         <h2 className="mt-4 text-3xl font-extrabold text-ink-900">החוויה שלך באוויר!</h2>
         <p className="mt-2 text-lg text-ink-700">
-          &quot;{title || "החוויה החדשה"}&quot; תופיע ברשימה אחרי בדיקה קצרה של הצוות (בדרך כלל תוך יום). תודה שאת/ה
-          מארח/ת.
+          &quot;{title || "החוויה החדשה"}&quot; תופיע ברשימה אחרי בדיקה קצרה של הצוות (בדרך כלל תוך יום). {a("תודה שאת/ה מארח/ת.")}
         </p>
         <button
           type="button"
@@ -234,7 +235,7 @@ export default function CreateExperienceForm() {
           </label>
           <p className="mt-4 rounded-2xl bg-sky-50 p-4 text-ink-900">
             <span className="font-semibold">חשוב לדעת: </span>
-            המפגש הראשון של כל משתתף/ת תמיד בקבוצה ובמקום ציבורי. כדי לארח צריך להיות משתמש/ת מאומת/ת.
+            המפגש הראשון של כל משתתף/ת תמיד בקבוצה ובמקום ציבורי. {a("כדי לארח צריך להיות משתמש/ת מאומת/ת.")}
           </p>
         </fieldset>
 

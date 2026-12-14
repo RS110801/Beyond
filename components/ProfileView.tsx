@@ -16,7 +16,16 @@ import {
   UserPlus,
 } from "lucide-react";
 import Avatar from "./Avatar";
-import { InterestPicker, NeedPicker, PhotoPicker, RegionPicker, StoryPicker, fieldCls } from "./ProfileFields";
+import {
+  AddressPicker,
+  InterestPicker,
+  NeedPicker,
+  PhotoPicker,
+  RegionPicker,
+  StoryPicker,
+  fieldCls,
+} from "./ProfileFields";
+import { addr } from "@/lib/address";
 import { experiences } from "@/lib/data";
 import { INTERESTS, MOODS, NEEDS, REGIONS, STORY_OPTIONS, formatDate, storyVisibleTo } from "@/lib/labels";
 import { MY_HOSTED, MY_PAST, MY_UPCOMING_IDS, useMyProfile } from "@/lib/my-profile";
@@ -37,6 +46,7 @@ function SectionTitle({ id, children }: { id: string; children: ReactNode }) {
 /** הפרופיל שלי: צפייה, עריכה, ו"איך אחרים רואים אותי". בשלב 3 יישמר ב-Supabase */
 export default function ProfileView() {
   const [profile, save] = useMyProfile();
+  const a = (t: string) => addr(t, profile.address);
   const [mode, setMode] = useState<Mode>("view");
   const [draft, setDraft] = useState<MyProfile>(profile);
   const [saved, setSaved] = useState(false);
@@ -60,6 +70,7 @@ export default function ProfileView() {
   // ---------------------------------------------------------------- עריכה
   if (mode === "edit") {
     const set = (patch: Partial<MyProfile>) => setDraft({ ...draft, ...patch });
+    const ad = (t: string) => addr(t, draft.address);
     return (
       <form
         onSubmit={(e) => {
@@ -89,12 +100,13 @@ export default function ProfileView() {
               <span className="font-semibold">שם</span>
               <input value={draft.name} onChange={(e) => set({ name: e.target.value })} className={fieldCls} />
             </label>
-            <RegionPicker value={draft.region} onChange={(region) => set({ region })} />
+            <AddressPicker value={draft.address ?? "x"} onChange={(address) => set({ address })} />
+            <RegionPicker value={draft.region} onChange={(region) => set({ region })} address={draft.address} />
             <PhotoPicker name={draft.name} photo={draft.photo} onChange={(photo) => set({ photo })} />
           </section>
 
           <section aria-labelledby="e-love" className={card}>
-            <SectionTitle id="e-love">מה אני אוהב/ת</SectionTitle>
+            <SectionTitle id="e-love">{ad("מה אני אוהב/ת")}</SectionTitle>
             <div className="mt-4">
               <InterestPicker value={draft.interests} onChange={(interests) => set({ interests })} />
             </div>
@@ -139,6 +151,7 @@ export default function ProfileView() {
                 story={draft.story}
                 onChange={(storyVisibility) => set({ storyVisibility })}
                 onStory={(story) => set({ story })}
+                address={draft.address}
               />
             </div>
           </section>
@@ -204,9 +217,9 @@ export default function ProfileView() {
 
   // ---------------------------------------------------------------- צפייה
   const badges = [
-    { on: profile.verified, icon: BadgeCheck, t: "מאומת/ת", d: "זהות אומתה", cls: "bg-sky-100 text-sky-700" },
-    { on: hosted.length > 0, icon: Megaphone, t: "מארח/ת", d: "אירח/ה חוויה", cls: "bg-terracotta-100 text-terracotta-700" },
-    { on: past.length >= 5, icon: Award, t: "השתתף/ה ב-5 חוויות", d: "חלק מהקהילה", cls: "bg-olive-100 text-olive-700" },
+    { on: profile.verified, icon: BadgeCheck, t: a("מאומת/ת"), d: "זהות אומתה", cls: "bg-sky-100 text-sky-700" },
+    { on: hosted.length > 0, icon: Megaphone, t: a("מארח/ת"), d: a("אירח/ה חוויה"), cls: "bg-terracotta-100 text-terracotta-700" },
+    { on: past.length >= 5, icon: Award, t: a("השתתף/ה ב-5 חוויות"), d: "חלק מהקהילה", cls: "bg-olive-100 text-olive-700" },
   ];
   const mood = MOODS[profile.mood];
   const story = STORY_OPTIONS[profile.storyVisibility];
@@ -234,7 +247,7 @@ export default function ProfileView() {
             {profile.verified ? (
               <span className="inline-flex items-center gap-1 rounded-full bg-sky-100 px-3 py-1 text-base font-semibold text-sky-700">
                 <BadgeCheck className="h-5 w-5" aria-hidden="true" />
-                משתמש/ת מאומת/ת
+                {a("משתמש/ת מאומת/ת")}
               </span>
             ) : (
               <span className="rounded-full bg-white/70 px-3 py-1 text-base font-medium text-ink-700">
@@ -243,7 +256,7 @@ export default function ProfileView() {
             )}
           </h1>
           <p className="mt-2 text-lg text-ink-700">
-            {REGIONS[profile.region]} · חבר/ה ב-BEYOND מאז {profile.since}
+            {REGIONS[profile.region]} · {a("חבר/ה")} ב-BEYOND מאז {profile.since}
           </p>
         </div>
         <div className="flex flex-wrap justify-center gap-2">
@@ -285,7 +298,7 @@ export default function ProfileView() {
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* ---------- מה אני אוהב/ת ---------- */}
         <section aria-labelledby="love-title" className={card}>
-          <SectionTitle id="love-title">מה אני אוהב/ת</SectionTitle>
+          <SectionTitle id="love-title">{a("מה אני אוהב/ת")}</SectionTitle>
           {profile.interests.length > 0 ? (
             <ul className="mt-4 flex flex-wrap gap-2">
               {profile.interests.map((i) => (
@@ -324,7 +337,7 @@ export default function ProfileView() {
           <SectionTitle id="needs-title">מה עוזר לי</SectionTitle>
           <p className="mt-1 flex items-center gap-1.5 text-sm text-ink-500">
             <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-            רק את/ה, ומארחי חוויות שהצטרפת אליהן, רואים את זה.
+            {a("רק את/ה, ומארחי חוויות שהצטרפת אליהן, רואים את זה.")}
           </p>
           {profile.needs.length > 0 ? (
             <ul className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -473,6 +486,7 @@ function PublicPreview({
 }) {
   const [viewer, setViewer] = useState<StoryVisibility>("none");
   const first = profile.name.split(" ")[0];
+  const a = (t: string) => addr(t, profile.address);
   const showStory = !!profile.story && storyVisibleTo(profile.storyVisibility, viewer);
   const hiddenStory = profile.storyVisibility !== "none" && !showStory;
 
@@ -489,7 +503,7 @@ function PublicPreview({
         </button>
         <h1 className="mt-2 text-4xl font-extrabold text-ink-900">איך אחרים רואים אותי</h1>
         <p className="mt-2 text-lg text-ink-700">
-          ככה נראה הכרטיס שלך כשמישהו לוחץ עליך בחוויה. אפשר לבחור מי מסתכל:
+          {a("ככה נראה הכרטיס שלך כשמישהו לוחץ עליך בחוויה. אפשר לבחור מי מסתכל:")}
         </p>
       </div>
 
@@ -524,7 +538,7 @@ function PublicPreview({
               {profile.verified && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-sky-100 px-2.5 py-0.5 text-sm font-semibold text-sky-700">
                   <BadgeCheck className="h-4 w-4" aria-hidden="true" />
-                  מאומת/ת
+                  {a("מאומת/ת")}
                 </span>
               )}
             </p>
@@ -535,7 +549,9 @@ function PublicPreview({
 
         {profile.interests.length > 0 && (
           <div className="mt-5">
-            <p className="font-bold text-ink-900">{first} אוהב/ת</p>
+            <p className="font-bold text-ink-900">
+              {first} {a("אוהב/ת")}
+            </p>
             <ul className="mt-2 flex flex-wrap gap-2">
               {profile.interests.map((i) => (
                 <li key={i} className={`rounded-full px-3 py-1 text-sm font-medium ${INTERESTS[i].cls}`}>

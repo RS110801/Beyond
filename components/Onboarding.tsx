@@ -3,12 +3,21 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, PartyPopper } from "lucide-react";
-import { InterestPicker, NeedPicker, PhotoPicker, RegionPicker, StoryPicker, fieldCls } from "./ProfileFields";
+import {
+  AddressPicker,
+  InterestPicker,
+  NeedPicker,
+  PhotoPicker,
+  RegionPicker,
+  StoryPicker,
+  fieldCls,
+} from "./ProfileFields";
+import { addr } from "@/lib/address";
 import { readProfile, saveProfile } from "@/lib/my-profile";
 import type { MyProfile } from "@/lib/types";
 
 const STEPS = [
-  { title: "קצת עליך", sub: "שם, איפה את/ה בארץ, ותמונה אם בא לך." },
+  { title: "קצת עליך", sub: "שם, איך לפנות אלייך, איפה את/ה בארץ, ותמונה אם בא לך." },
   { title: "מה את/ה אוהב/ת?", sub: "נבחר כמה דברים, וככה נמצא חוויות ואנשים שמתאימים לך." },
   { title: "מה עוזר לך?", sub: "נסמן רק מה שחשוב לך. רק מארחים של חוויות שהצטרפת אליהן יראו את זה, כדי להתכונן." },
   { title: "הסיפור שלי", sub: "את/ה מחליט/ה מי יודע מה קרה לך. אפשר לשנות את זה בכל רגע." },
@@ -35,7 +44,7 @@ export default function Onboarding() {
   const skip = () => {
     const saved = readProfile();
     const restore: Partial<MyProfile>[] = [
-      { region: saved.region, photo: saved.photo },
+      { address: saved.address, region: saved.region, photo: saved.photo },
       { interests: saved.interests },
       { needs: saved.needs },
       { storyVisibility: saved.storyVisibility, story: saved.story },
@@ -56,7 +65,7 @@ export default function Onboarding() {
       <div className="animate-fade-up mx-auto max-w-xl py-10 text-center">
         <PartyPopper className="mx-auto h-16 w-16 text-terracotta-500" aria-hidden="true" />
         <h1 ref={titleRef} tabIndex={-1} className="mt-5 text-4xl font-extrabold text-ink-900">
-          {p.name}, ברוך/ה הבא/ה ל-BEYOND
+          {p.name}, {addr("ברוך/ה הבא/ה", p.address)} ל-BEYOND
         </h1>
         <p className="mt-3 text-lg leading-relaxed text-ink-700">
           הפרופיל שלך מוכן. אפשר לשנות כל דבר בו מתי שרוצים, ולראות בדיוק איך אחרים רואים אותך.
@@ -111,9 +120,9 @@ export default function Onboarding() {
 
       <div key={step} className="animate-fade-up mt-8">
         <h1 ref={titleRef} tabIndex={-1} className="text-3xl font-extrabold text-ink-900 outline-none md:text-4xl">
-          {s.title}
+          {addr(s.title, p.address)}
         </h1>
-        <p className="mt-2 text-lg leading-relaxed text-ink-700">{s.sub}</p>
+        <p className="mt-2 text-lg leading-relaxed text-ink-700">{addr(s.sub, p.address)}</p>
 
         <div className="mt-7">
           {step === 0 && (
@@ -127,7 +136,8 @@ export default function Onboarding() {
                   className={fieldCls}
                 />
               </label>
-              <RegionPicker value={p.region} onChange={(region) => set({ region })} />
+              <AddressPicker value={p.address ?? "x"} onChange={(address) => set({ address })} />
+              <RegionPicker value={p.region} onChange={(region) => set({ region })} address={p.address} />
               <PhotoPicker name={p.name} photo={p.photo} onChange={(photo) => set({ photo })} />
             </div>
           )}
@@ -139,6 +149,7 @@ export default function Onboarding() {
               story={p.story}
               onChange={(storyVisibility) => set({ storyVisibility })}
               onStory={(story) => set({ story })}
+              address={p.address}
             />
           )}
         </div>

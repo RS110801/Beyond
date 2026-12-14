@@ -12,6 +12,7 @@ import {
   Users,
 } from "lucide-react";
 import ExperienceCard from "@/components/ExperienceCard";
+import Addr from "@/components/Addr";
 import { IMG, experiences, getHost } from "@/lib/data";
 import { MOODS } from "@/lib/labels";
 import type { Mood } from "@/lib/types";
@@ -238,9 +239,11 @@ export default function HomePage() {
             />
           </div>
           <div className="px-8 pb-10 lg:py-12 lg:ps-0 lg:pe-12">
-            <p className="font-semibold text-terracotta-600">ממשתתף למארח</p>
+            <p className="font-semibold text-terracotta-600">
+              <Addr>ממשתתף/ת למארח/ת</Addr>
+            </p>
             <h2 id="host-title" className="mt-1 text-3xl font-extrabold text-ink-900 md:text-4xl">
-              יש לך משהו שאת/ה אוהב/ת? תוביל/י את זה.
+              <Addr>יש לך משהו שאת/ה אוהב/ת? תוביל/י את זה.</Addr>
             </h2>
             <blockquote className="mt-5 flex gap-3 text-xl leading-relaxed text-ink-700">
               <Quote className="mt-1 h-6 w-6 shrink-0 -scale-x-100 text-sunset-400" aria-hidden="true" />
@@ -279,7 +282,9 @@ export default function HomePage() {
                 <Icon className="h-6 w-6" aria-hidden="true" />
               </span>
               <h3 className="mt-4 text-lg font-bold text-ink-900">{t}</h3>
-              <p className="mt-1.5 leading-relaxed text-ink-700">{d}</p>
+              <p className="mt-1.5 leading-relaxed text-ink-700">
+                <Addr>{d}</Addr>
+              </p>
             </li>
           ))}
         </ul>

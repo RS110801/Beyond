@@ -8,6 +8,7 @@ const KEY = "beyond-my-profile-v1";
 
 export const DEFAULT_PROFILE: MyProfile = {
   name: "רוני",
+  address: "x",
   region: "center",
   interests: ["nature", "photo", "dogs", "coffee"],
   needs: ["quiet", "parking", "leave_anytime", "no_sudden"],
@@ -23,6 +24,7 @@ export const DEFAULT_PROFILE: MyProfile = {
 export function newProfile(name: string): MyProfile {
   return {
     name: name || "חבר/ה חדש/ה",
+    address: "x",
     region: "center",
     interests: [],
     needs: [],

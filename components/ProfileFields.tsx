@@ -6,7 +6,8 @@ import { Camera, Check, Trash2 } from "lucide-react";
 import Avatar from "./Avatar";
 import { INTERESTS, INTEREST_IDS, NEEDS, NEED_IDS, REGIONS, STORY_OPTIONS } from "@/lib/labels";
 import { resizePhoto } from "@/lib/my-profile";
-import type { Interest, NeedId, Region, StoryVisibility } from "@/lib/types";
+import { ADDRESS_OPTIONS, addr } from "@/lib/address";
+import type { Address, Interest, NeedId, Region, StoryVisibility } from "@/lib/types";
 
 export const fieldCls =
   "mt-1.5 w-full rounded-2xl border border-sand-300 bg-white px-4 py-3.5 text-ink-900 focus:border-terracotta-500";
@@ -76,10 +77,45 @@ export function PhotoPicker({
   );
 }
 
-export function RegionPicker({ value, onChange }: { value: Region; onChange: (r: Region) => void }) {
+export function AddressPicker({ value, onChange }: { value: Address; onChange: (a: Address) => void }) {
   return (
     <fieldset>
-      <legend className="font-semibold">איפה את/ה גר/ה?</legend>
+      <legend className="font-semibold">איך לפנות אלייך?</legend>
+      <p className="mt-0.5 text-sm text-ink-500">ככה ייכתבו הטקסטים באתר בשבילך. אפשר לשנות מתי שרוצים.</p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {ADDRESS_OPTIONS.map((o) => (
+          <button
+            key={o.id}
+            type="button"
+            aria-pressed={value === o.id}
+            onClick={() => onChange(o.id)}
+            className={`rounded-2xl border-2 px-5 py-2.5 text-start transition ${
+              value === o.id
+                ? "border-terracotta-500 bg-terracotta-500 text-white"
+                : "border-sand-300 bg-white text-ink-900 hover:border-terracotta-500"
+            }`}
+          >
+            <span className="block text-lg font-bold">{o.label}</span>
+            <span className={`block text-sm ${value === o.id ? "text-white/90" : "text-ink-500"}`}>{o.example}</span>
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+export function RegionPicker({
+  value,
+  onChange,
+  address,
+}: {
+  value: Region;
+  onChange: (r: Region) => void;
+  address?: Address;
+}) {
+  return (
+    <fieldset>
+      <legend className="font-semibold">{addr("איפה את/ה גר/ה?", address)}</legend>
       <div className="mt-2 flex flex-wrap gap-2">
         {(Object.keys(REGIONS) as Region[]).map((r) => (
           <button
@@ -166,11 +202,13 @@ export function StoryPicker({
   story,
   onChange,
   onStory,
+  address,
 }: {
   value: StoryVisibility;
   story: string;
   onChange: (v: StoryVisibility) => void;
   onStory: (s: string) => void;
+  address?: Address;
 }) {
   const name = useId();
   return (
@@ -204,7 +242,7 @@ export function StoryPicker({
                 </span>
                 <span>
                   <span className="block text-lg font-bold text-ink-900">{o.title}</span>
-                  <span className="mt-0.5 block leading-relaxed text-ink-700">{o.desc}</span>
+                  <span className="mt-0.5 block leading-relaxed text-ink-700">{addr(o.desc, address)}</span>
                 </span>
               </label>
             );

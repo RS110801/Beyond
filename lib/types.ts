@@ -25,6 +25,9 @@ export type Interest =
   | "art"
   | "volunteering";
 
+/** "איך לפנות אלייך?" – f = את, m = אתה, x = לא משנה (את/ה) */
+export type Address = "f" | "m" | "x";
+
 /** "הסיפור שלי" – מי יודע מה קרה לי */
 export type StoryVisibility = "none" | "similar" | "everyone";
 
@@ -94,6 +97,7 @@ export interface Host extends PublicPerson {
 /** הפרופיל שלי (בשלב 3 – טבלת profiles) */
 export interface MyProfile {
   name: string;
+  address?: Address;
   region: Region;
   photo?: string;
   interests: Interest[];
