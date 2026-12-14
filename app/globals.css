@@ -55,6 +55,13 @@
 }
 
 /* טקסט קצת יותר גדול מהרגיל – נוח יותר לקריאה */
+/* שום דף לא זז הצידה בטלפון (clip לא שובר את sticky) */
+html,
+body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
 html {
   font-size: 106.25%;
   scroll-behavior: smooth;

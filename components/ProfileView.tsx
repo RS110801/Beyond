@@ -156,7 +156,7 @@ export default function ProfileView() {
               <span className="font-semibold">יש לי פלוס אחד קבוע</span>
             </label>
             {draft.plusOne && (
-              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <label className="block">
                   <span className="font-semibold">שם</span>
                   <input
@@ -267,7 +267,7 @@ export default function ProfileView() {
       </div>
 
       {/* ---------- תגים ---------- */}
-      <ul className="mt-6 grid gap-3 sm:grid-cols-3" aria-label="התגים שלי">
+      <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3" aria-label="התגים שלי">
         {badges.map((b) => (
           <li
             key={b.t}
@@ -282,7 +282,7 @@ export default function ProfileView() {
         ))}
       </ul>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* ---------- מה אני אוהב/ת ---------- */}
         <section aria-labelledby="love-title" className={card}>
           <SectionTitle id="love-title">מה אני אוהב/ת</SectionTitle>
@@ -307,7 +307,7 @@ export default function ProfileView() {
             className="group mt-4 flex items-center gap-4 rounded-2xl bg-sand-50 p-3 transition hover:bg-sand-100"
           >
             <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl">
-              <Image src={mood.image} alt="" fill sizes="64px" className="object-cover" />
+              <Image src={mood.image} alt={mood.imageAlt} fill sizes="64px" className="object-cover" />
             </span>
             <span>
               <span className="flex items-center gap-1.5 text-lg font-bold text-ink-900">
@@ -327,7 +327,7 @@ export default function ProfileView() {
             רק את/ה, ומארחי חוויות שהצטרפת אליהן, רואים את זה.
           </p>
           {profile.needs.length > 0 ? (
-            <ul className="mt-4 grid gap-2.5 sm:grid-cols-2">
+            <ul className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               {profile.needs.map((n) => {
                 const N = NEEDS[n];
                 return (
@@ -385,7 +385,7 @@ export default function ProfileView() {
 
         <h3 className="mt-6 text-xl font-bold text-ink-900">קרובות</h3>
         {upcoming.length > 0 ? (
-          <ul className="mt-3 grid gap-4 sm:grid-cols-2">
+          <ul className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
             {upcoming.map((e) => (
               <li key={e.id}>
                 <Link
@@ -393,7 +393,7 @@ export default function ProfileView() {
                   className="group flex items-center gap-4 rounded-3xl border border-sand-200 bg-white p-3 transition hover:shadow-lg"
                 >
                   <span className="relative h-20 w-24 shrink-0 overflow-hidden rounded-2xl">
-                    <Image src={e.image} alt="" fill sizes="96px" className="object-cover" />
+                    <Image src={e.image} alt={e.imageAlt} fill sizes="96px" className="object-cover" />
                   </span>
                   <span>
                     <span className="block font-bold text-ink-900 group-hover:text-terracotta-600">{e.title}</span>
@@ -415,7 +415,7 @@ export default function ProfileView() {
           </p>
         )}
 
-        <div className="mt-8 grid gap-6 md:grid-cols-2">
+        <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
           <div>
             <h3 className="text-xl font-bold text-ink-900">השתתפתי ({past.length})</h3>
             {past.length > 0 ? (

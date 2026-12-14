@@ -64,7 +64,7 @@ export default function ExperienceBrowser({ initialMood }: { initialMood: Mood |
         <h2 id="mood-filter" className="sr-only">
           מה בא לך היום?
         </h2>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           {(Object.keys(MOODS) as Mood[]).map((m) => {
             const M = MOODS[m];
             const active = mood === m;
@@ -194,7 +194,7 @@ export default function ExperienceBrowser({ initialMood }: { initialMood: Mood |
       </div>
 
       {results.length > 0 ? (
-        <ul className="mt-6 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <ul className="mt-6 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {results.map((e, i) => (
             <li key={e.id} className="animate-fade-up" style={{ animationDelay: `${i * 50}ms` }}>
               <ExperienceCard experience={e} priority={i < 4} />

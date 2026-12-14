@@ -4,7 +4,7 @@ import Logo from "./Logo";
 export default function Footer() {
   return (
     <footer className="mt-24 border-t border-sand-200 bg-sand-100">
-      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 md:grid-cols-4 md:px-8">
+      <div className="mx-auto grid grid-cols-1 max-w-7xl gap-10 px-5 py-14 md:grid-cols-4 md:px-8">
         <div className="md:col-span-2">
           <Logo />
           <p className="mt-4 max-w-sm text-lg leading-relaxed text-ink-700">

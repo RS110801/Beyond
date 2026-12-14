@@ -53,7 +53,7 @@ export default function HomePage() {
           {/* ---------- מה בא לך היום? ---------- */}
           <div className="animate-fade-up mt-10 [animation-delay:240ms]">
             <h2 className="text-2xl font-bold text-white">מה בא לך היום?</h2>
-            <ul className="mt-4 grid gap-3 sm:grid-cols-3 md:gap-4">
+            <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3 md:gap-4">
               {(Object.keys(MOODS) as Mood[]).map((m) => {
                 const mood = MOODS[m];
                 return (
@@ -65,7 +65,7 @@ export default function HomePage() {
                       <span className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl">
                         <Image
                           src={mood.image}
-                          alt=""
+                          alt={mood.imageAlt}
                           fill
                           sizes="80px"
                           className="object-cover transition-transform duration-500 group-hover:scale-110"
@@ -128,7 +128,7 @@ export default function HomePage() {
 
       {/* ============ איך זה עובד ============ */}
       <section className="mx-auto max-w-7xl px-5 pt-24 md:px-8" aria-labelledby="how-title">
-        <div className="grid items-center gap-12 lg:grid-cols-2">
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
           <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] shadow-xl lg:aspect-[5/6]">
             <Image
               src={IMG.familyHike}
@@ -185,7 +185,7 @@ export default function HomePage() {
             sizes="100vw"
             className="-z-10 object-cover opacity-45"
           />
-          <div className="grid items-center gap-10 p-8 md:p-14 lg:grid-cols-2">
+          <div className="grid grid-cols-1 items-center gap-10 p-8 md:p-14 lg:grid-cols-2">
             <div>
               <h2 id="verified-title" className="text-3xl font-extrabold text-white md:text-4xl">
                 &quot;נגיש&quot; זה לא רק שלט.
@@ -227,7 +227,7 @@ export default function HomePage() {
 
       {/* ============ ממטופל למארח ============ */}
       <section className="mx-auto max-w-7xl px-5 pt-24 md:px-8" aria-labelledby="host-title">
-        <div className="grid items-center gap-8 overflow-hidden rounded-[2rem] bg-sand-100 lg:grid-cols-2">
+        <div className="grid grid-cols-1 items-center gap-8 overflow-hidden rounded-[2rem] bg-sand-100 lg:grid-cols-2">
           <div className="relative aspect-[4/3] w-full lg:h-full lg:min-h-[420px]">
             <Image
               src={IMG.hostTalk}
@@ -267,7 +267,7 @@ export default function HomePage() {
         <h2 id="safety-title" className="text-center text-3xl font-extrabold text-ink-900 md:text-4xl">
           בטוח, נעים, ובקצב שלך
         </h2>
-        <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {[
             { icon: Users, t: "מפגש ראשון בקבוצה", d: "תמיד. אף פעם לא אחד על אחד בפעם הראשונה." },
             { icon: BadgeCheck, t: "משתמשים מאומתים", d: "תג כחול למי שאימת זהות. המארחים שלנו מאומתים." },

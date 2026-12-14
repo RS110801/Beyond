@@ -56,7 +56,7 @@ export default function ExperienceCard({
                 <span className="grid h-8 w-8 place-items-center rounded-full bg-white/95 text-olive-700 shadow-sm">
                   <Icon className="h-4 w-4" />
                 </span>
-                <span className="pointer-events-none absolute bottom-full start-0 mb-2 w-max max-w-52 rounded-xl bg-ink-900 px-3 py-2 text-sm leading-snug text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover/tip:opacity-100">
+                <span className="pointer-events-none absolute bottom-full start-0 mb-2 hidden w-max max-w-52 rounded-xl bg-ink-900 px-3 py-2 text-sm leading-snug text-white shadow-lg group-hover/tip:block">
                   <span className="block font-semibold">{NEEDS[n].label}</span>
                   <span className="block text-white/80">{NEEDS[n].hint}</span>
                 </span>

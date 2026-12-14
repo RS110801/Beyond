@@ -19,7 +19,7 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const router = useRouter();
 
   return (
-    <div className="grid min-h-screen lg:grid-cols-2">
+    <div className="grid grid-cols-1 min-h-screen lg:grid-cols-2">
       <div className="flex items-center justify-center px-5 pb-16 pt-28">
         <div className="w-full max-w-md">
           <h1 className="text-4xl font-extrabold text-ink-900">

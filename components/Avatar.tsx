@@ -33,7 +33,7 @@ export default function Avatar({
     return (
       <img
         src={src}
-        alt=""
+        alt={`תמונת הפרופיל של ${name}`}
         className={`shrink-0 rounded-full object-cover ${SIZES[size]} ${className}`}
       />
     );

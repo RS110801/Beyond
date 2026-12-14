@@ -128,7 +128,7 @@ export function InterestPicker({ value, onChange }: { value: Interest[]; onChang
 
 export function NeedPicker({ value, onChange }: { value: NeedId[]; onChange: (v: NeedId[]) => void }) {
   return (
-    <ul className="grid gap-2.5 sm:grid-cols-2" aria-label="מה עוזר לי">
+    <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2" aria-label="מה עוזר לי">
       {NEED_IDS.map((n) => {
         const N = NEEDS[n];
         const on = value.includes(n);

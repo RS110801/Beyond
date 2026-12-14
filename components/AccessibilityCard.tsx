@@ -37,7 +37,7 @@ export default function AccessibilityCard({ place }: { place: Place }) {
         )}
       </div>
 
-      <ul className="grid gap-x-6 gap-y-3 px-6 py-5 sm:grid-cols-2">
+      <ul className="grid grid-cols-1 gap-x-6 gap-y-3 px-6 py-5 sm:grid-cols-2">
         {PLACE_NEED_IDS.map((n) => {
           const s = STATUS[place.features[n]];
           const NeedIcon = NEEDS[n].icon;

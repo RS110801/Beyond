@@ -41,7 +41,7 @@ import type {
 
 export const MOODS: Record<
   Mood,
-  { label: string; short: string; description: string; icon: LucideIcon; image: string }
+  { label: string; short: string; description: string; icon: LucideIcon; image: string; imageAlt: string }
 > = {
   live: {
     label: "לצאת לחיות",
@@ -49,6 +49,7 @@ export const MOODS: Record<
     description: "אוויר, נוף, קצת אדרנלין. בא לי לעשות משהו.",
     icon: Sparkles,
     image: "/images/wheelchair-basketball.jpg",
+    imageAlt: "משחק כדורסל בכיסאות גלגלים באולם",
   },
   understand: {
     label: "מישהו שמבין",
@@ -56,6 +57,7 @@ export const MOODS: Record<
     description: "להיות עם אנשים שעברו משהו דומה. בלי להסביר.",
     icon: HeartHandshake,
     image: "/images/dog-park-meetup.jpg",
+    imageAlt: "אנשים וכלבים נפגשים בגינת כלבים",
   },
   talk: {
     label: "רק לדבר",
@@ -63,6 +65,7 @@ export const MOODS: Record<
     description: "קפה, שיחה טובה, ואולי צחוק אחד או שניים.",
     icon: MessageCircle,
     image: "/images/jaffa-cafe-bamba.jpg",
+    imageAlt: "שולחן בבית קפה ביפו עם קפה, רוגלך ובמבה",
   },
 };
 

@@ -119,10 +119,10 @@ export default async function ExperiencePage({ params }: { params: Promise<{ id:
         ))}
       </div>
 
-      <div className="mt-10 grid gap-12 lg:grid-cols-[1fr_380px]">
+      <div className="mt-10 grid grid-cols-1 gap-12 lg:grid-cols-[1fr_380px]">
         <div className="min-w-0 space-y-10">
           {/* ---------- פרטים מהירים ---------- */}
-          <ul className="grid gap-4 rounded-3xl border border-sand-200 bg-white p-5 sm:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-4 rounded-3xl border border-sand-200 bg-white p-5 sm:grid-cols-3">
             <li className="flex items-center gap-3">
               <CalendarDays className="h-6 w-6 text-terracotta-500" aria-hidden="true" />
               <span>
@@ -221,7 +221,7 @@ export default async function ExperiencePage({ params }: { params: Promise<{ id:
               מה עושים?
             </h2>
             <p className="mt-3 text-lg leading-relaxed text-ink-700">{e.description}</p>
-            <div className="mt-6 grid gap-6 sm:grid-cols-2">
+            <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
               <div>
                 <h3 className="font-bold text-ink-900">מה כלול</h3>
                 <ul className="mt-2 space-y-2">
@@ -276,7 +276,7 @@ export default async function ExperiencePage({ params }: { params: Promise<{ id:
               ))}
             </ol>
 
-            <dl className="mt-6 grid gap-4 sm:grid-cols-2">
+            <dl className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="rounded-2xl bg-sand-50 p-4">
                 <dt className="flex flex-wrap items-center justify-between gap-2 font-semibold text-ink-900">
                   <span className="flex items-center gap-2">
@@ -360,7 +360,7 @@ export default async function ExperiencePage({ params }: { params: Promise<{ id:
           <h2 id="more-title" className="text-2xl font-bold text-ink-900 md:text-3xl">
             אולי יתאים לך גם
           </h2>
-          <ul className="mt-6 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="mt-6 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
             {more.map((x) => (
               <li key={x.id}>
                 <ExperienceCard experience={x} />

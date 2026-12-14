@@ -49,7 +49,7 @@ export default function CreateExperienceForm() {
   }
 
   return (
-    <div className="mt-10 grid gap-12 lg:grid-cols-[1fr_380px]">
+    <div className="mt-10 grid grid-cols-1 gap-12 lg:grid-cols-[1fr_380px]">
       <form
         className="space-y-8"
         onSubmit={(e) => {
@@ -101,7 +101,7 @@ export default function CreateExperienceForm() {
             <span id="mood-label" className="font-semibold">
               למי זה מתאים? <span className="font-normal text-ink-500">(אפשר לבחור כמה)</span>
             </span>
-            <div role="group" aria-labelledby="mood-label" className="mt-2 grid gap-2 sm:grid-cols-3">
+            <div role="group" aria-labelledby="mood-label" className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
               {(Object.keys(MOODS) as Mood[]).map((m) => {
                 const active = moods.includes(m);
                 return (
@@ -146,13 +146,12 @@ export default function CreateExperienceForm() {
                   type="button"
                   role="radio"
                   aria-checked={active}
-                  aria-label={img.alt}
                   onClick={() => setImage(img.src)}
                   className={`relative aspect-[4/3] overflow-hidden rounded-2xl ring-offset-2 transition ${
                     active ? "ring-4 ring-terracotta-500" : "opacity-85 hover:opacity-100"
                   }`}
                 >
-                  <Image src={img.src} alt="" fill sizes="(min-width: 640px) 180px, 45vw" className="object-cover" />
+                  <Image src={img.src} alt={img.alt} fill sizes="(min-width: 640px) 180px, 45vw" className="object-cover" />
                   {active && (
                     <span className="absolute left-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-terracotta-500 text-white shadow">
                       <Check className="h-4 w-4" aria-hidden="true" />
@@ -193,7 +192,7 @@ export default function CreateExperienceForm() {
               ))}
             </ul>
           </div>
-          <div className="mt-5 grid gap-4 sm:grid-cols-3">
+          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
             <label className="block">
               <span className="font-semibold">תאריך</span>
               <input type="date" required value={date} onChange={(e) => setDate(e.target.value)} className={field} />
@@ -252,7 +251,11 @@ export default function CreateExperienceForm() {
         <p className="mb-3 font-semibold text-ink-500">ככה זה ייראה:</p>
         <div className="overflow-hidden rounded-3xl bg-white shadow-xl">
           <div className="relative aspect-[4/3]">
-            <Image src={image} alt="" fill sizes="380px" className="object-cover" />
+            <Image
+              src={image}
+              alt={HOST_IMAGE_CHOICES.find((c) => c.src === image)?.alt ?? "התמונה שנבחרה לחוויה"}
+              fill
+              sizes="380px" className="object-cover" />
             <span className="absolute right-3 top-3 rounded-full bg-white/95 px-3 py-1.5 text-sm font-semibold">
               {CATEGORIES[category].label}
             </span>
