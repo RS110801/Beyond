@@ -8,7 +8,8 @@ export default function Footer() {
         <div className="md:col-span-2">
           <Logo />
           <p className="mt-4 max-w-sm text-lg leading-relaxed text-ink-700">
-            לצאת לחיות, בתנאים שלך. חוויות בקבוצות קטנות, במקומות שבאמת נגישים.
+            לצאת לחיות, בתנאים שלך. הקהילה של פצועי ופצועות צה&quot;ל, בגוף ובנפש: חוויות בקבוצות קטנות, במקומות
+            שבאמת נגישים.
           </p>
         </div>
         <div>

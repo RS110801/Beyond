@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
 import { IMG } from "@/lib/data";
 import { newProfile, saveProfile } from "@/lib/my-profile";
+import { useAddr } from "./Addr";
 
 const field =
   "mt-1.5 w-full rounded-2xl border border-sand-300 bg-white px-4 py-3.5 text-ink-900 focus:border-terracotta-500";
@@ -17,6 +18,7 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const [showPass, setShowPass] = useState(false);
   const [name, setName] = useState("");
   const router = useRouter();
+  const a = useAddr();
 
   return (
     <div className="grid grid-cols-1 min-h-screen lg:grid-cols-2">
@@ -25,6 +27,11 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
           <h1 className="text-4xl font-extrabold text-ink-900">
             {isSignup ? "נעים להכיר" : "טוב שחזרת"}
           </h1>
+          {isSignup && (
+            <p className="mt-2 text-lg font-semibold text-ink-900">
+              BEYOND היא הקהילה של פצועי ופצועות צה&quot;ל, בגוף ובנפש.
+            </p>
+          )}
           <p className="mt-2 text-lg text-ink-700">
             {isSignup
               ? "רק שם, מייל וסיסמה. את כל השאר אפשר להשלים אחר כך, או לא."
@@ -106,6 +113,14 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
             </button>
 
           </form>
+
+          {isSignup && (
+            <p className="mt-5 rounded-2xl bg-sky-50 p-4 text-ink-700">
+              {a(
+                "אחרי ההרשמה נאמת שאת/ה פצוע/ת צה\"ל, בגוף או בנפש. בני משפחה וחברים לא צריכים להירשם: הם מגיעים איתך כפלוס אחד.",
+              )}
+            </p>
+          )}
 
           <p className="mt-6 text-center text-ink-700">
             {isSignup ? "כבר יש לך חשבון? " : "עוד אין לך חשבון? "}

@@ -230,7 +230,7 @@ export default function CreateExperienceForm() {
             />
             <span>
               <span className="font-semibold">לאפשר פלוס אחד</span>
-              <span className="block text-ink-700">משתתפים יוכלו להביא חבר, בן משפחה או מלווה.</span>
+              <span className="block text-ink-700">משתתפים יוכלו להביא איתם חבר, בן משפחה או מלווה. זו הדרך היחידה של מי שלא רשום להצטרף.</span>
             </span>
           </label>
           <p className="mt-4 rounded-2xl bg-sky-50 p-4 text-ink-900">

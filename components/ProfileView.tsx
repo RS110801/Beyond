@@ -136,7 +136,7 @@ export default function ProfileView() {
           <section aria-labelledby="e-needs" className={card}>
             <SectionTitle id="e-needs">מה עוזר לי</SectionTitle>
             <p className="mt-1 text-ink-700">
-              לא שואלים &quot;מה הנכות שלך&quot;. רק מה עוזר לך ליהנות. זה לא מופיע בפרופיל הציבורי.
+              לא שואלים מה קרה לך. רק מה עוזר לך ליהנות. זה לא מופיע בפרופיל הציבורי.
             </p>
             <div className="mt-4">
               <NeedPicker value={draft.needs} onChange={(needs) => set({ needs })} />
@@ -158,7 +158,10 @@ export default function ProfileView() {
 
           <section aria-labelledby="e-plus" className={card}>
             <SectionTitle id="e-plus">הפלוס אחד שלי</SectionTitle>
-            <p className="mt-1 text-ink-700">מי שבא/ה איתך בדרך כלל: חבר/ה, בן/בת משפחה או מלווה.</p>
+            <p className="mt-1 text-ink-700">
+              מי שבא/ה איתך בדרך כלל: חבר/ה, בן/בת משפחה או מלווה. בני משפחה וחברים מגיעים לחוויות רק כפלוס אחד
+              שלך.
+            </p>
             <label className="mt-4 flex items-center gap-3">
               <input
                 type="checkbox"
@@ -217,7 +220,7 @@ export default function ProfileView() {
 
   // ---------------------------------------------------------------- צפייה
   const badges = [
-    { on: profile.verified, icon: BadgeCheck, t: a("מאומת/ת"), d: "זהות אומתה", cls: "bg-sky-100 text-sky-700" },
+    { on: profile.verified, icon: BadgeCheck, t: a("מאומת/ת"), d: a("אומת/ה כפצוע/ת צה\"ל"), cls: "bg-sky-100 text-sky-700" },
     { on: hosted.length > 0, icon: Megaphone, t: a("מארח/ת"), d: a("אירח/ה חוויה"), cls: "bg-terracotta-100 text-terracotta-700" },
     { on: past.length >= 5, icon: Award, t: a("השתתף/ה ב-5 חוויות"), d: "חלק מהקהילה", cls: "bg-olive-100 text-olive-700" },
   ];
@@ -251,7 +254,7 @@ export default function ProfileView() {
               </span>
             ) : (
               <span className="rounded-full bg-white/70 px-3 py-1 text-base font-medium text-ink-700">
-                אימות זהות – בקרוב
+                {a("אימות כפצוע/ת צה\"ל – בקרוב")}
               </span>
             )}
           </h1>

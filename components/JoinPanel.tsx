@@ -120,7 +120,7 @@ export default function JoinPanel({
                       פלוס אחד
                     </span>
                     <span className="text-sm text-ink-700">
-                      {canPlusOne ? "להגיע עם מישהו קרוב. גם הוא חלק מהקבוצה." : "אין מספיק מקום לפלוס אחד הפעם."}
+                      {canPlusOne ? "להגיע עם מישהו קרוב. בני משפחה וחברים מצטרפים רק כפלוס אחד, וגם הם חלק מהקבוצה." : "אין מספיק מקום לפלוס אחד הפעם."}
                     </span>
                   </span>
                 </label>

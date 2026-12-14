@@ -48,7 +48,7 @@ export default function HomePage() {
             <span className="text-sunset-300">בתנאים שלך.</span>
           </h1>
           <p className="animate-fade-up mt-5 max-w-xl text-xl leading-relaxed text-white/90 [animation-delay:160ms] md:text-2xl">
-            טיולים, צילום, הופעות וספורט בקבוצות קטנות, במקומות שבאמת נגישים. מהגולן ועד אילת, עם אנשים שבאים ליהנות, כמוך.
+            טיולים, צילום, הופעות וספורט בקבוצות קטנות, במקומות שבאמת נגישים. לפצועי ופצועות צה&quot;ל, בגוף ובנפש, מהגולן ועד אילת.
           </p>
 
           {/* ---------- מה בא לך היום? ---------- */}
@@ -91,6 +91,30 @@ export default function HomePage() {
               })}
             </ul>
           </div>
+        </div>
+      </section>
+
+      {/* ============ מה זה BEYOND? ============ */}
+      <section aria-labelledby="about-title" className="mx-auto max-w-4xl px-5 pt-20 md:px-8 md:pt-28">
+        <span className="block h-1.5 w-14 rounded-full bg-terracotta-500" aria-hidden="true" />
+        <h2 id="about-title" className="mt-5 text-3xl font-extrabold text-ink-900 md:text-4xl">
+          מה זה BEYOND?
+        </h2>
+        <div className="mt-6 space-y-6 text-xl leading-relaxed text-ink-700 md:text-2xl md:leading-relaxed">
+          <p>
+            <Addr>
+              BEYOND נולד מתוך הבנה פשוטה: אחרי פציעה, לא תמיד רוצים שהיא תהיה כל הסיפור. לפעמים רוצים מישהו שמבין,
+              ולפעמים פשוט לצאת לחיות.
+            </Addr>
+          </p>
+          <p>
+            BEYOND הוא הקהילה של{" "}
+            <strong className="font-bold text-ink-900">פצועי ופצועות צה&quot;ל, בגוף ובנפש</strong>.{" "}
+            <Addr>
+              כאן כולם בבית: חוויות משותפות בקבוצות קטנות, בכל הארץ, במקומות שבאמת נגישים. ואפשר תמיד להביא איתך
+              מישהו קרוב.
+            </Addr>
+          </p>
         </div>
       </section>
 
@@ -158,7 +182,7 @@ export default function HomePage() {
                 },
                 {
                   t: "מצטרפים, אפשר עם פלוס אחד",
-                  d: "קבוצה קטנה, מארח שמכיר את המקום, ואפשר להביא חבר או בן משפחה.",
+                  d: "קבוצה קטנה, מארח שמכיר את המקום, ואפשר להביא איתך חבר או בן משפחה כפלוס אחד.",
                 },
               ].map((s, i) => (
                 <li key={s.t} className="flex gap-4">
@@ -273,9 +297,17 @@ export default function HomePage() {
         <ul className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {[
             { icon: Users, t: "מפגש ראשון בקבוצה", d: "תמיד. אף פעם לא אחד על אחד בפעם הראשונה." },
-            { icon: BadgeCheck, t: "משתמשים מאומתים", d: "תג כחול למי שאימת זהות. המארחים שלנו מאומתים." },
+            {
+              icon: BadgeCheck,
+              t: "משתמשים מאומתים",
+              d: "התג הכחול אומר שאימתנו שמדובר בפצוע או בפצועה של צה\"ל, בגוף או בנפש. ככה יודעים שכולם כאן מאותה קהילה.",
+            },
             { icon: EyeOff, t: "הסיפור שלך, שלך", d: "את/ה מחליט/ה מי יודע מה קרה לך. אפשר גם אף אחד." },
-            { icon: UserPlus, t: "פלוס אחד", d: "אפשר להצטרף עם חבר, בן משפחה או מלווה." },
+            {
+              icon: UserPlus,
+              t: "פלוס אחד",
+              d: "בני משפחה וחברים מגיעים רק כפלוס אחד של מי שרשום ב-BEYOND. אפשר להביא איתך חבר, בן משפחה או מלווה.",
+            },
           ].map(({ icon: Icon, t, d }) => (
             <li key={t} className="rounded-3xl border border-sand-200 bg-white p-6 transition hover:-translate-y-1 hover:shadow-lg">
               <span className="grid h-12 w-12 place-items-center rounded-2xl bg-sky-100 text-sky-700">
