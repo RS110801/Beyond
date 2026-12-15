@@ -2,6 +2,7 @@
 
 // הפרופיל שלי. עד שנחבר את Supabase (שלב 3) הוא נשמר רק בדפדפן הזה (localStorage).
 import { useCallback, useEffect, useState } from "react";
+import { EMPTY_PREFS } from "./prefs";
 import type { MyProfile } from "./types";
 
 const KEY = "beyond-my-profile-v1";
@@ -18,6 +19,7 @@ export const DEFAULT_PROFILE: MyProfile = {
   plusOne: { name: "דנה", relation: "אחותי" },
   since: "נובמבר 2026",
   verification: "verified",
+  prefs: { ...EMPTY_PREFS, groups: ["any"], allergies: ["דגים"] },
 };
 
 /** פרופיל ריק למי שנרשם/ה עכשיו */
@@ -34,6 +36,7 @@ export function newProfile(name: string): MyProfile {
     plusOne: null,
     since: new Intl.DateTimeFormat("he-IL", { month: "long", year: "numeric" }).format(new Date()),
     verification: "none",
+    prefs: EMPTY_PREFS,
     fresh: true,
   };
 }
@@ -60,6 +63,8 @@ export function readProfile(): MyProfile {
       stored.verification = stored.verified ? "verified" : "none";
     }
     delete stored.verified;
+    // פרופיל ששמור מלפני שהיו העדפות – מתחיל בלי העדפות (חוץ מרוני לדוגמה)
+    if (!stored.prefs && stored.name !== DEFAULT_PROFILE.name) stored.prefs = EMPTY_PREFS;
     // רוני (הפרופיל לדוגמה) נשמר פעם בלי מגדר – מעדכנים לזכר
     if (stored.name === "רוני" && typeof stored.story === "string" && stored.story.includes("מחפש/ת")) {
       stored.story = stored.story.replace("מחפש/ת", "מחפש");

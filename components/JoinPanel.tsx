@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarDays, Clock, PartyPopper, ShieldCheck, UserPlus, Users } from "lucide-react";
+import { CalendarDays, Clock, PartyPopper, ShieldCheck, UserPlus, Users, Utensils } from "lucide-react";
 import { spotsLeftText } from "@/lib/labels";
 import { useAddr } from "./Addr";
 import { VerifyNotice } from "./VerificationBadge";
@@ -20,6 +20,7 @@ export default function JoinPanel({
   timeLabel,
   hostFirstName,
   hostGender,
+  hasFood,
 }: {
   title: string;
   capacity: number;
@@ -29,6 +30,8 @@ export default function JoinPanel({
   timeLabel: string;
   hostFirstName: string;
   hostGender: Gender;
+  /** יש אוכל בחוויה – כדי להזכיר על אלרגיות */
+  hasFood: boolean;
 }) {
   const a = useAddr();
   const [me] = useMyProfile();
@@ -94,6 +97,15 @@ export default function JoinPanel({
               שמרנו לך מקום{plusOne ? ` ועוד מקום ל${relation}` : ""}. יום לפני תגיע הודעה מ{hostFirstName} עם
               כל הפרטים.
             </p>
+            {hasFood && (me.prefs?.allergies.length ?? 0) > 0 && (
+              <p className="mt-3 flex items-start gap-2 rounded-xl bg-white p-3 text-start text-ink-900">
+                <Utensils className="mt-0.5 h-5 w-5 shrink-0 text-terracotta-700" aria-hidden="true" />
+                <span>
+                  {hostGender === "f" ? "המארחת תקבל" : "המארח יקבל"} עדכון על האלרגיה שלך (
+                  {me.prefs!.allergies.join(", ")}). בכל זאת, מומלץ לוודא גם במקום.
+                </span>
+              </p>
+            )}
             <button
               type="button"
               onClick={() => {

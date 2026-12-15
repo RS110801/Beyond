@@ -13,6 +13,7 @@ import {
   Megaphone,
   Pencil,
   ShieldCheck,
+  SlidersHorizontal,
   UserPlus,
 } from "lucide-react";
 import Avatar from "./Avatar";
@@ -22,12 +23,14 @@ import {
   InterestPicker,
   NeedPicker,
   PhotoPicker,
+  PrefsPicker,
   RegionPicker,
   StoryPicker,
   fieldCls,
 } from "./ProfileFields";
 import { addr } from "@/lib/address";
 import { experiences } from "@/lib/data";
+import { EMPTY_PREFS, GROUPS } from "@/lib/prefs";
 import { INTERESTS, MOODS, NEEDS, REGIONS, STORY_OPTIONS, formatDate, storyVisibleTo } from "@/lib/labels";
 import { MY_HOSTED, MY_PAST, MY_UPCOMING_IDS, useMyProfile } from "@/lib/my-profile";
 import type { Mood, MyProfile, StoryVisibility } from "@/lib/types";
@@ -141,6 +144,14 @@ export default function ProfileView() {
             </p>
             <div className="mt-4">
               <NeedPicker value={draft.needs} onChange={(needs) => set({ needs })} />
+            </div>
+          </section>
+
+          <section aria-labelledby="e-prefs" className={card}>
+            <SectionTitle id="e-prefs">ההעדפות שלי</SectionTitle>
+            <p className="mt-1 text-ink-700">לפי זה נסנן לך את החוויות. תמיד אפשר לבטל את הסינון בדף החוויות.</p>
+            <div className="mt-4">
+              <PrefsPicker value={draft.prefs ?? EMPTY_PREFS} onChange={(prefs) => set({ prefs })} address={draft.address} />
             </div>
           </section>
 
@@ -360,6 +371,9 @@ export default function ProfileView() {
             <p className="mt-3 text-ink-500">לא סימנת כלום. זה בסדר גמור.</p>
           )}
         </section>
+
+        {/* ---------- ההעדפות שלי ---------- */}
+        <PrefsSummary profile={profile} a={a} />
 
         {/* ---------- הסיפור שלי ---------- */}
         <section aria-labelledby="story-title" className={card}>
@@ -592,5 +606,59 @@ function PublicPreview({
         </li>
       </ul>
     </div>
+  );
+}
+
+/** "ההעדפות שלי" בתצוגת הפרופיל */
+function PrefsSummary({ profile, a }: { profile: MyProfile; a: (t: string) => string }) {
+  const p = profile.prefs ?? EMPTY_PREFS;
+  const items = [
+    p.shabbat && a("שומר/ת שבת"),
+    p.kosher && a("אוכל/ת רק כשר"),
+    p.vegetarian && a("צמחוני/ת או טבעוני/ת"),
+  ].filter(Boolean) as string[];
+  const groups = p.groups.includes("any")
+    ? "לא משנה לי"
+    : p.groups.map((g) => (g === "any" ? "" : GROUPS[g].label)).join(", ");
+  const empty = items.length === 0 && !groups && p.allergies.length === 0;
+  return (
+    <section aria-labelledby="prefs-title" className={card}>
+      <SectionTitle id="prefs-title">ההעדפות שלי</SectionTitle>
+      {empty ? (
+        <p className="mt-3 text-ink-500">לא סימנת העדפות. אפשר להוסיף בעריכה.</p>
+      ) : (
+        <dl className="mt-4 space-y-3">
+          {items.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              <dt className="sr-only">מה מתאים לי</dt>
+              {items.map((t) => (
+                <dd key={t} className="rounded-full bg-terracotta-100 px-4 py-1.5 font-semibold text-terracotta-700">
+                  {t}
+                </dd>
+              ))}
+            </div>
+          )}
+          {groups && (
+            <div>
+              <dt className="text-sm text-ink-500">איזו קבוצה מתאימה לי</dt>
+              <dd className="font-semibold text-ink-900">{groups}</dd>
+            </div>
+          )}
+          {p.allergies.length > 0 && (
+            <div>
+              <dt className="flex items-center gap-1.5 text-sm text-ink-500">
+                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                אלרגיות (רואה רק מארח של חוויה שהצטרפת אליה{p.shareAllergyName ? ", עם השם שלך" : ", בלי השם שלך"})
+              </dt>
+              <dd className="font-semibold text-ink-900">{p.allergies.join(", ")}</dd>
+            </div>
+          )}
+        </dl>
+      )}
+      <p className="mt-4 flex items-center gap-1.5 text-sm text-ink-700">
+        <SlidersHorizontal className="h-4 w-4 text-terracotta-600" aria-hidden="true" />
+        לפי זה מסננים לך את החוויות.
+      </p>
+    </section>
   );
 }

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BadgeCheck, CalendarDays, MapPin, UserPlus } from "lucide-react";
 import { getHost, getPlace } from "@/lib/data";
 import { byGender } from "@/lib/gender";
+import { experienceTags } from "@/lib/prefs";
 import { CATEGORIES, NEEDS, NEED_IDS, REGIONS, formatDate, meetsNeed, spotsLeftText } from "@/lib/labels";
 import type { Experience } from "@/lib/types";
 
@@ -20,6 +21,7 @@ export default function ExperienceCard({
   // עד 4 דברים שהחוויה עונה עליהם במלואם
   const topNeeds = NEED_IDS.filter((n) => meetsNeed(e, place, n)).slice(0, 4);
   const needsText = topNeeds.map((n) => NEEDS[n].label).join(", ");
+  const tags = experienceTags(e);
 
   return (
     <article className="group relative">
@@ -85,6 +87,15 @@ export default function ExperienceCard({
           <CalendarDays className="h-4 w-4 shrink-0" aria-hidden="true" />
           {formatDate(e.date, "short")} · {e.start}
         </p>
+        {tags.length > 0 && (
+          <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="פרטים">
+            {tags.map((t) => (
+              <li key={t} className="rounded-full bg-sand-100 px-2.5 py-0.5 text-sm font-semibold text-ink-700">
+                {t}
+              </li>
+            ))}
+          </ul>
+        )}
         {needsText && <p className="sr-only">מה עוזר כאן: {needsText}</p>}
         <div className="mt-2 flex items-center justify-between gap-2">
           <p className="flex items-center gap-1.5 text-sm text-ink-700">

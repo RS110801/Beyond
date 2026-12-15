@@ -2,12 +2,13 @@
 
 // חלקי הטופס של הפרופיל. משמשים גם בהרשמה (welcome) וגם בעריכת הפרופיל.
 import { useId, useState } from "react";
-import { Camera, Check, Trash2 } from "lucide-react";
+import { Camera, Check, Lock, Plus, Trash2, X } from "lucide-react";
 import Avatar from "./Avatar";
 import { INTERESTS, INTEREST_IDS, NEEDS, NEED_IDS, REGIONS, STORY_OPTIONS } from "@/lib/labels";
 import { resizePhoto } from "@/lib/my-profile";
 import { ADDRESS_OPTIONS, addr } from "@/lib/address";
-import type { Address, Interest, NeedId, Region, StoryVisibility } from "@/lib/types";
+import { ALLERGY_PRESETS, GROUPS, GROUP_TYPES } from "@/lib/prefs";
+import type { Address, GroupType, Interest, NeedId, Prefs, Region, StoryVisibility } from "@/lib/types";
 
 export const fieldCls =
   "mt-1.5 w-full rounded-2xl border border-sand-300 bg-white px-4 py-3.5 text-ink-900 focus:border-terracotta-500";
@@ -263,6 +264,188 @@ export function StoryPicker({
           <span className="mt-1 block text-sm text-ink-500">{story.length}/300</span>
         </label>
       )}
+    </div>
+  );
+}
+
+/** כפתור בחירה (כן/לא) בסגנון אחיד */
+function PrefChip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={onClick}
+      className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 font-semibold transition ${
+        on ? "bg-terracotta-700 text-white" : "bg-white text-ink-900 ring-1 ring-sand-300 hover:ring-ink-500"
+      }`}
+    >
+      {on && <Check className="h-4 w-4" aria-hidden="true" />}
+      {children}
+    </button>
+  );
+}
+
+/** "העדפות": שבת, כשרות, סוג קבוצה ואלרגיות */
+export function PrefsPicker({
+  value,
+  onChange,
+  address,
+}: {
+  value: Prefs;
+  onChange: (v: Prefs) => void;
+  address?: Address;
+}) {
+  const a = (t: string) => addr(t, address);
+  const [adding, setAdding] = useState(false);
+  const [custom, setCustom] = useState("");
+  const inputId = useId();
+  const set = (patch: Partial<Prefs>) => onChange({ ...value, ...patch });
+  const presetLabels = ALLERGY_PRESETS.map((p) => p.label);
+  const customAllergies = value.allergies.filter((x) => !presetLabels.includes(x));
+
+  const toggleGroup = (g: GroupType | "any") => {
+    if (g === "any") return set({ groups: value.groups.includes("any") ? [] : ["any"] });
+    set({ groups: toggle(value.groups.filter((x) => x !== "any"), g) });
+  };
+  const addCustom = () => {
+    const t = custom.trim();
+    if (t && !value.allergies.includes(t)) set({ allergies: [...value.allergies, t] });
+    setCustom("");
+    setAdding(false);
+  };
+
+  return (
+    <div className="space-y-7">
+      <fieldset>
+        <legend className="font-semibold text-ink-900">מה מתאים לי</legend>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <PrefChip on={value.shabbat} onClick={() => set({ shabbat: !value.shabbat })}>
+            {a("שומר/ת שבת")}
+          </PrefChip>
+          <PrefChip on={value.kosher} onClick={() => set({ kosher: !value.kosher })}>
+            {a("אוכל/ת רק כשר")}
+          </PrefChip>
+          <PrefChip on={value.vegetarian} onClick={() => set({ vegetarian: !value.vegetarian })}>
+            {a("צמחוני/ת או טבעוני/ת")}
+          </PrefChip>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend className="font-semibold text-ink-900">
+          איזו קבוצה מתאימה לי? <span className="font-normal text-ink-500">(אפשר לבחור כמה)</span>
+        </legend>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {GROUP_TYPES.map((g) => (
+            <PrefChip key={g} on={value.groups.includes(g)} onClick={() => toggleGroup(g)}>
+              {g === "families" ? "משפחות עם ילדים" : GROUPS[g].label}
+            </PrefChip>
+          ))}
+          <PrefChip on={value.groups.includes("any")} onClick={() => toggleGroup("any")}>
+            לא משנה לי
+          </PrefChip>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend className="font-semibold text-ink-900">אלרגיות או רגישויות במזון</legend>
+        <p className="mt-1 flex items-start gap-1.5 text-sm text-ink-700">
+          <Lock className="mt-0.5 h-4 w-4 shrink-0 text-terracotta-700" aria-hidden="true" />
+          רק המארח של חוויה שהצטרפת אליה יראה את זה, כדי שיוכל להתכונן.
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {presetLabels.map((l) => (
+            <PrefChip key={l} on={value.allergies.includes(l)} onClick={() => set({ allergies: toggle(value.allergies, l) })}>
+              {l}
+            </PrefChip>
+          ))}
+        </div>
+
+        {customAllergies.length > 0 && (
+          <ul className="mt-3 flex flex-wrap gap-2" aria-label="אלרגיות שהוספתי">
+            {customAllergies.map((x) => (
+              <li
+                key={x}
+                className="inline-flex items-center gap-1 rounded-full bg-terracotta-700 py-1.5 pe-1.5 ps-4 font-semibold text-white"
+              >
+                {x}
+                <button
+                  type="button"
+                  onClick={() => set({ allergies: value.allergies.filter((y) => y !== x) })}
+                  aria-label={`מחיקת ${x}`}
+                  className="grid h-7 w-7 place-items-center rounded-full hover:bg-white/20"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {adding ? (
+          <div className="mt-3 flex flex-wrap items-end gap-2">
+            <label htmlFor={inputId} className="sr-only">
+              שם האלרגיה
+            </label>
+            <input
+              id={inputId}
+              autoFocus
+              value={custom}
+              maxLength={40}
+              onChange={(e) => setCustom(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  addCustom();
+                }
+                if (e.key === "Escape") setAdding(false);
+              }}
+              placeholder="למשל: תותים"
+              className="min-w-0 flex-1 rounded-2xl border border-sand-300 bg-white px-4 py-3 text-ink-900 focus:border-terracotta-500"
+            />
+            <button
+              type="button"
+              onClick={addCustom}
+              className="rounded-full bg-terracotta-600 px-5 py-3 font-bold text-white transition hover:bg-terracotta-700"
+            >
+              הוספה
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setCustom("");
+                setAdding(false);
+              }}
+              className="rounded-full px-4 py-3 font-semibold text-ink-700 hover:bg-sand-100"
+            >
+              ביטול
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setAdding(true)}
+            className="mt-3 inline-flex items-center gap-1.5 rounded-full border-2 border-dashed border-sand-300 px-4 py-2 font-semibold text-terracotta-700 hover:border-terracotta-700"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            הוספת אלרגיה
+          </button>
+        )}
+
+        {value.allergies.length > 0 && (
+          <label className="mt-4 flex items-start gap-3">
+            <input
+              type="checkbox"
+              checked={value.shareAllergyName}
+              onChange={(e) => set({ shareAllergyName: e.target.checked })}
+              className="mt-1 h-5 w-5 shrink-0 accent-terracotta-500"
+            />
+            <span className="text-ink-700">
+              המארח יכול לראות את השם שלי ליד האלרגיה. בלי הסימון הזה, המארח רואה רק את האלרגיה, בלי שם.
+            </span>
+          </label>
+        )}
+      </fieldset>
     </div>
   );
 }

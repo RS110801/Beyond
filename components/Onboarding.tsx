@@ -8,22 +8,25 @@ import {
   InterestPicker,
   NeedPicker,
   PhotoPicker,
+  PrefsPicker,
   RegionPicker,
   StoryPicker,
   fieldCls,
 } from "./ProfileFields";
 import { addr } from "@/lib/address";
 import { readProfile, saveProfile } from "@/lib/my-profile";
+import { EMPTY_PREFS } from "@/lib/prefs";
 import type { MyProfile } from "@/lib/types";
 
 const STEPS = [
   { title: "קצת עליך", sub: "שם, איך לפנות אלייך, איפה את/ה בארץ, ותמונה אם בא לך." },
   { title: "מה את/ה אוהב/ת?", sub: "נבחר כמה דברים, וככה נמצא חוויות ואנשים שמתאימים לך." },
   { title: "מה עוזר לך?", sub: "נסמן רק מה שחשוב לך. רק מארחים של חוויות שהצטרפת אליהן יראו את זה, כדי להתכונן." },
+  { title: "העדפות", sub: "שבת, כשרות, איזו קבוצה מתאימה לך ואלרגיות. ככה נראה לך קודם את מה שמתאים." },
   { title: "הסיפור שלי", sub: "את/ה מחליט/ה מי יודע מה קרה לך. אפשר לשנות את זה בכל רגע." },
 ];
 
-/** אחרי ההרשמה: 4 שלבים קצרים, ואפשר לדלג על כל אחד */
+/** אחרי ההרשמה: 5 שלבים קצרים, ואפשר לדלג על כל אחד */
 export default function Onboarding() {
   const [step, setStep] = useState(0);
   const [p, setP] = useState<MyProfile | null>(null);
@@ -47,6 +50,7 @@ export default function Onboarding() {
       { address: saved.address, region: saved.region, photo: saved.photo },
       { interests: saved.interests },
       { needs: saved.needs },
+      { prefs: saved.prefs },
       { storyVisibility: saved.storyVisibility, story: saved.story },
     ];
     const next = { ...p, ...restore[step] };
@@ -152,6 +156,9 @@ export default function Onboarding() {
           {step === 1 && <InterestPicker value={p.interests} onChange={(interests) => set({ interests })} />}
           {step === 2 && <NeedPicker value={p.needs} onChange={(needs) => set({ needs })} />}
           {step === 3 && (
+            <PrefsPicker value={p.prefs ?? EMPTY_PREFS} onChange={(prefs) => set({ prefs })} address={p.address} />
+          )}
+          {step === 4 && (
             <StoryPicker
               value={p.storyVisibility}
               story={p.story}

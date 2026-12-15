@@ -34,6 +34,25 @@ export type Address = "f" | "m" | "x";
 /** מגדר של אדם ספציפי (מארח/משתתף). בשלב 3 יגיע מהבחירה "איך לפנות אלייך" */
 export type Gender = "m" | "f";
 
+/** מה אפשר לדעת על האוכל בחוויה */
+export type FoodTag = "kosher" | "vegetarian" | "gluten_free" | "nut_free" | "sesame_free" | "lactose_free";
+
+/** מי בקבוצה */
+export type GroupType = "women" | "men" | "families" | "mixed";
+
+/** "ההעדפות שלי" – שבת, כשרות, סוג קבוצה ואלרגיות */
+export interface Prefs {
+  shabbat: boolean;
+  kosher: boolean;
+  vegetarian: boolean;
+  /** "any" = לא משנה לי */
+  groups: (GroupType | "any")[];
+  /** אלרגיות ורגישויות, גם מוכנות וגם כאלה שהמשתמש/ת כתב/ה */
+  allergies: string[];
+  /** האם המארח רואה את השם ליד האלרגיה */
+  shareAllergyName: boolean;
+}
+
 /** "הסיפור שלי" – מי יודע מה קרה לי */
 export type StoryVisibility = "none" | "similar" | "everyone";
 
@@ -51,6 +70,10 @@ export interface PublicPerson {
   story?: string;
   hostedCount: number;
   joinedCount: number;
+  /** אלרגיות – רק המארח של חוויה שהאדם הצטרף אליה רואה */
+  allergies?: string[];
+  /** האם המארח רואה את השם ליד האלרגיה */
+  allergyNamed?: boolean;
 }
 
 /** "מה עוזר לי" – צרכים שקשורים למקום עצמו */
@@ -115,6 +138,7 @@ export interface MyProfile {
   plusOne: { name: string; relation: string } | null;
   since: string;
   verification: VerificationStatus;
+  prefs?: Prefs;
   /** נרשם/ה עכשיו – עוד אין היסטוריית חוויות */
   fresh?: boolean;
 }
@@ -155,4 +179,10 @@ export interface Experience {
   meetingPoint: string;
   offers: ExperienceNeedId[];
   expect: WhatToExpect;
+  /** null = אין אוכל בחוויה (אולי רק קפה/תה) */
+  food: FoodTag[] | null;
+  group: GroupType;
+  /** מתקיימת בשבת (שבת, או שישי אחה"צ) */
+  shabbat: boolean;
+  nearTransit: boolean;
 }

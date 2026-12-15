@@ -1,11 +1,53 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Check, MapPin, RotateCcw, SearchX } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Check, ChevronDown, MapPin, RotateCcw, SearchX, SlidersHorizontal, Sparkles } from "lucide-react";
 import ExperienceCard from "./ExperienceCard";
 import { experiences, getPlace } from "@/lib/data";
 import { CATEGORIES, MOODS, NEEDS, NEED_IDS, REGIONS, meetsNeed } from "@/lib/labels";
-import type { Category, Mood, NeedId, Region } from "@/lib/types";
+import { readProfile } from "@/lib/my-profile";
+import {
+  FOOD,
+  FOOD_TAGS,
+  GROUPS,
+  GROUP_TYPES,
+  WHEN,
+  WHEN_IDS,
+  filtersFromPrefs,
+  matchesMore,
+  type WhenId,
+} from "@/lib/prefs";
+import type { Category, FoodTag, GroupType, Mood, NeedId, Region } from "@/lib/types";
+
+const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
+
+/** כפתור קטן לבחירה מרובה בתוך "עוד העדפות" */
+function Pick({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 font-medium transition ${
+        active
+          ? "border-terracotta-700 bg-terracotta-700 text-white"
+          : "border-sand-300 bg-white text-ink-900 hover:border-terracotta-700"
+      }`}
+    >
+      {active && <Check className="h-4 w-4" aria-hidden="true" />}
+      {children}
+    </button>
+  );
+}
+
+function MoreGroup({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <fieldset>
+      <legend className="font-semibold text-ink-900">{title}</legend>
+      <div className="mt-2 flex flex-wrap gap-2">{children}</div>
+    </fieldset>
+  );
+}
 
 function Chip({
   active,
@@ -37,6 +79,39 @@ export default function ExperienceBrowser({ initialMood }: { initialMood: Mood |
   const [category, setCategory] = useState<Category | null>(null);
   const [region, setRegion] = useState<Region | null>(null);
   const [needs, setNeeds] = useState<NeedId[]>([]);
+  // ---- עוד העדפות
+  const [when, setWhen] = useState<WhenId[]>([]);
+  const [food, setFood] = useState<FoodTag[]>([]);
+  const [groups, setGroups] = useState<GroupType[]>([]);
+  const [transit, setTransit] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  /** הסינון הופעל אוטומטית מההעדפות שבפרופיל */
+  const [auto, setAuto] = useState(false);
+
+  // פעם אחת, כשהדף נפתח: מפעילים את ההעדפות מהפרופיל
+  useEffect(() => {
+    const f = filtersFromPrefs(readProfile().prefs);
+    if (f.when.length || f.food.length || f.groups.length) {
+      setWhen(f.when);
+      setFood(f.food);
+      setGroups(f.groups);
+      setAuto(true);
+    }
+  }, []);
+
+  const clearMore = () => {
+    setWhen([]);
+    setFood([]);
+    setGroups([]);
+    setTransit(false);
+    setAuto(false);
+  };
+  const moreCount = when.length + food.length + groups.length + (transit ? 1 : 0);
+  const autoText = [
+    ...when.map((w) => WHEN[w]),
+    ...food.map((t) => FOOD[t].filter),
+    ...groups.map((g) => GROUPS[g].label),
+  ].join(", ");
 
   const toggleNeed = (n: NeedId) =>
     setNeeds((cur) => (cur.includes(n) ? cur.filter((x) => x !== n) : [...cur, n]));
@@ -51,11 +126,12 @@ export default function ExperienceBrowser({ initialMood }: { initialMood: Mood |
           const place = getPlace(e.placeId);
           return needs.every((n) => meetsNeed(e, place, n));
         })
+        .filter((e) => matchesMore(e, { when, food, groups, transit }))
         .sort((a, b) => a.date.localeCompare(b.date)),
-    [mood, category, region, needs],
+    [mood, category, region, needs, when, food, groups, transit],
   );
 
-  const hasFilters = mood || category || region || needs.length > 0;
+  const hasFilters = mood || category || region || needs.length > 0 || moreCount > 0;
 
   return (
     <>
@@ -171,6 +247,78 @@ export default function ExperienceBrowser({ initialMood }: { initialMood: Mood |
         </div>
       </section>
 
+      {/* ---------- עוד העדפות ---------- */}
+      <section aria-labelledby="more-filter" className="mt-6">
+        <h2 id="more-filter">
+          <button
+            type="button"
+            aria-expanded={moreOpen}
+            aria-controls="more-panel"
+            onClick={() => setMoreOpen((o) => !o)}
+            className="inline-flex items-center gap-2 rounded-full border border-sand-300 bg-white px-4 py-2.5 font-bold text-ink-900 transition hover:border-ink-900"
+          >
+            <SlidersHorizontal className="h-4 w-4 text-terracotta-600" aria-hidden="true" />
+            עוד העדפות
+            {moreCount > 0 && (
+              <span className="rounded-full bg-terracotta-700 px-2 py-0.5 text-sm text-white">{moreCount}</span>
+            )}
+            <ChevronDown className={`h-4 w-4 transition ${moreOpen ? "rotate-180" : ""}`} aria-hidden="true" />
+          </button>
+        </h2>
+
+        {auto && (
+          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-terracotta-50 px-4 py-3 ring-1 ring-terracotta-100">
+            <Sparkles className="h-5 w-5 shrink-0 text-terracotta-600" aria-hidden="true" />
+            <p className="min-w-0 flex-1 text-ink-900">
+              <span className="font-semibold">סיננו לפי ההעדפות שבפרופיל שלך: </span>
+              {autoText}
+            </p>
+            <button
+              type="button"
+              onClick={clearMore}
+              className="rounded-full px-3 py-1.5 font-semibold text-terracotta-700 underline underline-offset-4 hover:bg-white"
+            >
+              ביטול הסינון
+            </button>
+          </div>
+        )}
+
+        {moreOpen && (
+          <div id="more-panel" className="mt-3 space-y-5 rounded-3xl border border-sand-200 bg-white p-5">
+            <MoreGroup title="מתי">
+              {WHEN_IDS.map((w) => (
+                <Pick key={w} active={when.includes(w)} onClick={() => setWhen(toggle(when, w))}>
+                  {WHEN[w]}
+                </Pick>
+              ))}
+            </MoreGroup>
+            <MoreGroup title="אוכל">
+              {FOOD_TAGS.map((t) => (
+                <Pick key={t} active={food.includes(t)} onClick={() => setFood(toggle(food, t))}>
+                  {FOOD[t].filter}
+                </Pick>
+              ))}
+            </MoreGroup>
+            <p className="-mt-3 text-sm text-ink-500">חוויות בלי אוכל מופיעות תמיד.</p>
+            <MoreGroup title="מי בקבוצה">
+              {GROUP_TYPES.map((g) => (
+                <Pick key={g} active={groups.includes(g)} onClick={() => setGroups(toggle(groups, g))}>
+                  {GROUPS[g].label}
+                </Pick>
+              ))}
+              <Pick active={groups.length === 0} onClick={() => setGroups([])}>
+                לא משנה
+              </Pick>
+            </MoreGroup>
+            <MoreGroup title="הגעה">
+              <Pick active={transit} onClick={() => setTransit(!transit)}>
+                קרוב לתחבורה ציבורית
+              </Pick>
+            </MoreGroup>
+          </div>
+        )}
+      </section>
+
       {/* ---------- תוצאות ---------- */}
       <div className="mt-8 flex items-center justify-between gap-4 border-t border-sand-200 pt-6">
         <p role="status" aria-live="polite" className="text-lg font-semibold text-ink-900">
@@ -184,6 +332,7 @@ export default function ExperienceBrowser({ initialMood }: { initialMood: Mood |
               setCategory(null);
               setRegion(null);
               setNeeds([]);
+              clearMore();
             }}
             className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 font-medium text-terracotta-600 hover:bg-terracotta-50"
           >

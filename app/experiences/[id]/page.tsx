@@ -11,7 +11,10 @@ import {
   Feather,
   MapPin,
   Backpack,
+  ClipboardList,
+  TrainFront,
   Users,
+  Utensils,
   Volume2,
 } from "lucide-react";
 import AccessibilityCard from "@/components/AccessibilityCard";
@@ -21,6 +24,7 @@ import Avatar from "@/components/Avatar";
 import ProfilePeek from "@/components/ProfilePeek";
 import { byGender } from "@/lib/gender";
 import { participantsFor } from "@/lib/people";
+import { FOOD, GROUPS } from "@/lib/prefs";
 import { experiences, getExperience, getHost, getPlace } from "@/lib/data";
 import { CATEGORIES, LEVELS, MOODS, NEEDS, REGIONS, formatDate } from "@/lib/labels";
 import type { Level } from "@/lib/types";
@@ -155,6 +159,27 @@ export default async function ExperiencePage({ params }: { params: Promise<{ id:
             </li>
           </ul>
 
+          {/* ---------- שבת, קבוצה, אוכל, הגעה ---------- */}
+          <ul className="flex flex-wrap gap-2" aria-label="עוד פרטים">
+            <li className="rounded-full bg-sand-100 px-4 py-2 font-medium text-ink-900">
+              {e.shabbat ? "מתקיימת בשבת" : "לא בשבת"}
+            </li>
+            <li className="inline-flex items-center gap-1.5 rounded-full bg-sand-100 px-4 py-2 font-medium text-ink-900">
+              <Users className="h-4 w-4 text-terracotta-600" aria-hidden="true" />
+              {e.group === "mixed" ? "קבוצה מעורבת" : GROUPS[e.group].label}
+            </li>
+            <li className="inline-flex items-center gap-1.5 rounded-full bg-sand-100 px-4 py-2 font-medium text-ink-900">
+              <Utensils className="h-4 w-4 text-terracotta-600" aria-hidden="true" />
+              {e.food ? `יש אוכל: ${e.food.map((t) => FOOD[t].label).join(", ")}` : "אין אוכל (אולי שתייה חמה)"}
+            </li>
+            {e.nearTransit && (
+              <li className="inline-flex items-center gap-1.5 rounded-full bg-sand-100 px-4 py-2 font-medium text-ink-900">
+                <TrainFront className="h-4 w-4 text-terracotta-600" aria-hidden="true" />
+                קרוב לתחבורה ציבורית
+              </li>
+            )}
+          </ul>
+
           {/* ---------- המארח ---------- */}
           <section aria-labelledby="host-title" className="flex gap-5">
             <ProfilePeek person={host} bio={host.bio} isHost className="h-fit shrink-0">
@@ -189,6 +214,13 @@ export default async function ExperiencePage({ params }: { params: Promise<{ id:
                   {host.story}
                 </p>
               )}
+              <Link
+                href={`/host/manage/${e.id}`}
+                className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-ink-700 underline underline-offset-4 hover:text-terracotta-700"
+              >
+                <ClipboardList className="h-4 w-4" aria-hidden="true" />
+                לדף הניהול של החוויה ({byGender(host, "למארח", "למארחת")})
+              </Link>
             </div>
           </section>
 
@@ -361,6 +393,7 @@ export default async function ExperiencePage({ params }: { params: Promise<{ id:
             timeLabel={`${e.start}–${e.end}`}
             hostFirstName={host.name.split(" ")[0]}
             hostGender={host.gender}
+            hasFood={e.food !== null}
           />
         </aside>
       </div>
