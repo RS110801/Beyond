@@ -273,10 +273,10 @@ export default function HomePage() {
           </div>
           <div className="px-8 pb-10 lg:py-12 lg:ps-0 lg:pe-12">
             <p className="font-semibold text-terracotta-600">
-              <Addr>ממשתתף/ת למארח/ת</Addr>
+              ממשתתפים למארחים
             </p>
             <h2 id="host-title" className="mt-1 text-3xl font-extrabold text-ink-900 md:text-4xl">
-              <Addr>יש לך משהו שאת/ה אוהב/ת? תוביל/י את זה.</Addr>
+              יש משהו שאוהבים במיוחד? אפשר להוביל את זה.
             </h2>
             <blockquote className="mt-5 flex gap-3 text-xl leading-relaxed text-ink-700">
               <Quote className="mt-1 h-6 w-6 shrink-0 -scale-x-100 text-sunset-400" aria-hidden="true" />
@@ -313,7 +313,7 @@ export default function HomePage() {
               t: "משתמשים מאומתים",
               d: "התג ליד השם אומר שאימתנו שמדובר בפצוע או בפצועה של צה\"ל, בגוף או בנפש. ככה יודעים שכולם כאן מאותה קהילה.",
             },
-            { icon: EyeOff, t: "הסיפור שלך, שלך", d: "את/ה מחליט/ה מי יודע מה קרה לך. אפשר גם אף אחד." },
+            { icon: EyeOff, t: "הסיפור שלך, שלך", d: "ההחלטה מי יודע מה קרה היא רק שלך. אפשר גם אף אחד." },
             {
               icon: UserPlus,
               t: "פלוס אחד",

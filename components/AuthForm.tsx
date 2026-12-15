@@ -7,7 +7,6 @@ import { useRouter } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
 import { IMG } from "@/lib/data";
 import { newProfile, saveProfile } from "@/lib/my-profile";
-import { useAddr } from "./Addr";
 
 const field =
   "mt-1.5 w-full rounded-2xl border border-sand-300 bg-white px-4 py-3.5 text-ink-900 focus:border-terracotta-500";
@@ -18,11 +17,22 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const [showPass, setShowPass] = useState(false);
   const [name, setName] = useState("");
   const router = useRouter();
-  const a = useAddr();
 
   return (
     <div className="grid grid-cols-1 min-h-screen lg:grid-cols-2">
-      <div className="flex items-center justify-center px-5 pb-16 pt-28">
+      <div className="flex flex-col">
+        {/* בטלפון ובטאבלט: רצועת תמונה מעל הטופס */}
+        <div className="relative mt-18 h-[200px] w-full overflow-hidden lg:hidden">
+          <Image
+            src={IMG.brotherDog}
+            alt="בחור עם הכלבה שלו"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-[50%_28%]"
+          />
+        </div>
+      <div className="flex flex-1 items-center justify-center px-5 pb-16 pt-8 lg:pt-28">
         <div className="w-full max-w-md">
           <h1 className="text-4xl font-extrabold text-ink-900">
             {isSignup ? "נעים להכיר" : "טוב שחזרת"}
@@ -116,9 +126,9 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
 
           {isSignup && (
             <p className="mt-5 rounded-2xl bg-sand-100 p-4 text-ink-700">
-              {a(
-                "אפשר להירשם ולהסתכל בחופשיות. כדי להצטרף לחוויות, מאמתים פעם אחת שאת/ה פצוע/ת צה\"ל, בגוף או בנפש. בני משפחה וחברים לא צריכים להירשם: הם מגיעים איתך כפלוס אחד.",
-              )}
+              אפשר להירשם ולהסתכל בחופשיות. כדי להצטרף לחוויות, יש שלב אימות קצר, פעם אחת בלבד. BEYOND נבנה
+              לפצועי ופצועות צה&quot;ל, בגוף ובנפש. בני משפחה וחברים לא צריכים להירשם: הם מגיעים כ&apos;פלוס
+              אחד&apos;.
             </p>
           )}
 
@@ -132,6 +142,7 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
             </Link>
           </p>
         </div>
+      </div>
       </div>
 
       <div className="relative hidden lg:block">

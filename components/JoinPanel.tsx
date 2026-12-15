@@ -153,7 +153,7 @@ export default function JoinPanel({
             <p className="mt-3 text-center text-sm text-ink-500">אפשר לבטל עד 24 שעות לפני, בלי לתת הסבר.</p>
             {needVerify && !verified && (
               <div className="mt-5">
-                <VerifyNotice status={me.verification} action="תצטרף/י לחוויה" />
+                <VerifyNotice status={me.verification} action="ההצטרפות לחוויה" />
               </div>
             )}
           </>

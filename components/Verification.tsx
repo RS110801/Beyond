@@ -4,7 +4,6 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, BadgeCheck, Clock, FileCheck, FlaskConical, KeyRound, Lock, Upload } from "lucide-react";
 import { VerificationBadge } from "./VerificationBadge";
-import { useAddr } from "./Addr";
 import { fieldCls } from "./ProfileFields";
 import { useMyProfile } from "@/lib/my-profile";
 
@@ -14,13 +13,12 @@ export const DEMO_CODE = "BEYOND2027";
 const card = "rounded-3xl border border-sand-200 bg-white p-6";
 
 /**
- * אימות כפצוע/ת צה"ל.
+ * אימות פצועי ופצועות צה"ל.
  * כרגע הכל נשמר רק בדפדפן, והמסמך לא נשלח לשום מקום.
  * בשלב 3 זה יעבור ל-Supabase (טבלת verifications).
  */
 export default function Verification() {
   const [me, save] = useMyProfile();
-  const a = useAddr();
   const [fileName, setFileName] = useState("");
   const [code, setCode] = useState("");
   const [codeError, setCodeError] = useState("");
@@ -52,8 +50,8 @@ export default function Verification() {
     <div className="mx-auto max-w-3xl">
       <h1 className="text-4xl font-extrabold text-ink-900 md:text-5xl">אימות פצועי ופצועות צה&quot;ל</h1>
       <p className="mt-3 text-lg leading-relaxed text-ink-700">
-        {a(
-          "כל אחד יכול להירשם ולהסתכל. כדי להצטרף לחוויות או לארח, מאמתים פעם אחת שאת/ה פצוע/ת צה\"ל, בגוף או בנפש. ככה כולם כאן יודעים שהם בין אנשים שמבינים.",
+        {(
+          "אפשר להירשם ולהסתכל בחופשיות. כדי להצטרף לחוויות או לארח, יש שלב אימות קצר, פעם אחת בלבד. BEYOND נבנה לפצועי ופצועות צה\"ל, בגוף ובנפש, וככה כולם כאן יודעים שהם בין אנשים שמבינים."
         )}
       </p>
 
@@ -90,10 +88,10 @@ export default function Verification() {
         </h2>
         <p role="status" aria-live="polite" className="mt-3 leading-relaxed text-ink-700">
           {status === "verified" &&
-            a("את/ה מאומת/ת. אפשר להצטרף לכל החוויות ולארח. המסמך, אם העלית, כבר נמחק.")}
+            "האימות הושלם. אפשר להצטרף לכל החוויות ולארח. המסמך, אם הועלה, כבר נמחק."}
           {status === "pending" &&
             "קיבלנו את המסמך והוא בבדיקה. בדרך כלל זה לוקח עד 3 ימי עבודה, ונעדכן אותך במייל. יש לך קוד הזמנה? אפשר להשתמש בו כבר עכשיו."}
-          {status === "none" && a("עוד לא אימתת. בחר/י אחת משתי הדרכים כאן למטה.")}
+          {status === "none" && "האימות עוד לא הושלם. אפשר לבחור אחת משתי הדרכים כאן למטה."}
         </p>
         {status === "verified" && (
           <div className="mt-5 flex flex-wrap gap-3">
@@ -183,7 +181,7 @@ export default function Verification() {
               יש לי קוד הזמנה
             </h2>
             <p className="mt-2 leading-relaxed text-ink-700">
-              קוד שקיבלת מקצין/ת השיקום שלך, מארגון נכי צה&quot;ל, או מחבר/ה שכבר מאומת/ת ב-BEYOND. עם קוד, האימות
+              קוד מקצין או קצינת השיקום, מארגון נכי צה&quot;ל, או מחבר או חברה שכבר מאומתים ב-BEYOND. עם קוד, האימות
               מיידי.
             </p>
             <form
@@ -229,7 +227,7 @@ export default function Verification() {
       {status === "verified" && (
         <p className="mt-6 flex items-center gap-2 text-ink-700">
           <BadgeCheck className="h-5 w-5 text-terracotta-700" aria-hidden="true" />
-          {a("ליד השם שלך מופיע עכשיו התג \"מאומת/ת\", גם בפרופיל וגם כשאחרים רואים אותך.")}
+          {"ליד השם שלך מופיע עכשיו התג \"חשבון מאומת\", גם בפרופיל וגם כשאחרים רואים אותך."}
         </p>
       )}
     </div>

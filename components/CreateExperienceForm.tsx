@@ -253,7 +253,7 @@ export default function CreateExperienceForm() {
         >
           פרסום החוויה
         </button>
-        {needVerify && me.verification !== "verified" && <VerifyNotice status={me.verification} action="תארח/י חוויה" />}
+        {needVerify && me.verification !== "verified" && <VerifyNotice status={me.verification} action="אירוח חוויה" />}
       </form>
 
       {/* ---------- תצוגה מקדימה ---------- */}
