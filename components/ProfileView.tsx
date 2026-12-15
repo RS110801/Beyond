@@ -160,7 +160,7 @@ export default function ProfileView() {
           <section aria-labelledby="e-plus" className={card}>
             <SectionTitle id="e-plus">הפלוס אחד שלי</SectionTitle>
             <p className="mt-1 text-ink-700">
-              מי שבא/ה איתך בדרך כלל: חבר/ה, בן/בת משפחה או מלווה. בני משפחה וחברים מגיעים לחוויות רק כפלוס אחד
+              מי שמגיע איתך בדרך כלל: חבר או חברה, בן או בת משפחה, או מלווה. בני משפחה וחברים מגיעים לחוויות רק כפלוס אחד
               שלך.
             </p>
             <label className="mt-4 flex items-center gap-3">
@@ -514,7 +514,7 @@ function PublicPreview({
         <legend className="sr-only">מי מסתכל?</legend>
         <div className="flex flex-wrap gap-2">
           {[
-            { v: "none" as StoryVisibility, t: "משתתף/ת רגיל/ה" },
+            { v: "none" as StoryVisibility, t: "משתתף רגיל" },
             { v: "similar" as StoryVisibility, t: "מישהו שעבר משהו דומה" },
           ].map((o) => (
             <button
@@ -553,7 +553,7 @@ function PublicPreview({
         {profile.interests.length > 0 && (
           <div className="mt-5">
             <p className="font-bold text-ink-900">
-              {first} {a("אוהב/ת")}
+              {first} {a("אוהב/ת")}:
             </p>
             <ul className="mt-2 flex flex-wrap gap-2">
               {profile.interests.map((i) => (

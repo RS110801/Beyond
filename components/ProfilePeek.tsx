@@ -96,7 +96,7 @@ export default function ProfilePeek({
             <div className="mt-5">
               <p className="flex items-center gap-1.5 font-bold">
                 <Heart className="h-4 w-4 text-terracotta-500" aria-hidden="true" />
-                במשותף איתך
+                במשותף איתך:
               </p>
               <ul className="mt-2 flex flex-wrap gap-2">
                 {shared.map((i) => (
@@ -110,7 +110,7 @@ export default function ProfilePeek({
 
           {others.length > 0 && (
             <div className="mt-4">
-              <p className="font-bold">{shared.length > 0 ? `עוד ש${first} ${byGender(person, "אוהב", "אוהבת")}` : `${first} ${byGender(person, "אוהב", "אוהבת")}`}</p>
+              <p className="font-bold">{shared.length > 0 ? `עוד דברים ש${first} ${byGender(person, "אוהב", "אוהבת")}:` : `${first} ${byGender(person, "אוהב", "אוהבת")}:`}</p>
               <ul className="mt-2 flex flex-wrap gap-2">
                 {others.map((i) => (
                   <li key={i} className={`rounded-full px-3 py-1 text-sm font-medium ${INTERESTS[i].cls}`}>

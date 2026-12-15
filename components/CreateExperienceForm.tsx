@@ -40,7 +40,7 @@ export default function CreateExperienceForm() {
         <PartyPopper className="mx-auto h-14 w-14 text-terracotta-500" aria-hidden="true" />
         <h2 className="mt-4 text-3xl font-extrabold text-ink-900">החוויה שלך באוויר!</h2>
         <p className="mt-2 text-lg text-ink-700">
-          &quot;{title || "החוויה החדשה"}&quot; תופיע ברשימה אחרי בדיקה קצרה של הצוות (בדרך כלל תוך יום). {a("תודה שאת/ה מארח/ת.")}
+          &quot;{title || "החוויה החדשה"}&quot; תופיע ברשימה אחרי בדיקה קצרה של הצוות (בדרך כלל תוך יום). {a("תודה שאת/ה מארח/ת.", "תודה שאתם מארחים.")}
         </p>
         <button
           type="button"
@@ -131,7 +131,7 @@ export default function CreateExperienceForm() {
             </div>
           </div>
           <label className="mt-5 block">
-            <span className="font-semibold">ספרו בכמה משפטים מה עושים</span>
+            <span className="font-semibold">{a("ספר/י בכמה משפטים מה עושים", "ספרו בכמה משפטים מה עושים")}</span>
             <textarea
               rows={4}
               value={description}
@@ -145,7 +145,12 @@ export default function CreateExperienceForm() {
         {/* תמונה */}
         <fieldset className="rounded-3xl border border-sand-200 bg-white p-6">
           <legend className="px-2 text-xl font-bold text-ink-900">תמונה לחוויה</legend>
-          <p className="text-ink-700">בחרו תמונה שמרגישה כמו החוויה שלכם. (העלאת תמונה משלכם תגיע בקרוב.)</p>
+          <p className="text-ink-700">
+            {a(
+              "בחר/י תמונה שמרגישה כמו החוויה שלך. (העלאת תמונה משלך תגיע בקרוב.)",
+              "בחרו תמונה שמרגישה כמו החוויה שלכם. (העלאת תמונה משלכם תגיע בקרוב.)",
+            )}
+          </p>
           <div role="radiogroup" aria-label="בחירת תמונה" className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {HOST_IMAGE_CHOICES.map((img) => {
               const active = image === img.src;
@@ -214,8 +219,8 @@ export default function CreateExperienceForm() {
               <span className="font-semibold">כמה אנשים?</span>
               <input
                 type="number"
-                min={3}
-                max={14}
+                min={4}
+                max={12}
                 required
                 value={capacity}
                 onChange={(e) => setCapacity(Number(e.target.value))}
@@ -223,7 +228,7 @@ export default function CreateExperienceForm() {
               />
             </label>
           </div>
-          <p className="mt-2 text-sm text-ink-500">קבוצות קטנות עובדות הכי טוב: בין 4 ל-12 אנשים.</p>
+          <p className="mt-2 text-sm text-ink-500">קבוצות קטנות עובדות הכי טוב: 4-12 אנשים.</p>
         </fieldset>
 
         {/* 3. אנשים */}
@@ -238,12 +243,12 @@ export default function CreateExperienceForm() {
             />
             <span>
               <span className="font-semibold">לאפשר פלוס אחד</span>
-              <span className="block text-ink-700">משתתפים יוכלו להביא איתם חבר, בן משפחה או מלווה. זו הדרך היחידה של מי שלא רשום להצטרף.</span>
+              <span className="block text-ink-700">משתתפים יוכלו להביא איתם חבר, בן משפחה או מלווה. זו הדרך להצטרף בלי להירשם.</span>
             </span>
           </label>
           <p className="mt-4 rounded-2xl bg-sand-100 p-4 text-ink-900">
             <span className="font-semibold">חשוב לדעת: </span>
-            המפגש הראשון של כל משתתף/ת תמיד בקבוצה ובמקום ציבורי. {a("כדי לארח צריך להיות משתמש/ת מאומת/ת.")}
+            המפגש הראשון עם משתתפים חדשים תמיד בקבוצה ובמקום ציבורי. {a("כדי לארח צריך להיות משתמש/ת מאומת/ת.", "כדי לארח צריך חשבון מאומת.")}
           </p>
         </fieldset>
 

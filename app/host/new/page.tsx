@@ -20,11 +20,11 @@ export default function NewExperiencePage() {
         />
       </div>
       <p className="font-semibold text-terracotta-600">
-        <Addr>ממשתתף/ת למארח/ת</Addr>
+        <Addr plural="ממשתתפים למארחים">ממשתתף/ת למארח/ת</Addr>
       </p>
       <h1 className="mt-1 text-4xl font-extrabold text-ink-900 md:text-5xl">בואו נבנה חוויה ביחד</h1>
       <p className="mt-3 max-w-2xl text-lg leading-relaxed text-ink-700">
-        <Addr>
+        <Addr plural="יש משהו שאתם אוהבים לעשות? טיול קבוע, מקום סודי לשקיעה, משחק שישי בבוקר? זה כל מה שצריך כדי לארח. אנחנו נעזור עם השאר.">
           יש משהו שאת/ה אוהב/ת לעשות? טיול קבוע, מקום סודי לשקיעה, משחק שישי בבוקר? זה כל מה שצריך כדי לארח.
           אנחנו נעזור עם השאר.
         </Addr>

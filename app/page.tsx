@@ -128,7 +128,7 @@ export default function HomePage() {
             <h2 id="upcoming-title" className="text-3xl font-extrabold text-ink-900 md:text-4xl">
               קורה בקרוב
             </h2>
-            <p className="mt-2 text-lg text-ink-700">קבוצות של 6-12 אנשים. נשארו עוד מקומות.</p>
+            <p className="mt-2 text-lg text-ink-700">קבוצות של 4-12 אנשים. נשארו עוד מקומות.</p>
           </div>
           <Link
             href="/experiences"

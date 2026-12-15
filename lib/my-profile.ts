@@ -8,13 +8,13 @@ const KEY = "beyond-my-profile-v1";
 
 export const DEFAULT_PROFILE: MyProfile = {
   name: "רוני",
-  address: "x",
+  address: "m", // רוני – פרופיל לדוגמה, זכר
   region: "center",
   interests: ["nature", "photo", "dogs", "coffee"],
   needs: ["quiet", "parking", "leave_anytime", "no_sudden"],
   mood: "understand",
   storyVisibility: "similar",
-  story: "נפצעתי במילואים ב-2024. היום אני בעיקר מחפש/ת אנשים לצאת איתם, בלי להסביר יותר מדי.",
+  story: "נפצעתי במילואים ב-2024. היום אני בעיקר מחפש אנשים לצאת איתם, בלי להסביר יותר מדי.",
   plusOne: { name: "דנה", relation: "אחותי" },
   since: "נובמבר 2026",
   verification: "verified",
@@ -60,6 +60,11 @@ export function readProfile(): MyProfile {
       stored.verification = stored.verified ? "verified" : "none";
     }
     delete stored.verified;
+    // רוני (הפרופיל לדוגמה) נשמר פעם בלי מגדר – מעדכנים לזכר
+    if (stored.name === "רוני" && typeof stored.story === "string" && stored.story.includes("מחפש/ת")) {
+      stored.story = stored.story.replace("מחפש/ת", "מחפש");
+      if (!stored.address || stored.address === "x") stored.address = "m";
+    }
     return { ...DEFAULT_PROFILE, ...stored };
   } catch {
     return DEFAULT_PROFILE;
