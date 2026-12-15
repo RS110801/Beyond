@@ -34,7 +34,7 @@ export default function Header() {
           : "border-b border-sand-200 bg-white/90 backdrop-blur-md"
       }`}
     >
-      <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-5 md:px-8">
+      <div className="@container mx-auto flex h-18 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-5 md:px-8">
         <Logo light={transparent} />
 
         <nav aria-label="תפריט ראשי" className="hidden items-center gap-1 md:flex">
@@ -59,10 +59,11 @@ export default function Header() {
           })}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-2">
+        {/* במסך צר מאוד (או עם טקסט מוגדל) הכפתורים מצטמצמים; הכתום הכהה שומר על ניגודיות בטקסט קטן */}
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           <Link
             href="/login"
-            className={`hidden rounded-full px-4 py-2 font-medium transition-colors sm:inline-block ${
+            className={`whitespace-nowrap rounded-full px-2 py-2 font-medium @max-[15rem]:px-1.5 transition-colors sm:px-4 ${
               transparent ? "text-white hover:bg-white/15" : "text-ink-700 hover:bg-sand-100"
             }`}
           >
@@ -70,7 +71,7 @@ export default function Header() {
           </Link>
           <Link
             href="/signup"
-            className="whitespace-nowrap rounded-full bg-terracotta-500 px-4 py-2 text-lg font-bold text-white sm:px-5 shadow-sm transition hover:bg-terracotta-600 hover:shadow-md"
+            className="whitespace-nowrap rounded-full bg-terracotta-500 px-3 py-2 text-lg font-bold text-white sm:px-5 @max-[15rem]:bg-terracotta-600 @max-[15rem]:px-2.5 @max-[15rem]:text-base shadow-sm transition hover:bg-terracotta-600 hover:shadow-md"
           >
             הצטרפות
           </Link>
