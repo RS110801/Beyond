@@ -14,9 +14,11 @@ import {
   Pencil,
   ShieldCheck,
   SlidersHorizontal,
+  Trash2,
   UserPlus,
 } from "lucide-react";
 import Avatar from "./Avatar";
+import SupportLink from "./SupportLink";
 import { VerificationBadge } from "./VerificationBadge";
 import {
   AddressPicker,
@@ -145,6 +147,7 @@ export default function ProfileView() {
             <div className="mt-4">
               <NeedPicker value={draft.needs} onChange={(needs) => set({ needs })} />
             </div>
+            <SupportLink className="mt-5" />
           </section>
 
           <section aria-labelledby="e-prefs" className={card}>
@@ -370,6 +373,7 @@ export default function ProfileView() {
           ) : (
             <p className="mt-3 text-ink-500">לא סימנת כלום. זה בסדר גמור.</p>
           )}
+          <SupportLink className="mt-5" />
         </section>
 
         {/* ---------- ההעדפות שלי ---------- */}
@@ -487,7 +491,85 @@ export default function ProfileView() {
           </div>
         </div>
       </section>
+
+      <DeleteAccount />
     </div>
+  );
+}
+
+/** מחיקת החשבון וכל המידע. בשלב 3 זה ימחק גם מ-Supabase */
+function DeleteAccount() {
+  const [asking, setAsking] = useState(false);
+  const [deleted, setDeleted] = useState(false);
+
+  const remove = () => {
+    try {
+      Object.keys(window.localStorage)
+        .filter((k) => k.startsWith("beyond-"))
+        .forEach((k) => window.localStorage.removeItem(k));
+    } catch {
+      // אם הדפדפן חוסם – אין מה למחוק
+    }
+    setDeleted(true);
+    setTimeout(() => (window.location.href = "/"), 2500);
+  };
+
+  return (
+    <section
+      id="delete-account"
+      aria-labelledby="delete-title"
+      className="mt-16 scroll-mt-28 rounded-3xl border border-sand-200 bg-white p-6"
+    >
+      <h2 id="delete-title" className="flex items-center gap-2 text-xl font-bold text-ink-900">
+        <Trash2 className="h-5 w-5 text-terracotta-700" aria-hidden="true" />
+        מחיקת החשבון
+      </h2>
+      <p className="mt-1 text-ink-700">
+        אפשר למחוק את החשבון ואת כל המידע בכל רגע, בלי לתת הסבר.{" "}
+        <Link href="/privacy" className="font-semibold text-terracotta-700 underline underline-offset-4">
+          מה נשמר ומי רואה מה
+        </Link>
+      </p>
+      <div role="status" aria-live="polite">
+        {deleted && (
+          <p className="mt-4 rounded-2xl bg-terracotta-100 p-4 font-semibold text-terracotta-700">
+            החשבון וכל המידע נמחקו. תודה שהיית חלק מהקהילה. חוזרים לדף הבית...
+          </p>
+        )}
+      </div>
+      {!deleted &&
+        (asking ? (
+          <div className="mt-4 rounded-2xl bg-terracotta-50 p-4 ring-1 ring-terracotta-100">
+            <p className="font-semibold text-ink-900">
+              למחוק באמת? זה ימחק את הפרופיל, ההעדפות, הסיפור וההצטרפויות. אי אפשר לשחזר.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={remove}
+                className="rounded-full bg-terracotta-600 px-5 py-2.5 font-bold text-white transition hover:bg-terracotta-700"
+              >
+                כן, למחוק הכל
+              </button>
+              <button
+                type="button"
+                onClick={() => setAsking(false)}
+                className="rounded-full px-5 py-2.5 font-semibold text-ink-700 hover:bg-sand-100"
+              >
+                לא, להשאיר
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setAsking(true)}
+            className="mt-4 rounded-full border-2 border-terracotta-600 px-5 py-2.5 font-semibold text-terracotta-700 transition hover:bg-terracotta-50"
+          >
+            למחוק את החשבון ואת כל המידע
+          </button>
+        ))}
+    </section>
   );
 }
 

@@ -132,6 +132,15 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
             </p>
           )}
 
+          {isSignup && (
+            <p className="mt-3 text-ink-700">
+              מה נשמר ומי רואה מה?{" "}
+              <Link href="/privacy" className="font-semibold text-terracotta-700 underline underline-offset-4">
+                הפרטיות שלך ב-BEYOND
+              </Link>
+            </p>
+          )}
+
           <p className="mt-6 text-center text-ink-700">
             {isSignup ? "כבר יש לך חשבון? " : "עוד אין לך חשבון? "}
             <Link

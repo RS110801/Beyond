@@ -13,6 +13,7 @@ import {
   StoryPicker,
   fieldCls,
 } from "./ProfileFields";
+import SupportLink from "./SupportLink";
 import { addr } from "@/lib/address";
 import { readProfile, saveProfile } from "@/lib/my-profile";
 import { EMPTY_PREFS } from "@/lib/prefs";
@@ -154,7 +155,12 @@ export default function Onboarding() {
             </div>
           )}
           {step === 1 && <InterestPicker value={p.interests} onChange={(interests) => set({ interests })} />}
-          {step === 2 && <NeedPicker value={p.needs} onChange={(needs) => set({ needs })} />}
+          {step === 2 && (
+            <>
+              <NeedPicker value={p.needs} onChange={(needs) => set({ needs })} />
+              <SupportLink className="mt-6" />
+            </>
+          )}
           {step === 3 && (
             <PrefsPicker value={p.prefs ?? EMPTY_PREFS} onChange={(prefs) => set({ prefs })} address={p.address} />
           )}
