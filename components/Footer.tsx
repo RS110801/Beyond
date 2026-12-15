@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Logo from "./Logo";
 import SupportLink from "./SupportLink";
+import { CONTACT_EMAIL } from "@/lib/site";
 
 export default function Footer() {
   return (
@@ -36,6 +37,12 @@ export default function Footer() {
             <li><Link className="hover:text-terracotta-600" href="/privacy">פרטיות</Link></li>
             <li><Link className="hover:text-terracotta-600" href="/accessibility">הצהרת נגישות</Link></li>
             <li><Link className="hover:text-terracotta-600" href="/support">לדבר עם מישהו</Link></li>
+            <li>
+              <a className="hover:text-terracotta-600" href={`mailto:${CONTACT_EMAIL}`}>
+                צור קשר
+                <span className="sr-only"> (פותח מייל ל-{CONTACT_EMAIL})</span>
+              </a>
+            </li>
           </ul>
         </div>
       </div>
