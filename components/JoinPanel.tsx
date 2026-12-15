@@ -6,6 +6,7 @@ import { spotsLeftText } from "@/lib/labels";
 import { useAddr } from "./Addr";
 import { VerifyNotice } from "./VerificationBadge";
 import { useMyProfile } from "@/lib/my-profile";
+import type { Gender } from "@/lib/types";
 
 const RELATIONS = ["חבר/ה", "בן/בת משפחה", "בן/בת זוג", "מלווה"];
 
@@ -18,6 +19,7 @@ export default function JoinPanel({
   dateLabel,
   timeLabel,
   hostFirstName,
+  hostGender,
 }: {
   title: string;
   capacity: number;
@@ -26,6 +28,7 @@ export default function JoinPanel({
   dateLabel: string;
   timeLabel: string;
   hostFirstName: string;
+  hostGender: Gender;
 }) {
   const a = useAddr();
   const [me] = useMyProfile();
@@ -161,7 +164,7 @@ export default function JoinPanel({
 
         <p className="mt-5 flex items-start gap-2 border-t border-sand-200 pt-4 text-sm text-ink-700">
           <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-terracotta-700" aria-hidden="true" />
-          המפגש הראשון תמיד בקבוצה, במקום ציבורי, עם מארח/ת מאומת/ת.
+          המפגש הראשון תמיד בקבוצה, במקום ציבורי, עם {hostGender === "f" ? "מארחת מאומתת" : "מארח מאומת"}.
         </p>
       </div>
 

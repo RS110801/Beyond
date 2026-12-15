@@ -4,11 +4,12 @@ import { useRef, type ReactNode } from "react";
 import { BadgeCheck, Heart, MapPin, X } from "lucide-react";
 import Avatar from "./Avatar";
 import { INTERESTS, REGIONS, storyVisibleTo } from "@/lib/labels";
+import { byGender } from "@/lib/gender";
 import { useMyProfile } from "@/lib/my-profile";
 import type { PublicPerson } from "@/lib/types";
 
 /**
- * כרטיס פרופיל קטן שנפתח בלחיצה על משתתף/ת או מארח/ת.
+ * כרטיס פרופיל קטן שנפתח בלחיצה על משתתף או מארח.
  * מראה רק מה שהאדם בחר לשתף, ומה שיש לנו במשותף.
  */
 export default function ProfilePeek({
@@ -71,22 +72,22 @@ export default function ProfilePeek({
                 {person.verified && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-terracotta-100 px-2.5 py-0.5 text-sm font-semibold text-terracotta-700">
                     <BadgeCheck className="h-4 w-4" aria-hidden="true" />
-                    מאומת/ת
+                    {byGender(person, "מאומת", "מאומתת")}
                   </span>
                 )}
               </p>
               <p className="mt-1 flex items-center gap-1 text-ink-700">
                 <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
                 {REGIONS[person.region]}
-                {isHost && " · מארח/ת"}
+                {isHost && ` · ${byGender(person, "מארח", "מארחת")}`}
               </p>
             </div>
           </div>
 
           <p className="mt-3 text-sm text-ink-500">
             ב-BEYOND מאז {person.since}
-            {person.joinedCount > 0 && ` · השתתף/ה ב-${person.joinedCount} חוויות`}
-            {person.hostedCount > 0 && ` · אירח/ה ${person.hostedCount}`}
+            {person.joinedCount > 0 && ` · ${byGender(person, "השתתף", "השתתפה")} ב-${person.joinedCount} חוויות`}
+            {person.hostedCount > 0 && ` · ${byGender(person, "אירח", "אירחה")} ${person.hostedCount}`}
           </p>
 
           {bio && <p className="mt-4 leading-relaxed text-ink-700">{bio}</p>}
@@ -109,7 +110,7 @@ export default function ProfilePeek({
 
           {others.length > 0 && (
             <div className="mt-4">
-              <p className="font-bold">{shared.length > 0 ? `עוד ש${first} אוהב/ת` : `${first} אוהב/ת`}</p>
+              <p className="font-bold">{shared.length > 0 ? `עוד ש${first} ${byGender(person, "אוהב", "אוהבת")}` : `${first} ${byGender(person, "אוהב", "אוהבת")}`}</p>
               <ul className="mt-2 flex flex-wrap gap-2">
                 {others.map((i) => (
                   <li key={i} className={`rounded-full px-3 py-1 text-sm font-medium ${INTERESTS[i].cls}`}>
@@ -125,13 +126,13 @@ export default function ProfilePeek({
               <p className="font-bold">הסיפור של {first}</p>
               <p className="mt-1 leading-relaxed text-ink-700">{person.story}</p>
               {person.storyVisibility === "similar" && (
-                <p className="mt-2 text-sm text-ink-500">{first} משתף/ת את זה רק עם מי שעבר משהו דומה.</p>
+                <p className="mt-2 text-sm text-ink-500">{first} {byGender(person, "משתף", "משתפת")} את זה רק עם מי שעבר משהו דומה.</p>
               )}
             </div>
           )}
 
           <p className="mt-5 text-sm text-ink-500">
-            רואים כאן רק מה ש{first} בחר/ה לשתף. המפגש הראשון תמיד בקבוצה.
+            רואים כאן רק מה ש{first} {byGender(person, "בחר", "בחרה")} לשתף. המפגש הראשון תמיד בקבוצה.
           </p>
         </div>
       </dialog>

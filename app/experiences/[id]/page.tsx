@@ -19,6 +19,7 @@ import JoinPanel from "@/components/JoinPanel";
 import ExperienceCard from "@/components/ExperienceCard";
 import Avatar from "@/components/Avatar";
 import ProfilePeek from "@/components/ProfilePeek";
+import { byGender } from "@/lib/gender";
 import { participantsFor } from "@/lib/people";
 import { experiences, getExperience, getHost, getPlace } from "@/lib/data";
 import { CATEGORIES, LEVELS, MOODS, NEEDS, REGIONS, formatDate } from "@/lib/labels";
@@ -161,16 +162,16 @@ export default async function ExperiencePage({ params }: { params: Promise<{ id:
             </ProfilePeek>
             <div>
               <h2 id="host-title" className="flex flex-wrap items-center gap-2 text-xl font-bold text-ink-900">
-                המארח/ת: {host.name}
+                {byGender(host, "המארח", "המארחת")}: {host.name}
                 {host.verified && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-terracotta-100 px-2.5 py-0.5 text-sm font-semibold text-terracotta-700">
                     <BadgeCheck className="h-4 w-4" aria-hidden="true" />
-                    מאומת/ת
+                    {byGender(host, "מאומת", "מאומתת")}
                   </span>
                 )}
               </h2>
               <p className="mt-0.5 text-ink-500">
-                אירח/ה {host.hostedCount} חוויות · ב-BEYOND מאז {host.since}
+                {byGender(host, "אירח", "אירחה")} {host.hostedCount} חוויות · ב-BEYOND מאז {host.since}
               </p>
               <p className="mt-2 text-lg leading-relaxed text-ink-700">{host.bio}</p>
               <ProfilePeek
@@ -191,14 +192,14 @@ export default async function ExperiencePage({ params }: { params: Promise<{ id:
             </div>
           </section>
 
-          {/* ---------- מי כבר מצטרף/ת ---------- */}
+          {/* ---------- מי כבר מגיע ---------- */}
           {people.length > 0 && (
             <section aria-labelledby="people-title">
               <h2 id="people-title" className="text-2xl font-bold text-ink-900">
-                מי כבר מצטרף/ת
+                מי כבר מגיע
               </h2>
               <p className="mt-1 text-ink-700">
-                לוחצים על מישהו כדי לראות פרופיל קצר. כל אחד/ת בוחר/ת בעצמו/ה מה לשתף.
+                לוחצים על מישהו כדי לראות פרופיל קצר. כל אחד ואחת בוחרים בעצמם מה לשתף.
               </p>
               <ul className="mt-4 flex flex-wrap gap-3">
                 {people.map((p) => (
@@ -359,6 +360,7 @@ export default async function ExperiencePage({ params }: { params: Promise<{ id:
             dateLabel={formatDate(e.date)}
             timeLabel={`${e.start}–${e.end}`}
             hostFirstName={host.name.split(" ")[0]}
+            hostGender={host.gender}
           />
         </aside>
       </div>

@@ -213,6 +213,7 @@ export default function HomePage() {
           <Image
             src={IMG.ramonCanyon}
             alt=""
+            aria-hidden="true"
             fill
             sizes="100vw"
             className="-z-10 object-cover opacity-45"

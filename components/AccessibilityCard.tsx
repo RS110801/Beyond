@@ -74,7 +74,10 @@ export default function AccessibilityCard({ place }: { place: Place }) {
           {place.reviews.map((r) => (
             <li key={r.author + r.date}>
               <div className="flex items-center gap-2">
-                <span className="grid h-8 w-8 place-items-center rounded-full bg-terracotta-100 font-bold text-terracotta-700">
+                <span
+                  aria-hidden="true"
+                  className="grid h-8 w-8 place-items-center rounded-full bg-terracotta-100 font-bold text-terracotta-700"
+                >
                   {r.author[0]}
                 </span>
                 <span className="font-semibold">{r.author}</span>

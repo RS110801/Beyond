@@ -73,6 +73,7 @@ export const hosts: Host[] = [
   {
     id: "noa",
     name: "נועה ברק",
+    gender: "f",
     region: "south",
     verified: true,
     since: "2025",
@@ -85,6 +86,7 @@ export const hosts: Host[] = [
   {
     id: "uri",
     name: "אורי שמעוני",
+    gender: "m",
     region: "south",
     verified: true,
     since: "2025",
@@ -97,6 +99,7 @@ export const hosts: Host[] = [
   {
     id: "amit",
     name: "עמית לוי",
+    gender: "m",
     region: "south",
     verified: true,
     since: "2025",
@@ -111,6 +114,7 @@ export const hosts: Host[] = [
   {
     id: "shiran",
     name: "שירן אזולאי",
+    gender: "f",
     region: "jerusalem",
     verified: true,
     since: "2025",
@@ -124,6 +128,7 @@ export const hosts: Host[] = [
   {
     id: "yossi",
     name: "יוסי פרץ",
+    gender: "m",
     region: "south",
     verified: true,
     since: "2025",
@@ -137,6 +142,7 @@ export const hosts: Host[] = [
   {
     id: "maya",
     name: "מאיה כהן",
+    gender: "f",
     region: "center",
     verified: true,
     since: "2026",
@@ -150,6 +156,7 @@ export const hosts: Host[] = [
   {
     id: "daniel",
     name: "דניאל אלמוג",
+    gender: "m",
     region: "south",
     verified: true,
     since: "2025",
@@ -162,6 +169,7 @@ export const hosts: Host[] = [
   {
     id: "avigail",
     name: "אביגיל טספאי",
+    gender: "f",
     region: "center",
     verified: false,
     since: "2026",
@@ -174,6 +182,7 @@ export const hosts: Host[] = [
   {
     id: "lior",
     name: "ליאור בן חיים",
+    gender: "f",
     region: "north",
     verified: true,
     since: "2025",
@@ -187,6 +196,7 @@ export const hosts: Host[] = [
   {
     id: "roi",
     name: "רועי חדד",
+    gender: "m",
     region: "haifa",
     verified: true,
     since: "2025",
@@ -199,6 +209,7 @@ export const hosts: Host[] = [
   {
     id: "samah",
     name: "סמאח חורי",
+    gender: "f",
     region: "haifa",
     verified: true,
     since: "2025",
@@ -211,6 +222,7 @@ export const hosts: Host[] = [
   {
     id: "adi",
     name: "עדי רוזן",
+    gender: "f",
     region: "north",
     verified: true,
     since: "2026",
@@ -223,6 +235,7 @@ export const hosts: Host[] = [
   {
     id: "yonatan",
     name: "יונתן שגיא",
+    gender: "m",
     region: "golan",
     verified: true,
     since: "2025",
@@ -236,6 +249,7 @@ export const hosts: Host[] = [
   {
     id: "gali",
     name: "גלי מזרחי",
+    gender: "f",
     region: "golan",
     verified: true,
     since: "2025",
@@ -248,6 +262,7 @@ export const hosts: Host[] = [
   {
     id: "guy",
     name: "גיא אברהם",
+    gender: "m",
     region: "center",
     verified: true,
     since: "2025",
@@ -261,6 +276,7 @@ export const hosts: Host[] = [
   {
     id: "keren",
     name: "קרן לוי",
+    gender: "f",
     region: "eilat",
     verified: true,
     since: "2026",
@@ -273,6 +289,7 @@ export const hosts: Host[] = [
   {
     id: "neta",
     name: "נטע שרעבי",
+    gender: "f",
     region: "center",
     verified: true,
     since: "2025",
@@ -286,6 +303,7 @@ export const hosts: Host[] = [
   {
     id: "alon",
     name: "אלון ביטון",
+    gender: "m",
     region: "north",
     verified: true,
     since: "2025",

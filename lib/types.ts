@@ -31,6 +31,9 @@ export type VerificationStatus = "none" | "pending" | "verified";
 /** "איך לפנות אלייך?" – f = את, m = אתה, x = לא משנה (את/ה) */
 export type Address = "f" | "m" | "x";
 
+/** מגדר של אדם ספציפי (מארח/משתתף). בשלב 3 יגיע מהבחירה "איך לפנות אלייך" */
+export type Gender = "m" | "f";
+
 /** "הסיפור שלי" – מי יודע מה קרה לי */
 export type StoryVisibility = "none" | "similar" | "everyone";
 
@@ -38,6 +41,7 @@ export type StoryVisibility = "none" | "similar" | "everyone";
 export interface PublicPerson {
   id: string;
   name: string;
+  gender: Gender;
   region: Region;
   avatar?: string; // אם אין – עיגול עם האות הראשונה
   verified: boolean;
