@@ -224,7 +224,7 @@ export default function Verification() {
               <div className="mt-4 flex flex-wrap items-center gap-3">
                 <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-ink-900 px-5 py-2.5 font-semibold transition hover:bg-sand-100 focus-within:outline focus-within:outline-3 focus-within:outline-terracotta-700">
                   <Upload className="h-5 w-5" aria-hidden="true" />
-                  {fileName ? "להחליף קובץ" : "לבחור קובץ"}
+                  {file ? "להחליף קובץ" : "לבחור קובץ"}
                   <input
                     type="file"
                     accept="image/*,application/pdf"
