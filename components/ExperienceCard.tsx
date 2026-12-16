@@ -4,7 +4,8 @@ import { BadgeCheck, CalendarDays, MapPin, UserPlus } from "lucide-react";
 import { getHost, getPlace } from "@/lib/data";
 import { byGender } from "@/lib/gender";
 import { experienceTags } from "@/lib/prefs";
-import { CATEGORIES, NEEDS, NEED_IDS, REGIONS, formatDate, meetsNeed, spotsLeftText } from "@/lib/labels";
+import { CATEGORIES, NEEDS, NEED_IDS, REGIONS, formatDate, meetsNeed } from "@/lib/labels";
+import SpotsLeft from "./SpotsLeft";
 import type { Experience } from "@/lib/types";
 
 export default function ExperienceCard({
@@ -16,7 +17,6 @@ export default function ExperienceCard({
 }) {
   const place = getPlace(e.placeId);
   const host = getHost(e.hostId);
-  const left = e.capacity - e.joined;
   const cat = CATEGORIES[e.category];
   // עד 4 דברים שהחוויה עונה עליהם במלואם
   const topNeeds = NEED_IDS.filter((n) => meetsNeed(e, place, n)).slice(0, 4);
@@ -104,9 +104,7 @@ export default function ExperienceCard({
               <BadgeCheck className="h-4 w-4 text-terracotta-700" aria-label={byGender(host, "מארח מאומת", "מארחת מאומתת")} />
             )}
           </p>
-          <p className={`text-sm font-semibold ${left <= 3 ? "text-terracotta-600" : "text-terracotta-700"}`}>
-            {spotsLeftText(left)}
-          </p>
+          <SpotsLeft experienceId={e.id} capacity={e.capacity} joined={e.joined} />
         </div>
       </div>
     </article>

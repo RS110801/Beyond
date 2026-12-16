@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import AccessibilityCard from "@/components/AccessibilityCard";
 import JoinPanel from "@/components/JoinPanel";
+import Attendees from "@/components/Attendees";
 import ExperienceCard from "@/components/ExperienceCard";
 import Avatar from "@/components/Avatar";
 import ProfilePeek from "@/components/ProfilePeek";
@@ -225,34 +226,7 @@ export default async function ExperiencePage({ params }: { params: Promise<{ id:
           </section>
 
           {/* ---------- מי כבר מגיע ---------- */}
-          {people.length > 0 && (
-            <section aria-labelledby="people-title">
-              <h2 id="people-title" className="text-2xl font-bold text-ink-900">
-                מי כבר מגיע
-              </h2>
-              <p className="mt-1 text-ink-700">
-                לוחצים על מישהו כדי לראות פרופיל קצר. כל אחד ואחת בוחרים בעצמם מה לשתף.
-              </p>
-              <ul className="mt-4 flex flex-wrap gap-3">
-                {people.map((p) => (
-                  <li key={p.id}>
-                    <ProfilePeek person={p} className="flex w-20 flex-col items-center gap-1.5 p-1">
-                      <Avatar name={p.name} src={p.avatar} size="md" />
-                      <span className="text-sm font-medium text-ink-900">{p.name}</span>
-                    </ProfilePeek>
-                  </li>
-                ))}
-                {e.joined > people.length && (
-                  <li className="flex w-20 flex-col items-center gap-1.5 p-1 text-sm text-ink-500">
-                    <span className="grid h-12 w-12 place-items-center rounded-full bg-sand-100 font-bold text-ink-700">
-                      +{e.joined - people.length}
-                    </span>
-                    ועוד
-                  </li>
-                )}
-              </ul>
-            </section>
-          )}
+          <Attendees experienceId={e.id} fallbackPeople={people} fallbackTaken={e.joined} />
 
           {/* ---------- על החוויה ---------- */}
           <section aria-labelledby="about-title">
@@ -385,6 +359,7 @@ export default async function ExperiencePage({ params }: { params: Promise<{ id:
         {/* ---------- הצטרפות ---------- */}
         <aside id="join" className="lg:sticky lg:top-24 lg:self-start">
           <JoinPanel
+            experienceId={e.id}
             title={e.title}
             capacity={e.capacity}
             joined={e.joined}

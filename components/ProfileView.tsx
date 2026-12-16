@@ -37,6 +37,7 @@ import { EMPTY_PREFS, GROUPS } from "@/lib/prefs";
 import { INTERESTS, MOODS, NEEDS, REGIONS, STORY_OPTIONS, formatDate, storyVisibleTo } from "@/lib/labels";
 import { MY_HOSTED, MY_PAST, MY_UPCOMING_IDS, useMyProfile } from "@/lib/my-profile";
 import { signOut, useUser } from "@/lib/auth";
+import { useMyJoinedIds } from "@/lib/joins";
 import { supabase } from "@/lib/supabase";
 import type { Mood, MyProfile, StoryVisibility } from "@/lib/types";
 
@@ -64,7 +65,14 @@ export default function ProfileView() {
 
   const past = profile.fresh ? [] : MY_PAST;
   const hosted = profile.fresh ? [] : MY_HOSTED;
-  const upcoming = profile.fresh ? [] : experiences.filter((e) => MY_UPCOMING_IDS.includes(e.id));
+  // מי שמחובר/ת: החוויות שהצטרפתי אליהן באמת (מהשרת)
+  const joinedIds = useMyJoinedIds();
+  const today = new Date().toISOString().slice(0, 10);
+  const upcoming = joinedIds
+    ? experiences.filter((e) => joinedIds.includes(e.id) && e.date >= today).sort((x, y) => x.date.localeCompare(y.date))
+    : profile.fresh
+      ? []
+      : experiences.filter((e) => MY_UPCOMING_IDS.includes(e.id));
 
   const switchTo = (m: Mode) => {
     if (m === "edit") setDraft(profile);

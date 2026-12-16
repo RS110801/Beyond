@@ -1,17 +1,22 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { CalendarDays, Clock, PartyPopper, ShieldCheck, UserPlus, Users, Utensils } from "lucide-react";
 import { spotsLeftText } from "@/lib/labels";
 import { useAddr } from "./Addr";
 import { VerifyNotice } from "./VerificationBadge";
 import { useMyProfile } from "@/lib/my-profile";
+import { supabase } from "@/lib/supabase";
+import { useUser } from "@/lib/auth";
+import { joinExperience, leaveExperience, useAttendance, type JoinResult } from "@/lib/joins";
 import type { Gender } from "@/lib/types";
 
 const RELATIONS = ["חבר/ה", "בן/בת משפחה", "בן/בת זוג", "מלווה"];
 
-/** "אני מצטרף/ת" + "פלוס אחד". בשלב 4 זה יישמר בטבלת participants */
+/** "אני מצטרף/ת" + "פלוס אחד". מי שמחובר/ת – נשמר בטבלת participants ב-Supabase */
 export default function JoinPanel({
+  experienceId,
   title,
   capacity,
   joined,
@@ -22,6 +27,7 @@ export default function JoinPanel({
   hostGender,
   hasFood,
 }: {
+  experienceId: string;
   title: string;
   capacity: number;
   joined: number;
@@ -29,22 +35,70 @@ export default function JoinPanel({
   dateLabel: string;
   timeLabel: string;
   hostFirstName: string;
-  hostGender: Gender;
+  hostGender: Gender | null;
   /** יש אוכל בחוויה – כדי להזכיר על אלרגיות */
   hasFood: boolean;
 }) {
   const a = useAddr();
   const [me] = useMyProfile();
   const verified = me.verification === "verified";
-  const [isIn, setIsIn] = useState(false);
+  const { user } = useUser();
+  // live = מחוברים לשרת: ההצטרפות נשמרת באמת. אחרת – גרסת ההדגמה, רק בדף הזה
+  const live = !!supabase;
+  const att = useAttendance(experienceId);
+  const [isInLocal, setIsInLocal] = useState(false);
   const [needVerify, setNeedVerify] = useState(false);
-  const [plusOne, setPlusOne] = useState(false);
-  const [relation, setRelation] = useState(RELATIONS[0]);
+  const [plusOneChoice, setPlusOneChoice] = useState(false);
+  const [relationChoice, setRelationChoice] = useState(RELATIONS[0]);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<JoinResult | "">("");
 
-  const taken = joined + (isIn ? 1 + (plusOne ? 1 : 0) : 0);
+  const mine = live && user ? (att?.mine ?? null) : null;
+  const isIn = live && user ? !!mine : isInLocal;
+  const plusOne = mine ? mine.plusOne : plusOneChoice;
+  const relation = mine ? mine.relation || RELATIONS[0] : relationChoice;
+  // כמה תפוסים בלעדיי
+  const base = live && att ? att.taken - (mine ? 1 + (mine.plusOne ? 1 : 0) : 0) : joined;
+  const taken = base + (isIn ? 1 + (plusOne ? 1 : 0) : 0);
   const left = capacity - taken;
-  const canPlusOne = plusOneAllowed && capacity - joined >= 2;
+  const canPlusOne = plusOneAllowed && capacity - base >= 2;
   const pct = Math.min(100, Math.round((taken / capacity) * 100));
+
+  const join = async () => {
+    setNotice("");
+    if (!live) {
+      if (verified) setIsInLocal(true);
+      else setNeedVerify(true);
+      return;
+    }
+    if (!user) {
+      setNotice("login");
+      return;
+    }
+    if (!verified) {
+      setNeedVerify(true);
+      return;
+    }
+    setBusy(true);
+    const r = await joinExperience(experienceId, plusOneChoice && canPlusOne, relationChoice);
+    setBusy(false);
+    if (r === "verify") setNeedVerify(true);
+    else if (r !== "ok") setNotice(r);
+  };
+
+  const leave = async () => {
+    setNotice("");
+    if (!live || !user) {
+      setIsInLocal(false);
+      setPlusOneChoice(false);
+      return;
+    }
+    setBusy(true);
+    const ok = await leaveExperience(experienceId);
+    setBusy(false);
+    if (ok) setPlusOneChoice(false);
+    else setNotice("error");
+  };
 
   return (
     <>
@@ -108,14 +162,17 @@ export default function JoinPanel({
             )}
             <button
               type="button"
-              onClick={() => {
-                setIsIn(false);
-                setPlusOne(false);
-              }}
-              className="mt-4 text-sm font-medium text-ink-700 underline underline-offset-4 hover:text-ink-900"
+              disabled={busy}
+              onClick={leave}
+              className="mt-4 text-sm font-medium text-ink-700 underline underline-offset-4 hover:text-ink-900 disabled:opacity-60"
             >
-              ביטול ההצטרפות
+              {busy ? "מבטלים..." : "ביטול ההצטרפות"}
             </button>
+            {notice === "error" && (
+              <p role="alert" className="mt-2 text-sm font-semibold text-terracotta-700">
+                הביטול לא הצליח. כדאי לנסות שוב בעוד רגע.
+              </p>
+            )}
           </div>
         ) : (
           <>
@@ -125,9 +182,9 @@ export default function JoinPanel({
                 <label className="flex cursor-pointer items-start gap-3">
                   <input
                     type="checkbox"
-                    checked={plusOne}
+                    checked={plusOneChoice && canPlusOne}
                     disabled={!canPlusOne}
-                    onChange={(ev) => setPlusOne(ev.target.checked)}
+                    onChange={(ev) => setPlusOneChoice(ev.target.checked)}
                     className="mt-1 h-5 w-5 accent-terracotta-500"
                   />
                   <span>
@@ -140,12 +197,12 @@ export default function JoinPanel({
                     </span>
                   </span>
                 </label>
-                {plusOne && (
+                {plusOneChoice && canPlusOne && (
                   <label className="mt-3 block">
                     <span className="text-sm font-medium text-ink-700">מי מגיע איתך?</span>
                     <select
-                      value={relation}
-                      onChange={(ev) => setRelation(ev.target.value)}
+                      value={relationChoice}
+                      onChange={(ev) => setRelationChoice(ev.target.value)}
                       className="mt-1 w-full rounded-xl border border-sand-300 bg-white p-2.5"
                     >
                       {RELATIONS.map((r) => (
@@ -159,12 +216,50 @@ export default function JoinPanel({
 
             <button
               type="button"
-              disabled={left <= 0}
-              onClick={() => (verified ? setIsIn(true) : setNeedVerify(true))}
+              disabled={left <= 0 || busy}
+              aria-busy={busy}
+              onClick={join}
               className="mt-5 w-full rounded-full bg-terracotta-500 px-6 py-4 text-lg font-bold text-white shadow-md transition hover:bg-terracotta-600 hover:shadow-lg active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {left <= 0 ? "הקבוצה מלאה" : plusOne ? "אנחנו מצטרפים" : a("אני מצטרף/ת")}
+              {busy
+                ? "שומרים מקום..."
+                : left <= 0
+                  ? "הקבוצה מלאה"
+                  : plusOneChoice && canPlusOne
+                    ? "אנחנו מצטרפים"
+                    : a("אני מצטרף/ת")}
             </button>
+            <div role="alert">
+              {notice === "login" && (
+                <div className="mt-4 rounded-2xl bg-sand-100 p-4 text-ink-900">
+                  <p className="font-semibold">כדי להצטרף צריך להתחבר. זה לוקח פחות מדקה.</p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <Link
+                      href="/login"
+                      className="rounded-full bg-terracotta-500 px-5 py-2.5 font-bold text-white transition hover:bg-terracotta-600"
+                    >
+                      התחברות
+                    </Link>
+                    <Link
+                      href="/signup"
+                      className="rounded-full border-2 border-ink-900 px-5 py-2 font-semibold transition hover:bg-white"
+                    >
+                      הצטרפות
+                    </Link>
+                  </div>
+                </div>
+              )}
+              {notice === "full" && (
+                <p className="mt-4 rounded-2xl bg-terracotta-100 p-4 font-semibold text-terracotta-700">
+                  לא הצלחנו לשמור מקום: הקבוצה כבר מלאה, או שהחוויה כבר התקיימה.
+                </p>
+              )}
+              {notice === "error" && (
+                <p className="mt-4 rounded-2xl bg-terracotta-100 p-4 font-semibold text-terracotta-700">
+                  משהו השתבש. כדאי לנסות שוב בעוד רגע.
+                </p>
+              )}
+            </div>
             <p className="mt-3 text-center text-sm text-ink-500">אפשר לבטל עד 24 שעות לפני, בלי לתת הסבר.</p>
             {needVerify && !verified && (
               <div className="mt-5">
@@ -191,7 +286,8 @@ export default function JoinPanel({
             <a
               href="#join"
               onClick={() => {
-                if (!verified) setNeedVerify(true);
+                if (live && !user) setNotice("login");
+                else if (!verified) setNeedVerify(true);
               }}
               className="shrink-0 rounded-full bg-terracotta-500 px-6 py-3 text-lg font-bold text-white shadow-md"
             >

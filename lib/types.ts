@@ -60,7 +60,7 @@ export type StoryVisibility = "none" | "similar" | "everyone";
 export interface PublicPerson {
   id: string;
   name: string;
-  gender: Gender;
+  gender: Gender | null;
   region: Region;
   avatar?: string; // אם אין – עיגול עם האות הראשונה
   verified: boolean;
