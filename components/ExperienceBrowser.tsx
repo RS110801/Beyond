@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Check, ChevronDown, MapPin, RotateCcw, SearchX, SlidersHorizontal, Sparkles } from "lucide-react";
 import ExperienceCard from "./ExperienceCard";
-import { experiences, getPlace } from "@/lib/data";
+import { getPlace } from "@/lib/data";
+import { useAllExperiences } from "@/lib/experiences-db";
 import { CATEGORIES, MOODS, NEEDS, NEED_IDS, REGIONS, meetsNeed } from "@/lib/labels";
 import { readProfile } from "@/lib/my-profile";
 import {
@@ -116,6 +117,8 @@ export default function ExperienceBrowser({ initialMood }: { initialMood: Mood |
   const toggleNeed = (n: NeedId) =>
     setNeeds((cur) => (cur.includes(n) ? cur.filter((x) => x !== n) : [...cur, n]));
 
+  // חוויות לדוגמה + חוויות שנוצרו באתר ואושרו
+  const experiences = useAllExperiences();
   const results = useMemo(
     () =>
       experiences
@@ -128,7 +131,7 @@ export default function ExperienceBrowser({ initialMood }: { initialMood: Mood |
         })
         .filter((e) => matchesMore(e, { when, food, groups, transit }))
         .sort((a, b) => a.date.localeCompare(b.date)),
-    [mood, category, region, needs, when, food, groups, transit],
+    [experiences, mood, category, region, needs, when, food, groups, transit],
   );
 
   const hasFilters = mood || category || region || needs.length > 0 || moreCount > 0;

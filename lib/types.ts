@@ -178,7 +178,8 @@ export interface Experience {
   bring: string[];
   meetingPoint: string;
   offers: ExperienceNeedId[];
-  expect: WhatToExpect;
+  /** null = עוד לא מילאו (חוויות שנוצרו באתר) */
+  expect: WhatToExpect | null;
   /** null = אין אוכל בחוויה (אולי רק קפה/תה) */
   food: FoodTag[] | null;
   group: GroupType;

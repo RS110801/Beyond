@@ -11,15 +11,23 @@ import type { Category, FoodTag, GroupType, Mood } from "@/lib/types";
 import { useAddr } from "./Addr";
 import { VerifyNotice } from "./VerificationBadge";
 import { useMyProfile } from "@/lib/my-profile";
+import { supabase } from "@/lib/supabase";
+import { useUser } from "@/lib/auth";
+import { createExperience } from "@/lib/experiences-db";
 
 const field =
   "mt-1.5 w-full rounded-2xl border border-sand-300 bg-white px-4 py-3 text-ink-900 placeholder:text-ink-500/70 focus:border-terracotta-500";
 
-/** טופס יצירת חוויה. בשלב 4 זה יישמר בטבלת experiences */
+/** טופס יצירת חוויה. מי שמחובר/ת – נשמר בטבלת experiences ב-Supabase, ומחכה לאישור הצוות */
 export default function CreateExperienceForm() {
   const a = useAddr();
   const [me] = useMyProfile();
+  const { user } = useUser();
+  const live = !!supabase;
   const [needVerify, setNeedVerify] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<"" | "login" | "error">("");
+  const [createdId, setCreatedId] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState<Category>("nature");
   const [moods, setMoods] = useState<Mood[]>(["live"]);
@@ -48,13 +56,25 @@ export default function CreateExperienceForm() {
     return (
       <div role="status" className="mx-auto mt-12 max-w-xl rounded-[2rem] bg-white p-10 text-center shadow-xl">
         <PartyPopper className="mx-auto h-14 w-14 text-terracotta-500" aria-hidden="true" />
-        <h2 className="mt-4 text-3xl font-extrabold text-ink-900">החוויה שלך באוויר!</h2>
+        <h2 className="mt-4 text-3xl font-extrabold text-ink-900">קיבלנו את החוויה!</h2>
         <p className="mt-2 text-lg text-ink-700">
           &quot;{title || "החוויה החדשה"}&quot; תופיע ברשימה אחרי בדיקה קצרה של הצוות (בדרך כלל תוך יום). {a("תודה שאת/ה מארח/ת.", "תודה שאתם מארחים.")}
         </p>
+        {createdId && (
+          <Link
+            href={`/experiences/${createdId}`}
+            className="mt-6 inline-block rounded-full bg-terracotta-500 px-6 py-3 text-lg font-bold text-white shadow-md transition hover:bg-terracotta-600"
+          >
+            לראות את דף החוויה
+          </Link>
+        )}
+        <br />
         <button
           type="button"
-          onClick={() => setDone(false)}
+          onClick={() => {
+            setDone(false);
+            setCreatedId(null);
+          }}
           className="mt-6 rounded-full border-2 border-ink-900 px-6 py-3 font-semibold hover:bg-ink-900 hover:text-white"
         >
           ליצור עוד חוויה
@@ -73,11 +93,44 @@ export default function CreateExperienceForm() {
     <div className="mt-10 grid grid-cols-1 gap-12 lg:grid-cols-[1fr_380px]">
       <form
         className="space-y-8"
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
+          if (busy) return;
+          setProblem("");
+          if (live && !user) {
+            setProblem("login");
+            return;
+          }
           if (me.verification !== "verified") {
             setNeedVerify(true);
             return;
+          }
+          if (live) {
+            setBusy(true);
+            const r = await createExperience({
+              title,
+              category,
+              moods: moods.length ? moods : ["live"],
+              placeId,
+              date,
+              start,
+              capacity,
+              plusOne,
+              description,
+              image,
+              imageAlt: HOST_IMAGE_CHOICES.find((c) => c.src === image)?.alt ?? "",
+              shabbat,
+              nearTransit: transit,
+              group,
+              food: hasFood ? food : null,
+            });
+            setBusy(false);
+            if (!r.ok) {
+              if (r.reason === "verify") setNeedVerify(true);
+              else setProblem(r.reason);
+              return;
+            }
+            setCreatedId(r.id);
           }
           setDone(true);
           window.scrollTo({ top: 0, behavior: "smooth" });
@@ -369,11 +422,39 @@ export default function CreateExperienceForm() {
 
         <button
           type="submit"
-          className="w-full rounded-full bg-terracotta-500 px-6 py-4 text-lg font-bold text-white shadow-md transition hover:bg-terracotta-600 sm:w-auto sm:px-12"
+          disabled={busy}
+          aria-busy={busy}
+          className="w-full rounded-full bg-terracotta-500 px-6 py-4 text-lg font-bold text-white shadow-md transition hover:bg-terracotta-600 disabled:opacity-70 sm:w-auto sm:px-12"
         >
-          פרסום החוויה
+          {busy ? "שולחים..." : "פרסום החוויה"}
         </button>
         {needVerify && me.verification !== "verified" && <VerifyNotice status={me.verification} action="אירוח חוויה" />}
+        <div role="alert">
+          {problem === "login" && (
+            <div className="rounded-2xl bg-sand-100 p-4 text-ink-900">
+              <p className="font-semibold">כדי לארח צריך להתחבר. זה לוקח פחות מדקה.</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Link
+                  href="/login"
+                  className="rounded-full bg-terracotta-500 px-5 py-2.5 font-bold text-white transition hover:bg-terracotta-600"
+                >
+                  התחברות
+                </Link>
+                <Link
+                  href="/signup"
+                  className="rounded-full border-2 border-ink-900 px-5 py-2 font-semibold transition hover:bg-white"
+                >
+                  הצטרפות
+                </Link>
+              </div>
+            </div>
+          )}
+          {problem === "error" && (
+            <p className="rounded-2xl bg-terracotta-100 p-4 font-semibold text-terracotta-700">
+              {a("החוויה לא נשמרה. כדאי לבדוק שכל השדות מלאים ולנסות שוב בעוד רגע.")}
+            </p>
+          )}
+        </div>
       </form>
 
       {/* ---------- תצוגה מקדימה ---------- */}

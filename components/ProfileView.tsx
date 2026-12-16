@@ -38,6 +38,7 @@ import { INTERESTS, MOODS, NEEDS, REGIONS, STORY_OPTIONS, formatDate, storyVisib
 import { MY_HOSTED, MY_PAST, MY_UPCOMING_IDS, useMyProfile } from "@/lib/my-profile";
 import { signOut, useUser } from "@/lib/auth";
 import { useMyJoinedIds } from "@/lib/joins";
+import { useMyHosted, type ExperienceStatus } from "@/lib/experiences-db";
 import { supabase } from "@/lib/supabase";
 import type { Mood, MyProfile, StoryVisibility } from "@/lib/types";
 
@@ -53,6 +54,12 @@ function SectionTitle({ id, children }: { id: string; children: ReactNode }) {
   );
 }
 
+const HOSTED_STATUS: Record<ExperienceStatus, string> = {
+  pending: "מחכה לאישור",
+  published: "פורסמה",
+  cancelled: "בוטלה",
+};
+
 /** הפרופיל שלי: צפייה, עריכה, ו"איך אחרים רואים אותי". מי שמחובר/ת – נשמר ב-Supabase */
 export default function ProfileView() {
   const [profile, save] = useMyProfile();
@@ -64,7 +71,19 @@ export default function ProfileView() {
   const topRef = useRef<HTMLDivElement>(null);
 
   const past = profile.fresh ? [] : MY_PAST;
-  const hosted = profile.fresh ? [] : MY_HOSTED;
+  // מי שמחובר/ת: החוויות שאירחתי או שאני מארח/ת באמת (מהשרת)
+  const myHosted = useMyHosted();
+  const hosted: { key: string; title: string; date: string; note: string; href?: string }[] = myHosted
+    ? myHosted.map((h) => ({
+        key: h.experience.id,
+        title: h.experience.title,
+        date: h.experience.date,
+        note: HOSTED_STATUS[h.status],
+        href: `/experiences/${h.experience.id}`,
+      }))
+    : profile.fresh
+      ? []
+      : MY_HOSTED.map((x) => ({ key: x.title + x.date, title: x.title, date: x.date, note: `${x.guests} משתתפים` }));
   // מי שמחובר/ת: החוויות שהצטרפתי אליהן באמת (מהשרת)
   const joinedIds = useMyJoinedIds();
   const today = new Date().toISOString().slice(0, 10);
@@ -491,14 +510,20 @@ export default function ProfileView() {
             )}
           </div>
           <div>
-            <h3 className="text-xl font-bold text-ink-900">אירחתי ({hosted.length})</h3>
+            <h3 className="text-xl font-bold text-ink-900">אירוחים ({hosted.length})</h3>
             {hosted.length > 0 ? (
               <ul className="mt-3 divide-y divide-sand-200 rounded-3xl border border-sand-200 bg-white">
                 {hosted.map((x) => (
-                  <li key={x.title + x.date} className="flex flex-wrap justify-between gap-x-3 gap-y-0.5 px-5 py-3.5">
-                    <span className="font-medium text-ink-900">{x.title}</span>
+                  <li key={x.key} className="flex flex-wrap justify-between gap-x-3 gap-y-0.5 px-5 py-3.5">
+                    {x.href ? (
+                      <Link href={x.href} className="font-medium text-ink-900 underline underline-offset-4 hover:text-terracotta-700">
+                        {x.title}
+                      </Link>
+                    ) : (
+                      <span className="font-medium text-ink-900">{x.title}</span>
+                    )}
                     <span className="text-ink-500">
-                      {x.guests} משתתפים · {formatDate(x.date, "short")}
+                      {x.note} · {formatDate(x.date, "short")}
                     </span>
                   </li>
                 ))}
@@ -521,7 +546,6 @@ export default function ProfileView() {
   );
 }
 
-/** מחיקת החשבון וכל המידע. בשלב 3 זה ימחק גם מ-Supabase */
 /** יציאה מהחשבון (מופיע רק למי שמחובר/ת) */
 function SignOutButton() {
   const { user } = useUser();
@@ -546,6 +570,7 @@ function SignOutButton() {
   );
 }
 
+/** מחיקת החשבון וכל המידע, גם מ-Supabase */
 function DeleteAccount() {
   const [asking, setAsking] = useState(false);
   const [deleted, setDeleted] = useState(false);

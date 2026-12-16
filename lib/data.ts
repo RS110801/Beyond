@@ -1378,7 +1378,12 @@ export const experiences: Experience[] = [
 // ===================== פונקציות עזר =====================
 export const getExperience = (id: string) => experiences.find((e) => e.id === id);
 export const getPlace = (id: string) => places.find((p) => p.id === id)!;
-export const getHost = (id: string) => hosts.find((h) => h.id === id)!;
+/** מארחים של חוויות שנוצרו באתר (נטענים מ-Supabase) */
+const extraHosts = new Map<string, Host>();
+export function addHosts(list: Host[]) {
+  for (const h of list) extraHosts.set(h.id, h);
+}
+export const getHost = (id: string) => (hosts.find((h) => h.id === id) ?? extraHosts.get(id))!;
 
 /** ממוצע הדירוג של הקהילה למקום */
 export function placeScore(place: Place) {
