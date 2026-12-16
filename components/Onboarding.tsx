@@ -15,7 +15,7 @@ import {
 } from "./ProfileFields";
 import SupportLink from "./SupportLink";
 import { addr } from "@/lib/address";
-import { readProfile, saveProfile } from "@/lib/my-profile";
+import { readProfile, saveProfile, syncFromServer } from "@/lib/my-profile";
 import { EMPTY_PREFS } from "@/lib/prefs";
 import type { MyProfile } from "@/lib/types";
 
@@ -33,7 +33,15 @@ export default function Onboarding() {
   const [p, setP] = useState<MyProfile | null>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
 
-  useEffect(() => setP(readProfile()), []);
+  useEffect(() => {
+    setP(readProfile());
+    // מי שמחובר/ת: מביאים את הפרופיל מהשרת (למשל אחרי לחיצה על הקישור במייל)
+    let alive = true;
+    syncFromServer().then(() => alive && setP(readProfile()));
+    return () => {
+      alive = false;
+    };
+  }, []);
   useEffect(() => {
     // אחרי מעבר שלב – הפוקוס עובר לכותרת, כדי שקורא מסך ידע איפה הוא
     titleRef.current?.focus();

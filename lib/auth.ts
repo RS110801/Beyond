@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "./supabase";
+import { clearLocalProfile } from "./my-profile";
 
 /** מי מחובר/ת עכשיו. user = null כשאין חיבור */
 export function useUser() {
@@ -50,4 +51,5 @@ export function authErrorText(message: string) {
 
 export async function signOut() {
   if (supabase) await supabase.auth.signOut();
+  clearLocalProfile();
 }

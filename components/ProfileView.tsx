@@ -52,13 +52,14 @@ function SectionTitle({ id, children }: { id: string; children: ReactNode }) {
   );
 }
 
-/** הפרופיל שלי: צפייה, עריכה, ו"איך אחרים רואים אותי". בשלב 3 יישמר ב-Supabase */
+/** הפרופיל שלי: צפייה, עריכה, ו"איך אחרים רואים אותי". מי שמחובר/ת – נשמר ב-Supabase */
 export default function ProfileView() {
   const [profile, save] = useMyProfile();
   const a = (t: string) => addr(t, profile.address);
   const [mode, setMode] = useState<Mode>("view");
   const [draft, setDraft] = useState<MyProfile>(profile);
   const [saved, setSaved] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
   const topRef = useRef<HTMLDivElement>(null);
 
   const past = profile.fresh ? [] : MY_PAST;
@@ -84,7 +85,13 @@ export default function ProfileView() {
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          save({ ...draft, name: draft.name.trim() || profile.name });
+          setSaveFailed(false);
+          save({ ...draft, name: draft.name.trim() || profile.name }).then((ok) => {
+            if (!ok) {
+              setSaved(false);
+              setSaveFailed(true);
+            }
+          });
           setMode("view");
           setSaved(true);
         }}
@@ -251,6 +258,11 @@ export default function ProfileView() {
         {saved && (
           <span className="mb-4 inline-block rounded-full bg-terracotta-100 px-4 py-2 font-semibold text-terracotta-700">
             נשמר! ✓
+          </span>
+        )}
+        {saveFailed && (
+          <span className="mb-4 block rounded-2xl border border-terracotta-500 bg-terracotta-100 p-4 font-semibold text-terracotta-700">
+            השינויים נשמרו במכשיר הזה, אבל לא הגיעו לשרת. כדאי לבדוק את החיבור לאינטרנט ולשמור שוב.
           </span>
         )}
       </p>

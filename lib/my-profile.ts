@@ -1,9 +1,13 @@
 "use client";
 
-// הפרופיל שלי. עד שנחבר את Supabase (שלב 3) הוא נשמר רק בדפדפן הזה (localStorage).
+// הפרופיל שלי.
+// מי שמחובר/ת: הפרופיל נשמר ב-Supabase (טבלאות profiles, profile_private, profile_stories),
+// ועותק שלו נשמר בדפדפן כדי שהאתר ייטען מהר.
+// מי שלא מחובר/ת: רואה את רוני, הפרופיל לדוגמה, ושינויים נשמרים רק בדפדפן.
 import { useCallback, useEffect, useState } from "react";
 import { EMPTY_PREFS } from "./prefs";
-import type { MyProfile } from "./types";
+import { supabase } from "./supabase";
+import type { GroupType, Interest, Mood, MyProfile, NeedId, Region, StoryVisibility } from "./types";
 
 const KEY = "beyond-my-profile-v1";
 
@@ -76,7 +80,8 @@ export function readProfile(): MyProfile {
   }
 }
 
-export function saveProfile(p: MyProfile) {
+/** שומר בדפדפן בלבד, ומעדכן את כל האתר */
+function saveLocal(p: MyProfile) {
   try {
     window.localStorage.setItem(KEY, JSON.stringify(p));
   } catch {
@@ -85,12 +90,153 @@ export function saveProfile(p: MyProfile) {
   window.dispatchEvent(new Event("beyond-profile"));
 }
 
+/** מוחק את העותק שבדפדפן (ביציאה מהחשבון) */
+export function clearLocalProfile() {
+  try {
+    window.localStorage.removeItem(KEY);
+  } catch {
+    // אין מה למחוק
+  }
+  window.dispatchEvent(new Event("beyond-profile"));
+}
+
+/**
+ * שומר את הפרופיל. מי שמחובר/ת – גם ב-Supabase.
+ * מחזיר false אם השמירה בשרת נכשלה.
+ */
+export async function saveProfile(p: MyProfile): Promise<boolean> {
+  localVersion++;
+  saveLocal(p);
+  return pushRemote(p);
+}
+
+// ------------------------------------------------------------ Supabase
+
+const sinceText = (iso: string) =>
+  new Intl.DateTimeFormat("he-IL", { month: "long", year: "numeric" }).format(new Date(iso));
+
+/** מזהה המשתמש/ת המחובר/ת, או null */
+async function currentUserId() {
+  if (!supabase) return null;
+  const { data } = await supabase.auth.getSession();
+  return data.session?.user.id ?? null;
+}
+
+/** טוען את הפרופיל מ-Supabase. null = לא מחובר/ת או שאין פרופיל */
+async function fetchRemote(): Promise<MyProfile | null> {
+  const uid = await currentUserId();
+  if (!supabase || !uid) return null;
+  const { data: pr, error } = await supabase.from("profiles").select("*").eq("user_id", uid).maybeSingle();
+  if (error || !pr) return null;
+  const [{ data: priv }, { data: st }] = await Promise.all([
+    supabase.from("profile_private").select("*").eq("profile_id", pr.id).maybeSingle(),
+    supabase.from("profile_stories").select("story").eq("profile_id", pr.id).maybeSingle(),
+  ]);
+  return {
+    name: pr.name,
+    address: pr.address,
+    region: pr.region as Region,
+    photo: pr.photo_url ?? undefined,
+    interests: (pr.interests ?? []) as Interest[],
+    needs: (priv?.needs ?? []) as NeedId[],
+    mood: pr.mood as Mood,
+    storyVisibility: pr.story_visibility as StoryVisibility,
+    story: st?.story ?? "",
+    plusOne: priv?.plus_one_name
+      ? { name: priv.plus_one_name, relation: priv.plus_one_relation ?? "" }
+      : null,
+    since: sinceText(pr.created_at),
+    verification: pr.verification,
+    prefs: {
+      shabbat: !!priv?.pref_shabbat,
+      kosher: !!priv?.pref_kosher,
+      vegetarian: !!priv?.pref_vegetarian,
+      groups: (priv?.pref_groups ?? []) as (GroupType | "any")[],
+      allergies: priv?.allergies ?? [],
+      shareAllergyName: !!priv?.share_allergy_name,
+    },
+    // משתמש/ת אמיתי/ת: אין היסטוריה לדוגמה
+    fresh: true,
+  };
+}
+
+/** שומר את הפרופיל ב-Supabase. מי שלא מחובר/ת – אין מה לשמור, וזה בסדר */
+async function pushRemote(p: MyProfile): Promise<boolean> {
+  const uid = await currentUserId();
+  if (!supabase || !uid) return true;
+  const { data: pr, error } = await supabase
+    .from("profiles")
+    .update({
+      name: p.name.trim().slice(0, 60) || "חבר/ה חדש/ה",
+      address: p.address ?? "x",
+      region: p.region,
+      photo_url: p.photo ?? null,
+      interests: p.interests,
+      mood: p.mood,
+      story_visibility: p.storyVisibility,
+    })
+    .eq("user_id", uid)
+    .select("id")
+    .single();
+  if (error || !pr) {
+    console.error("profile save failed", error);
+    return false;
+  }
+  const prefs = p.prefs ?? EMPTY_PREFS;
+  const [a, b] = await Promise.all([
+    supabase.from("profile_private").upsert({
+      profile_id: pr.id,
+      needs: p.needs,
+      pref_shabbat: prefs.shabbat,
+      pref_kosher: prefs.kosher,
+      pref_vegetarian: prefs.vegetarian,
+      pref_groups: prefs.groups,
+      allergies: prefs.allergies,
+      share_allergy_name: prefs.shareAllergyName,
+      plus_one_name: p.plusOne?.name.trim() || null,
+      plus_one_relation: p.plusOne?.relation.trim() || null,
+      updated_at: new Date().toISOString(),
+    }),
+    supabase.from("profile_stories").upsert({ profile_id: pr.id, story: p.story.slice(0, 300) }),
+  ]);
+  if (a.error || b.error) {
+    console.error("profile save failed", a.error ?? b.error);
+    return false;
+  }
+  return true;
+}
+
+// טוענים מהשרת פעם אחת בכל טעינת דף, ושוב אחרי התחברות.
+// אם בינתיים שמרו שינוי, לא דורסים אותו בגרסה ישנה מהשרת.
+let localVersion = 0;
+let syncing: Promise<void> | null = null;
+export function syncFromServer(force = false) {
+  if (syncing && !force) return syncing;
+  const startedAt = localVersion;
+  syncing = fetchRemote()
+    .then((remote) => {
+      if (remote && startedAt === localVersion) saveLocal(remote);
+    })
+    .catch(() => {
+      // אין חיבור – ממשיכים עם העותק שבדפדפן
+    });
+  return syncing;
+}
+
+if (typeof window !== "undefined" && supabase) {
+  supabase.auth.onAuthStateChange((event) => {
+    // setTimeout: לא קוראים ל-Supabase מתוך ההאזנה עצמה
+    if (event === "SIGNED_IN") setTimeout(() => syncFromServer(true), 0);
+  });
+}
+
 /** הפרופיל שלי, מתעדכן בכל מקום באתר כשנשמר */
 export function useMyProfile() {
   const [profile, setProfile] = useState<MyProfile>(DEFAULT_PROFILE);
   useEffect(() => {
     const load = () => setProfile(readProfile());
     load();
+    syncFromServer();
     window.addEventListener("beyond-profile", load);
     window.addEventListener("storage", load);
     return () => {
@@ -100,12 +246,12 @@ export function useMyProfile() {
   }, []);
   const save = useCallback((p: MyProfile) => {
     setProfile(p);
-    saveProfile(p);
+    return saveProfile(p);
   }, []);
   return [profile, save] as const;
 }
 
-/** מקטין תמונה שהעלו ל-256 פיקסלים, כדי שתישמר בדפדפן */
+/** מקטין תמונה שהעלו ל-256 פיקסלים, כדי שתישמר קטנה */
 export function resizePhoto(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const img = new window.Image();
