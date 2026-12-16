@@ -5,40 +5,104 @@ import Link from "next/link";
 import { ArrowLeft, BadgeCheck, Clock, FileCheck, FlaskConical, KeyRound, Lock, Upload } from "lucide-react";
 import { VerificationBadge } from "./VerificationBadge";
 import { fieldCls } from "./ProfileFields";
-import { useMyProfile } from "@/lib/my-profile";
+import { syncFromServer, useMyProfile } from "@/lib/my-profile";
+import { supabase } from "@/lib/supabase";
+import { useUser } from "@/lib/auth";
 
 /** קוד הדגמה – מאמת מיד, בשביל מי שבודק את האתר */
 export const DEMO_CODE = "BEYOND2027";
 
 const card = "rounded-3xl border border-sand-200 bg-white p-6";
 
+/** סיומת הקובץ לפי הסוג שלו */
+function extOf(file: File) {
+  const fromName = file.name.split(".").pop()?.toLowerCase();
+  if (fromName && /^[a-z0-9]{2,5}$/.test(fromName)) return fromName;
+  return file.type === "application/pdf" ? "pdf" : "jpg";
+}
+
 /**
  * אימות פצועי ופצועות צה"ל.
- * כרגע הכל נשמר רק בדפדפן, והמסמך לא נשלח לשום מקום.
- * בשלב 3 זה יעבור ל-Supabase (טבלת verifications).
+ * מי שמחובר/ת: המסמך עולה לתיקייה פרטית ב-Supabase (verification-docs) ונרשם בטבלת verifications.
+ * הצוות מאשר מלוח הבקרה, והסטטוס בפרופיל מתעדכן לבד.
+ * בלי חיבור ל-Supabase: גרסת ההדגמה הישנה, הכל רק בדפדפן.
  */
 export default function Verification() {
   const [me, save] = useMyProfile();
-  const [fileName, setFileName] = useState("");
+  const { user, loading } = useUser();
+  const [file, setFile] = useState<File | null>(null);
   const [code, setCode] = useState("");
   const [codeError, setCodeError] = useState("");
+  const [docError, setDocError] = useState("");
+  const [busy, setBusy] = useState<"" | "doc" | "code">("");
   const codeRef = useRef<HTMLInputElement>(null);
   const status = me.verification;
+  // עם Supabase צריך להיות מחובר/ת כדי לעבור אימות
+  const needsLogin = !!supabase && !loading && !user;
 
-  const sendDoc = () => {
-    if (!fileName) return;
-    save({ ...me, verification: "pending" });
-    setFileName("");
+  const sendDoc = async () => {
+    if (!file || busy) return;
+    setDocError("");
+    if (!supabase || !user) {
+      save({ ...me, verification: "pending" });
+      setFile(null);
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      setDocError("הקובץ גדול מדי. אפשר עד 10MB, למשל צילום רגיל בטלפון.");
+      return;
+    }
+    setBusy("doc");
+    try {
+      const { data: pr } = await supabase.from("profiles").select("id").eq("user_id", user.id).single();
+      if (!pr) throw new Error("no profile");
+      const path = `${user.id}/${Date.now()}.${extOf(file)}`;
+      const up = await supabase.storage
+        .from("verification-docs")
+        .upload(path, file, { contentType: file.type || undefined, upsert: false });
+      if (up.error) throw up.error;
+      const { error } = await supabase
+        .from("verifications")
+        .insert({ profile_id: pr.id, method: "document", status: "pending", document_path: path });
+      if (error) throw error;
+      setFile(null);
+      await syncFromServer(true);
+    } catch (e) {
+      console.error("verification upload failed", e);
+      const m = e instanceof Error ? e.message.toLowerCase() : "";
+      setDocError(
+        m.includes("mime") || m.includes("type")
+          ? "סוג הקובץ לא נתמך. אפשר תמונה (JPG, PNG) או PDF."
+          : "השליחה לא הצליחה. כדאי לנסות שוב בעוד רגע.",
+      );
+    } finally {
+      setBusy("");
+    }
   };
 
-  const applyCode = () => {
+  const applyCode = async () => {
     const c = code.trim().toUpperCase();
     if (!c) {
       setCodeError("צריך להקליד קוד.");
       return;
     }
-    if (c === DEMO_CODE) {
+    if (busy) return;
+    let ok = false;
+    if (supabase && user) {
+      setBusy("code");
+      const { data, error } = await supabase.rpc("redeem_invite_code", { code: c });
+      setBusy("");
+      if (error) {
+        setCodeError("משהו השתבש. כדאי לנסות שוב בעוד רגע.");
+        return;
+      }
+      ok = data === true;
+      if (ok) await syncFromServer(true);
+    } else if (c === DEMO_CODE) {
+      ok = true;
       save({ ...me, verification: "verified" });
+    }
+    if (ok) {
       setCodeError("");
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
@@ -55,6 +119,31 @@ export default function Verification() {
         )}
       </p>
 
+      {needsLogin && (
+        <section className={`${card} mt-6`}>
+          <h2 className="text-2xl font-bold text-ink-900">קודם מתחברים</h2>
+          <p className="mt-2 leading-relaxed text-ink-700">
+            האימות נשמר בחשבון, ולכן צריך להתחבר או להירשם לפני שמתחילים. זה לוקח פחות מדקה.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Link
+              href="/login"
+              className="rounded-full bg-terracotta-500 px-6 py-3 text-lg font-bold text-white shadow-md transition hover:bg-terracotta-600"
+            >
+              התחברות
+            </Link>
+            <Link
+              href="/signup"
+              className="rounded-full border-2 border-ink-900 px-6 py-2.5 text-lg font-semibold transition hover:bg-sand-100"
+            >
+              הצטרפות
+            </Link>
+          </div>
+        </section>
+      )}
+
+      {!needsLogin && !loading && (
+      <>
       {/* ---------- קוד הדגמה, למי שבודק את האתר ---------- */}
       {status !== "verified" && (
         <div className="mt-6 flex flex-wrap items-center gap-4 rounded-2xl border-2 border-dashed border-terracotta-500 bg-terracotta-50 p-5">
@@ -140,23 +229,32 @@ export default function Verification() {
                     type="file"
                     accept="image/*,application/pdf"
                     className="sr-only"
-                    onChange={(e) => setFileName(e.target.files?.[0]?.name ?? "")}
+                    onChange={(e) => {
+                      setFile(e.target.files?.[0] ?? null);
+                      setDocError("");
+                    }}
                   />
                 </label>
-                {fileName && (
+                {file && (
                   <span dir="auto" className="min-w-0 truncate text-ink-900">
-                    {fileName}
+                    {file.name}
                   </span>
                 )}
                 <button
                   type="button"
-                  disabled={!fileName}
+                  disabled={!file || busy === "doc"}
+                  aria-busy={busy === "doc"}
                   onClick={sendDoc}
                   className="rounded-full bg-terracotta-500 px-6 py-3 text-lg font-bold text-white shadow-md transition hover:bg-terracotta-600 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  שליחה לבדיקה
+                  {busy === "doc" ? "שולחים..." : "שליחה לבדיקה"}
                 </button>
               </div>
+            )}
+            {docError && (
+              <p role="alert" className="mt-2 font-medium text-terracotta-700">
+                {docError}
+              </p>
             )}
 
             <p className="mt-4 flex items-start gap-2 rounded-2xl bg-sand-100 p-4 text-ink-900">
@@ -167,9 +265,11 @@ export default function Verification() {
                 משתתפים, לא מארחים, ולא שותפים.
               </span>
             </p>
-            <p className="mt-2 text-sm text-ink-500">
-              בגרסת ההדגמה של האתר המסמך לא נשלח לשום מקום, ורק הסטטוס נשמר בדפדפן הזה.
-            </p>
+            {!supabase && (
+              <p className="mt-2 text-sm text-ink-500">
+                בגרסת ההדגמה של האתר המסמך לא נשלח לשום מקום, ורק הסטטוס נשמר בדפדפן הזה.
+              </p>
+            )}
           </section>
 
           {/* ---------- ב. קוד הזמנה ---------- */}
@@ -210,9 +310,11 @@ export default function Verification() {
               </label>
               <button
                 type="submit"
-                className="rounded-full bg-terracotta-500 px-6 py-3.5 text-lg font-bold text-white shadow-md transition hover:bg-terracotta-600"
+                disabled={busy === "code"}
+                aria-busy={busy === "code"}
+                className="rounded-full bg-terracotta-500 px-6 py-3.5 text-lg font-bold text-white shadow-md transition hover:bg-terracotta-600 disabled:opacity-70"
               >
-                אימות
+                {busy === "code" ? "בודקים..." : "אימות"}
               </button>
             </form>
             {codeError && (
@@ -229,6 +331,8 @@ export default function Verification() {
           <BadgeCheck className="h-5 w-5 text-terracotta-700" aria-hidden="true" />
           {"ליד השם שלך מופיע עכשיו התג \"חשבון מאומת\", גם בפרופיל וגם כשאחרים רואים אותך."}
         </p>
+      )}
+      </>
       )}
     </div>
   );
