@@ -4,19 +4,66 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, LoaderCircle, MailCheck } from "lucide-react";
 import { IMG } from "@/lib/data";
 import { newProfile, saveProfile } from "@/lib/my-profile";
+import { supabase } from "@/lib/supabase";
+import { authErrorText } from "@/lib/auth";
 
 const field =
   "mt-1.5 w-full rounded-2xl border border-sand-300 bg-white px-4 py-3.5 text-ink-900 focus:border-terracotta-500";
 
-/** התחברות / הרשמה. בשלב 3 נחבר את זה ל-Supabase */
+/** התחברות / הרשמה דרך Supabase */
 export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const isSignup = mode === "signup";
   const [showPass, setShowPass] = useState(false);
   const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  // כשצריך לאשר את המייל לפני הכניסה הראשונה
+  const [checkEmail, setCheckEmail] = useState(false);
   const router = useRouter();
+
+  const submit = async () => {
+    setError("");
+    // בלי חיבור ל-Supabase (למשל במחשב בלי .env.local): ממשיכים כמו בגרסת ההדגמה
+    if (!supabase) {
+      if (isSignup) {
+        saveProfile(newProfile(name.trim()));
+        router.push("/welcome");
+      } else router.push("/profile");
+      return;
+    }
+    setBusy(true);
+    try {
+      if (isSignup) {
+        const { data, error } = await supabase.auth.signUp({
+          email: email.trim(),
+          password,
+          options: {
+            data: { name: name.trim() },
+            emailRedirectTo: `${window.location.origin}/welcome`,
+          },
+        });
+        if (error) throw error;
+        // Supabase מחזיר משתמש בלי זהויות כשהמייל כבר רשום
+        if (data.user && data.user.identities?.length === 0) throw new Error("already registered");
+        saveProfile(newProfile(name.trim()));
+        if (data.session) router.push("/welcome");
+        else setCheckEmail(true);
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+        if (error) throw error;
+        router.push("/profile");
+      }
+    } catch (e) {
+      setError(authErrorText(e instanceof Error ? e.message : String(e)));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <div className="grid grid-cols-1 min-h-screen lg:grid-cols-2">
@@ -48,17 +95,21 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
               : "התגעגענו. בואו נמצא את החוויה הבאה."}
           </p>
 
+          {checkEmail ? (
+            <div role="status" className="mt-8 rounded-3xl bg-terracotta-100 p-6">
+              <MailCheck className="h-8 w-8 text-terracotta-700" aria-hidden="true" />
+              <p className="mt-3 text-xl font-bold text-ink-900">כמעט סיימנו: נשאר לאשר את המייל</p>
+              <p className="mt-2 text-ink-700">
+                שלחנו קישור לכתובת <span dir="ltr" className="font-semibold">{email.trim()}</span>. לחיצה עליו
+                משלימה את ההרשמה. לא הגיע תוך כמה דקות? כדאי לבדוק בתיקיית הספאם.
+              </p>
+            </div>
+          ) : (
           <form
             className="mt-8 space-y-4"
             onSubmit={(e) => {
               e.preventDefault();
-              // בשלב 3 זה יעבור דרך Supabase. בינתיים שומרים את השם בדפדפן וממשיכים.
-              if (isSignup) {
-                saveProfile(newProfile(name.trim()));
-                router.push("/welcome");
-              } else {
-                router.push("/profile");
-              }
+              if (!busy) submit();
             }}
           >
             {isSignup && (
@@ -83,6 +134,8 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
                 autoComplete="email"
                 className={`${field} text-right`}
                 placeholder="name@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
               />
             </label>
             <label className="block">
@@ -95,6 +148,8 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
                   minLength={8}
                   autoComplete={isSignup ? "new-password" : "current-password"}
                   className={`${field} pe-12 text-right`}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
                 />
                 <button
                   type="button"
@@ -115,14 +170,26 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
               </label>
             )}
 
+            <div role="alert" aria-live="assertive">
+              {error && (
+                <p className="rounded-2xl border border-terracotta-500 bg-terracotta-100 p-4 font-semibold text-terracotta-700">
+                  {error}
+                </p>
+              )}
+            </div>
+
             <button
               type="submit"
-              className="w-full rounded-full bg-terracotta-500 px-6 py-4 text-lg font-bold text-white shadow-md transition hover:bg-terracotta-600"
+              disabled={busy}
+              aria-busy={busy}
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-terracotta-500 px-6 py-4 text-lg font-bold text-white shadow-md transition hover:bg-terracotta-600 disabled:opacity-70"
             >
-              {isSignup ? "יצירת חשבון" : "התחברות"}
+              {busy && <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden="true" />}
+              {busy ? (isSignup ? "יוצרים חשבון..." : "מתחברים...") : isSignup ? "יצירת חשבון" : "התחברות"}
             </button>
 
           </form>
+          )}
 
           {isSignup && (
             <p className="mt-5 rounded-2xl bg-sand-100 p-4 text-ink-700">

@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { UserRound } from "lucide-react";
 import Logo from "./Logo";
+import { useUser, userName } from "@/lib/auth";
 
 const links = [
   { href: "/experiences", label: "חוויות" },
@@ -15,6 +17,7 @@ export default function Header() {
   const pathname = usePathname();
   const isHome = pathname === "/";
   const [scrolled, setScrolled] = useState(false);
+  const { user, loading } = useUser();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -61,6 +64,19 @@ export default function Header() {
 
         {/* במסך צר מאוד (או עם טקסט מוגדל) הכפתורים מצטמצמים; הכתום הכהה שומר על ניגודיות בטקסט קטן */}
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          {loading ? null : user ? (
+            <Link
+              href="/profile"
+              aria-label={`הפרופיל שלי${userName(user) ? `, ${userName(user)}` : ""}`}
+              className={`flex max-w-[11rem] items-center gap-2 rounded-full px-3 py-2 font-semibold transition-colors ${
+                transparent ? "text-white hover:bg-white/15" : "bg-sand-100 text-ink-900 hover:bg-sand-200"
+              }`}
+            >
+              <UserRound className="h-5 w-5 shrink-0" aria-hidden="true" />
+              <span className="truncate @max-[15rem]:sr-only">{userName(user) || "הפרופיל שלי"}</span>
+            </Link>
+          ) : (
+          <>
           <Link
             href="/login"
             className={`whitespace-nowrap rounded-full px-2 py-2 font-medium @max-[15rem]:px-1.5 transition-colors sm:px-4 ${
@@ -75,6 +91,8 @@ export default function Header() {
           >
             הצטרפות
           </Link>
+          </>
+          )}
         </div>
       </div>
     </header>

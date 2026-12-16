@@ -10,6 +10,7 @@ import {
   CalendarDays,
   Eye,
   EyeOff,
+  LogOut,
   Megaphone,
   Pencil,
   ShieldCheck,
@@ -35,6 +36,8 @@ import { experiences } from "@/lib/data";
 import { EMPTY_PREFS, GROUPS } from "@/lib/prefs";
 import { INTERESTS, MOODS, NEEDS, REGIONS, STORY_OPTIONS, formatDate, storyVisibleTo } from "@/lib/labels";
 import { MY_HOSTED, MY_PAST, MY_UPCOMING_IDS, useMyProfile } from "@/lib/my-profile";
+import { signOut, useUser } from "@/lib/auth";
+import { supabase } from "@/lib/supabase";
 import type { Mood, MyProfile, StoryVisibility } from "@/lib/types";
 
 type Mode = "view" | "edit" | "public";
@@ -492,17 +495,56 @@ export default function ProfileView() {
         </div>
       </section>
 
+      <SignOutButton />
       <DeleteAccount />
     </div>
   );
 }
 
 /** מחיקת החשבון וכל המידע. בשלב 3 זה ימחק גם מ-Supabase */
+/** יציאה מהחשבון (מופיע רק למי שמחובר/ת) */
+function SignOutButton() {
+  const { user } = useUser();
+  const [busy, setBusy] = useState(false);
+  if (!user) return null;
+  return (
+    <div className="mt-16 -mb-8">
+      <button
+        type="button"
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          await signOut();
+          window.location.href = "/";
+        }}
+        className="flex items-center gap-2 rounded-full border-2 border-sand-300 px-5 py-2.5 font-semibold text-ink-900 transition hover:bg-sand-100 disabled:opacity-70"
+      >
+        <LogOut className="h-5 w-5" aria-hidden="true" />
+        {busy ? "יוצאים..." : "יציאה מהחשבון"}
+      </button>
+    </div>
+  );
+}
+
 function DeleteAccount() {
   const [asking, setAsking] = useState(false);
   const [deleted, setDeleted] = useState(false);
+  const [error, setError] = useState(false);
 
-  const remove = () => {
+  const remove = async () => {
+    setError(false);
+    // מי שמחובר/ת: מוחקים את החשבון ואת כל המידע גם ממסד הנתונים
+    if (supabase) {
+      const { data } = await supabase.auth.getSession();
+      if (data.session) {
+        const { error } = await supabase.rpc("delete_my_account");
+        if (error) {
+          setError(true);
+          return;
+        }
+        await supabase.auth.signOut();
+      }
+    }
     try {
       Object.keys(window.localStorage)
         .filter((k) => k.startsWith("beyond-"))
@@ -534,6 +576,11 @@ function DeleteAccount() {
         {deleted && (
           <p className="mt-4 rounded-2xl bg-terracotta-100 p-4 font-semibold text-terracotta-700">
             החשבון וכל המידע נמחקו. תודה שהיית חלק מהקהילה. חוזרים לדף הבית...
+          </p>
+        )}
+        {error && (
+          <p className="mt-4 rounded-2xl border border-terracotta-500 bg-terracotta-100 p-4 font-semibold text-terracotta-700">
+            המחיקה לא הצליחה. כדאי לנסות שוב בעוד רגע, או לכתוב לנו במייל.
           </p>
         )}
       </div>
