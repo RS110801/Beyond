@@ -117,6 +117,8 @@ export interface Place {
   features: Record<PlaceNeedId, FeatureStatus>;
   tips: string; // טיפ מהקהילה
   reviews: PlaceReview[];
+  /** מקום חדש שמארח/ת הציע/ה, והצוות עוד לא בדק */
+  pending?: boolean;
 }
 
 /** מארחים (בשלב 3 – חלק מטבלת profiles) */

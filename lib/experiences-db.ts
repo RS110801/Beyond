@@ -3,7 +3,8 @@
 // חוויות שנוצרו באתר: שמירה וטעינה מ-Supabase (טבלת experiences)
 import { useEffect, useState } from "react";
 import { supabase } from "./supabase";
-import { addHosts, experiences as sampleExperiences } from "./data";
+import { addHosts, addPlaces, experiences as sampleExperiences, places as samplePlaces } from "./data";
+import { PLACE_NEED_IDS } from "./labels";
 import type {
   Category,
   Experience,
@@ -13,6 +14,8 @@ import type {
   Host,
   Interest,
   Mood,
+  Place,
+  PlaceNeedId,
   Region,
   StoryVisibility,
 } from "./types";
@@ -20,6 +23,7 @@ import type {
 export type ExperienceStatus = "pending" | "published" | "cancelled";
 
 const SAMPLE_IDS = new Set(sampleExperiences.map((e) => e.id));
+const SAMPLE_PLACE_IDS = new Set(samplePlaces.map((p) => p.id));
 
 const HOST_FIELDS =
   "id, name, gender, region, photo_url, verification, created_at, interests, story_visibility, hosted_count, joined_count, bio";
@@ -40,6 +44,28 @@ function rowToHost(p: any): Host {
     joinedCount: p.joined_count ?? 0,
     bio: p.bio ?? "",
   };
+}
+
+function rowToPlace(r: any): Place {
+  const f = r.features ?? {};
+  return {
+    id: r.id,
+    name: r.name,
+    city: r.city,
+    region: r.region as Region,
+    address: r.address ?? "",
+    image: r.image ?? "",
+    about: r.about ?? "",
+    features: Object.fromEntries(PLACE_NEED_IDS.map((n) => [n, f[n] ?? "no"])) as Place["features"],
+    tips: r.tips ?? "",
+    reviews: [],
+    pending: r.status !== undefined && r.status !== "verified",
+  };
+}
+
+/** רושם מקומות שלא נמצאים בנתונים לדוגמה, כדי ש-getPlace ימצא אותם */
+function registerPlace(r: any) {
+  if (r && !SAMPLE_PLACE_IDS.has(r.id)) addPlaces([rowToPlace(r)]);
 }
 
 function rowToExperience(r: any): Experience {
@@ -165,11 +191,12 @@ export async function fetchExperience(
 ): Promise<{ experience: Experience; status: ExperienceStatus; mine: boolean } | null> {
   if (!supabase) return null;
   const [{ data, error }, pid] = await Promise.all([
-    supabase.from("experiences").select(`*, host:profiles (${HOST_FIELDS})`).eq("id", id).maybeSingle(),
+    supabase.from("experiences").select(`*, host:profiles!experiences_host_id_fkey (${HOST_FIELDS}), place:places (*)`).eq("id", id).maybeSingle(),
     myProfileId(),
   ]);
   if (error || !data || !data.host) return null;
   addHosts([rowToHost(data.host)]);
+  registerPlace(data.place);
   return { experience: rowToExperience(data), status: data.status, mine: data.host_id === pid };
 }
 
@@ -183,13 +210,14 @@ function fetchPublishedExtra(): Promise<Experience[]> {
     extraCache = Promise.resolve(
       supabase
         .from("experiences")
-        .select(`*, host:profiles (${HOST_FIELDS})`)
+        .select(`*, host:profiles!experiences_host_id_fkey (${HOST_FIELDS}), place:places (*)`)
         .eq("status", "published")
         .gte("date", today)
         .then(({ data, error }) => {
           if (error || !data) return [];
           const rows = data.filter((r) => !SAMPLE_IDS.has(r.id) && r.host);
           addHosts(rows.map((r) => rowToHost(r.host)));
+          rows.forEach((r) => registerPlace(r.place));
           return rows.map(rowToExperience);
         }),
     ).catch(() => []);
@@ -234,9 +262,10 @@ export function useMyHosted() {
       }
       const { data } = await supabase!
         .from("experiences")
-        .select("*")
+        .select("*, place:places (*)")
         .eq("host_id", pid)
         .order("date", { ascending: false });
+      (data ?? []).forEach((r) => registerPlace(r.place));
       if (alive) setList((data ?? []).map((r) => ({ experience: rowToExperience(r), status: r.status })));
     };
     load();
@@ -256,4 +285,108 @@ export async function cancelExperience(id: string) {
   if (error) return false;
   window.dispatchEvent(new Event("beyond-experiences"));
   return true;
+}
+
+// ------------------------------------------------------------ תמונה משלי
+
+/** מקטין תמונה לצלע ארוכה של עד 1600 פיקסלים, כדי שתעלה מהר */
+function shrinkImage(file: File): Promise<Blob> {
+  return new Promise((resolve) => {
+    const img = new window.Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const max = 1600;
+      const scale = Math.min(1, max / Math.max(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext("2d")!.drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      canvas.toBlob((b) => resolve(b ?? file), "image/jpeg", 0.85);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      resolve(file);
+    };
+    img.src = url;
+  });
+}
+
+/** מעלה תמונה לתיקייה הציבורית experience-images. מחזיר את הכתובת שלה, או null */
+export async function uploadExperienceImage(file: File): Promise<string | null> {
+  if (!supabase) return null;
+  const { data: s } = await supabase.auth.getSession();
+  const uid = s.session?.user.id;
+  if (!uid) return null;
+  const blob = await shrinkImage(file);
+  const path = `${uid}/${Date.now()}.jpg`;
+  const { error } = await supabase.storage
+    .from("experience-images")
+    .upload(path, blob, { contentType: "image/jpeg", upsert: false });
+  if (error) {
+    console.error("image upload failed", error);
+    return null;
+  }
+  return supabase.storage.from("experience-images").getPublicUrl(path).data.publicUrl;
+}
+
+// ------------------------------------------------------------ מקומות
+
+export interface NewPlace {
+  name: string;
+  city: string;
+  region: Region;
+  address: string;
+  /** מה נגיש במקום (מה שלא סומן נשמר כ"לא צוין") */
+  accessible: PlaceNeedId[];
+}
+
+/** מציע/ה מקום חדש. נשמר במצב "מחכה לבדיקה". מחזיר את המזהה שלו, או null */
+export async function suggestPlace(x: NewPlace): Promise<string | null> {
+  if (!supabase) return null;
+  const pid = await myProfileId();
+  if (!pid) return null;
+  const features = Object.fromEntries(PLACE_NEED_IDS.map((n) => [n, x.accessible.includes(n) ? "yes" : "no"]));
+  const { data, error } = await supabase
+    .from("places")
+    .insert({
+      name: x.name.trim().slice(0, 80),
+      city: x.city.trim().slice(0, 60),
+      region: x.region,
+      address: x.address.trim().slice(0, 120),
+      features,
+      status: "pending",
+      suggested_by: pid,
+    })
+    .select("*")
+    .single();
+  if (error || !data) {
+    console.error("suggest place failed", error);
+    return null;
+  }
+  registerPlace(data);
+  return data.id as string;
+}
+
+/** המקומות לבחירה בטופס: המאומתים, ומקומות שהצעתי ועוד מחכים לבדיקה */
+export function useSelectablePlaces() {
+  const [list, setList] = useState<Place[]>(samplePlaces);
+  useEffect(() => {
+    if (!supabase) return;
+    let alive = true;
+    (async () => {
+      const pid = await myProfileId();
+      const { data, error } = await supabase!.from("places").select("*");
+      if (error || !data || !alive) return;
+      const extra = data
+        .filter((r) => !SAMPLE_PLACE_IDS.has(r.id))
+        .filter((r) => (r.status ?? "verified") === "verified" || (r.status === "pending" && r.suggested_by === pid));
+      extra.forEach(registerPlace);
+      if (extra.length) setList([...samplePlaces, ...extra.map(rowToPlace)]);
+    })();
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return list;
 }

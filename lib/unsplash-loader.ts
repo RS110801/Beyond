@@ -10,6 +10,11 @@ export default function unsplashLoader({
 }) {
   // תמונות שלנו (מתיקיית public) – כבר דחוסות, מגישים כמו שהן
   if (src.startsWith("/")) return `${src}?w=${width}`;
+  // תצוגה מקדימה של קובץ מהמחשב – כמו שהוא
+  if (src.startsWith("blob:") || src.startsWith("data:")) return src;
+  const url0 = new URL(src);
+  // תמונות שמארחים העלו ל-Supabase – כבר מוקטנות בהעלאה, מגישים כמו שהן
+  if (url0.hostname.endsWith(".supabase.co")) return src;
   const url = new URL(src);
   url.searchParams.set("auto", "format");
   url.searchParams.set("fit", "crop");

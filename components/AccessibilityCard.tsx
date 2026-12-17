@@ -23,10 +23,16 @@ export default function AccessibilityCard({ place }: { place: Place }) {
           <h2 id="a11y-title" className="text-xl font-bold text-ink-900">
             כרטיס נגישות: {place.name}
           </h2>
-          <p className="mt-1 flex items-center gap-1.5 text-ink-700">
-            <Users className="h-4 w-4" aria-hidden="true" />
-            {verifiedCount(place)} אנשים מהקהילה אימתו את הפרטים
-          </p>
+          {place.pending ? (
+            <p className="mt-1 text-ink-700">
+              מקום חדש שהוצע לאתר. הצוות עוד לא בדק אותו, והפרטים הם מה שנמסר בהצעה.
+            </p>
+          ) : (
+            <p className="mt-1 flex items-center gap-1.5 text-ink-700">
+              <Users className="h-4 w-4" aria-hidden="true" />
+              {verifiedCount(place)} אנשים מהקהילה אימתו את הפרטים
+            </p>
+          )}
         </div>
         {score && (
           <div className="flex items-center gap-1.5 rounded-full bg-white px-4 py-2 font-bold text-ink-900 shadow-sm">
@@ -53,13 +59,14 @@ export default function AccessibilityCard({ place }: { place: Place }) {
                 className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-sm font-semibold ${s.cls}`}
               >
                 <s.icon className="h-3.5 w-3.5" aria-hidden="true" />
-                {s.label}
+                {place.pending && place.features[n] === "no" ? "לא צוין" : s.label}
               </span>
             </li>
           );
         })}
       </ul>
 
+      {place.tips && (
       <div className="mx-6 mb-5 flex gap-3 rounded-2xl bg-sunset-100/60 p-4">
         <Lightbulb className="mt-0.5 h-5 w-5 shrink-0 text-terracotta-600" aria-hidden="true" />
         <p className="text-ink-900">
@@ -67,9 +74,11 @@ export default function AccessibilityCard({ place }: { place: Place }) {
           {place.tips}
         </p>
       </div>
+      )}
 
       <div className="border-t border-sand-200 px-6 py-5">
         <h3 className="font-bold text-ink-900">מה אומרים מי שהיו שם</h3>
+        {place.reviews.length === 0 && <p className="mt-2 text-ink-700">עוד אין ביקורות על המקום הזה.</p>}
         <ul className="mt-3 space-y-4">
           {place.reviews.map((r) => (
             <li key={r.author + r.date}>

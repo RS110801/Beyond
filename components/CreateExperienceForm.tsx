@@ -3,17 +3,21 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { CalendarDays, Check, MapPin, PartyPopper, Users } from "lucide-react";
-import { HOST_IMAGE_CHOICES, places } from "@/lib/data";
+import { CalendarDays, Check, ImagePlus, MapPin, PartyPopper, Users } from "lucide-react";
+import { HOST_IMAGE_CHOICES } from "@/lib/data";
 import { CATEGORIES, MOODS, NEEDS, PLACE_NEED_IDS, REGIONS, formatDate } from "@/lib/labels";
 import { GROUPS, GROUP_TYPES, experienceTags, isShabbatTime } from "@/lib/prefs";
-import type { Category, FoodTag, GroupType, Mood } from "@/lib/types";
+import type { Category, FoodTag, GroupType, Mood, Place, PlaceNeedId, Region } from "@/lib/types";
 import { useAddr } from "./Addr";
 import { VerifyNotice } from "./VerificationBadge";
 import { useMyProfile } from "@/lib/my-profile";
 import { supabase } from "@/lib/supabase";
 import { useUser } from "@/lib/auth";
-import { createExperience } from "@/lib/experiences-db";
+import { createExperience, suggestPlace, uploadExperienceImage, useSelectablePlaces } from "@/lib/experiences-db";
+
+/** ערך מיוחד ברשימת המקומות: "להציע מקום חדש" */
+const NEW_PLACE = "__new";
+const CUSTOM_IMAGE = "__custom";
 
 const field =
   "mt-1.5 w-full rounded-2xl border border-sand-300 bg-white px-4 py-3 text-ink-900 placeholder:text-ink-500/70 focus:border-terracotta-500";
@@ -31,24 +35,63 @@ export default function CreateExperienceForm() {
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState<Category>("nature");
   const [moods, setMoods] = useState<Mood[]>(["live"]);
-  const [placeId, setPlaceId] = useState(places[0].id);
+  const placesList = useSelectablePlaces();
+  const [placeId, setPlaceId] = useState(placesList[0].id);
+  // ---- מקום חדש
+  const [npName, setNpName] = useState("");
+  const [npCity, setNpCity] = useState("");
+  const [npRegion, setNpRegion] = useState<Region>("center");
+  const [npAddress, setNpAddress] = useState("");
+  const [npAccessible, setNpAccessible] = useState<PlaceNeedId[]>([]);
   const [date, setDate] = useState("2027-01-20");
   const [start, setStart] = useState("16:00");
   const [capacity, setCapacity] = useState(8);
   const [plusOne, setPlusOne] = useState(true);
   const [description, setDescription] = useState("");
   const [image, setImage] = useState(HOST_IMAGE_CHOICES[0].src);
+  // ---- תמונה משלי
+  const [customFile, setCustomFile] = useState<File | null>(null);
+  const [customPreview, setCustomPreview] = useState("");
+  const [customAlt, setCustomAlt] = useState("");
+  const [imageError, setImageError] = useState("");
   const [done, setDone] = useState(false);
   // ---- העדפות
   const [shabbat, setShabbat] = useState(isShabbatTime("2027-01-20", "16:00"));
   const [transit, setTransit] = useState(false);
   const [group, setGroup] = useState<GroupType>("mixed");
   const [hasFood, setHasFood] = useState(false);
+  // כשר או לא כשר – בחירה מפורשת
+  const [kosher, setKosher] = useState<boolean | null>(null);
   const [food, setFood] = useState<FoodTag[]>([]);
   const toggleFood = (t: FoodTag) => setFood((cur) => (cur.includes(t) ? cur.filter((x) => x !== t) : [...cur, t]));
-  const tags = experienceTags({ shabbat, group, food: hasFood ? food : null });
+  const foodFinal: FoodTag[] | null = hasFood
+    ? [...(kosher ? (["kosher"] as FoodTag[]) : []), ...food.filter((t) => t !== "kosher")]
+    : null;
+  const tags = experienceTags({ shabbat, group, food: foodFinal });
 
-  const place = places.find((p) => p.id === placeId)!;
+  const isNewPlace = placeId === NEW_PLACE;
+  const place: Place = isNewPlace
+    ? {
+        id: NEW_PLACE,
+        name: npName.trim() || "המקום החדש",
+        city: npCity.trim() || "עיר",
+        region: npRegion,
+        address: npAddress,
+        image: "",
+        about: "",
+        features: Object.fromEntries(
+          PLACE_NEED_IDS.map((n) => [n, npAccessible.includes(n) ? "yes" : "no"]),
+        ) as Place["features"],
+        tips: "",
+        reviews: [],
+        pending: true,
+      }
+    : (placesList.find((p) => p.id === placeId) ?? placesList[0]);
+  const isCustomImage = image === CUSTOM_IMAGE;
+  const previewSrc = isCustomImage ? customPreview || HOST_IMAGE_CHOICES[0].src : image;
+  const previewAlt = isCustomImage
+    ? customAlt || "התמונה שהעלית"
+    : (HOST_IMAGE_CHOICES.find((c) => c.src === image)?.alt ?? "התמונה שנבחרה לחוויה");
   const toggleMood = (m: Mood) =>
     setMoods((cur) => (cur.includes(m) ? cur.filter((x) => x !== m) : [...cur, m]));
 
@@ -105,24 +148,62 @@ export default function CreateExperienceForm() {
             setNeedVerify(true);
             return;
           }
+          if (isCustomImage && !customFile) {
+            setImageError(a("צריך לבחור קובץ תמונה, או לבחור אחת מהתמונות המוכנות."));
+            document.getElementById("image-section")?.scrollIntoView({ behavior: "smooth", block: "center" });
+            return;
+          }
           if (live) {
             setBusy(true);
+            // 1. התמונה (אם העלו משלהם)
+            let imageUrl = image;
+            let imageAlt = previewAlt;
+            if (isCustomImage && customFile) {
+              const url = await uploadExperienceImage(customFile);
+              if (!url) {
+                setBusy(false);
+                setImageError("התמונה לא עלתה. אפשר תמונה מסוג JPG, PNG או WEBP, עד 5MB. כדאי לנסות שוב.");
+                document.getElementById("image-section")?.scrollIntoView({ behavior: "smooth", block: "center" });
+                return;
+              }
+              imageUrl = url;
+              imageAlt = customAlt.trim();
+            }
+            // 2. המקום (אם הציעו מקום חדש)
+            let finalPlaceId = placeId;
+            if (isNewPlace) {
+              const id = await suggestPlace({
+                name: npName,
+                city: npCity,
+                region: npRegion,
+                address: npAddress,
+                accessible: npAccessible,
+              });
+              if (!id) {
+                setBusy(false);
+                setProblem("error");
+                return;
+              }
+              finalPlaceId = id;
+              setPlaceId(id);
+            }
+            // 3. החוויה
             const r = await createExperience({
               title,
               category,
               moods: moods.length ? moods : ["live"],
-              placeId,
+              placeId: finalPlaceId,
               date,
               start,
               capacity,
               plusOne,
               description,
-              image,
-              imageAlt: HOST_IMAGE_CHOICES.find((c) => c.src === image)?.alt ?? "",
+              image: imageUrl,
+              imageAlt,
               shabbat,
               nearTransit: transit,
               group,
-              food: hasFood ? food : null,
+              food: foodFinal,
             });
             setBusy(false);
             if (!r.ok) {
@@ -212,12 +293,12 @@ export default function CreateExperienceForm() {
         </fieldset>
 
         {/* תמונה */}
-        <fieldset className="rounded-3xl border border-sand-200 bg-white p-6">
+        <fieldset id="image-section" className="scroll-mt-28 rounded-3xl border border-sand-200 bg-white p-6">
           <legend className="px-2 text-xl font-bold text-ink-900">תמונה לחוויה</legend>
           <p className="text-ink-700">
             {a(
-              "בחר/י תמונה שמרגישה כמו החוויה שלך. (העלאת תמונה משלך תגיע בקרוב.)",
-              "בחרו תמונה שמרגישה כמו החוויה שלכם. (העלאת תמונה משלכם תגיע בקרוב.)",
+              "בחר/י תמונה שמרגישה כמו החוויה שלך, או העלה/י תמונה משלך.",
+              "בחרו תמונה שמרגישה כמו החוויה שלכם, או העלו תמונה משלכם.",
             )}
           </p>
           <div role="radiogroup" aria-label="בחירת תמונה" className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -243,7 +324,74 @@ export default function CreateExperienceForm() {
                 </button>
               );
             })}
+            {/* תמונה משלי */}
+            <label
+              className={`relative flex aspect-[4/3] cursor-pointer flex-col items-center justify-center gap-1.5 overflow-hidden rounded-2xl border-2 border-dashed p-2 text-center font-semibold ring-offset-2 transition focus-within:outline focus-within:outline-3 focus-within:outline-terracotta-700 ${
+                isCustomImage ? "border-terracotta-500 ring-4 ring-terracotta-500" : "border-sand-300 text-ink-700 hover:border-terracotta-500"
+              }`}
+            >
+              {customPreview ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={customPreview} alt="" className="absolute inset-0 h-full w-full object-cover" />
+              ) : (
+                <>
+                  <ImagePlus className="h-7 w-7 text-terracotta-600" aria-hidden="true" />
+                  <span>תמונה משלי</span>
+                </>
+              )}
+              {isCustomImage && customPreview && (
+                <span className="absolute left-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-terracotta-500 text-white shadow">
+                  <Check className="h-4 w-4" aria-hidden="true" />
+                </span>
+              )}
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                aria-label="העלאת תמונה משלי"
+                className="sr-only"
+                onChange={(ev) => {
+                  const f = ev.target.files?.[0];
+                  setImageError("");
+                  if (!f) return;
+                  if (!["image/jpeg", "image/png", "image/webp"].includes(f.type)) {
+                    setImageError("אפשר רק תמונה מסוג JPG, PNG או WEBP.");
+                    return;
+                  }
+                  if (f.size > 5 * 1024 * 1024) {
+                    setImageError("התמונה גדולה מ-5MB. אפשר לבחור תמונה קטנה יותר.");
+                    return;
+                  }
+                  if (customPreview) URL.revokeObjectURL(customPreview);
+                  setCustomFile(f);
+                  setCustomPreview(URL.createObjectURL(f));
+                  setImage(CUSTOM_IMAGE);
+                }}
+              />
+            </label>
           </div>
+          {imageError && (
+            <p role="alert" className="mt-3 font-semibold text-terracotta-700">
+              {imageError}
+            </p>
+          )}
+          {isCustomImage && customFile && (
+            <label className="mt-4 block">
+              <span className="font-semibold">מה רואים בתמונה?</span>
+              <span className="block text-sm text-ink-700">
+                משפט קצר, בשביל מי שגולשים באתר עם קורא מסך. למשל: &quot;ארבעה חברים יושבים ליד מדורה במדבר&quot;.
+              </span>
+              <input
+                required
+                maxLength={150}
+                value={customAlt}
+                onChange={(ev) => setCustomAlt(ev.target.value)}
+                className={field}
+              />
+            </label>
+          )}
+          <p className="mt-3 text-sm text-ink-500">
+            התמונה תופיע לכולם באתר. כדאי לבחור תמונה בלי פנים של אנשים שלא הסכימו להופיע בה.
+          </p>
         </fieldset>
 
         {/* 2. איפה ומתי */}
@@ -252,13 +400,69 @@ export default function CreateExperienceForm() {
           <label className="block">
             <span className="font-semibold">מקום</span>
             <select value={placeId} onChange={(e) => setPlaceId(e.target.value)} className={field}>
-              {places.map((p) => (
+              {placesList.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.name}, {p.city} ({REGIONS[p.region]})
+                  {p.name}, {p.city} ({REGIONS[p.region]}){p.pending ? " · מחכה לבדיקה" : ""}
                 </option>
               ))}
+              <option value={NEW_PLACE}>+ להציע מקום חדש</option>
             </select>
           </label>
+          {isNewPlace ? (
+            <fieldset className="mt-4 rounded-2xl bg-sand-100 p-4">
+              <legend className="sr-only">מקום חדש</legend>
+              <p className="text-ink-900">
+                המקום יישמר במצב <span className="font-semibold">&quot;מחכה לבדיקה&quot;</span>. הצוות יבדוק אותו, ובינתיים
+                החוויה יכולה להשתמש בו.
+              </p>
+              <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <label className="block">
+                  <span className="font-semibold">שם המקום</span>
+                  <input required maxLength={80} value={npName} onChange={(e) => setNpName(e.target.value)} className={field} placeholder="למשל: חוף הצוק" />
+                </label>
+                <label className="block">
+                  <span className="font-semibold">עיר או יישוב</span>
+                  <input required maxLength={60} value={npCity} onChange={(e) => setNpCity(e.target.value)} className={field} />
+                </label>
+                <label className="block">
+                  <span className="font-semibold">אזור</span>
+                  <select value={npRegion} onChange={(e) => setNpRegion(e.target.value as Region)} className={field}>
+                    {(Object.keys(REGIONS) as Region[]).map((r) => (
+                      <option key={r} value={r}>
+                        {REGIONS[r]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="block">
+                  <span className="font-semibold">
+                    כתובת <span className="font-normal text-ink-500">(לא חובה)</span>
+                  </span>
+                  <input maxLength={120} value={npAddress} onChange={(e) => setNpAddress(e.target.value)} className={field} />
+                </label>
+              </div>
+              <fieldset className="mt-4">
+                <legend className="font-semibold">
+                  מה נגיש במקום? <span className="font-normal text-ink-500">(מה שלא מסמנים יופיע כ&quot;לא צוין&quot;)</span>
+                </legend>
+                <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {PLACE_NEED_IDS.map((n) => (
+                    <label key={n} className="flex cursor-pointer items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={npAccessible.includes(n)}
+                        onChange={() =>
+                          setNpAccessible((cur) => (cur.includes(n) ? cur.filter((x) => x !== n) : [...cur, n]))
+                        }
+                        className="h-5 w-5 accent-terracotta-500"
+                      />
+                      <span>{NEEDS[n].label}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            </fieldset>
+          ) : (
           <div className="mt-4 rounded-2xl bg-sand-100 p-4">
             <p className="font-semibold text-terracotta-700">מה הקהילה אומרת על הנגישות שם:</p>
             <ul className="mt-2 flex flex-wrap gap-2">
@@ -275,6 +479,7 @@ export default function CreateExperienceForm() {
               ))}
             </ul>
           </div>
+          )}
           <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
             <label className="block">
               <span className="font-semibold">תאריך</span>
@@ -388,13 +593,27 @@ export default function CreateExperienceForm() {
           </div>
           {hasFood && (
             <fieldset className="mt-5">
+              <legend className="font-semibold">כשרות</legend>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {[
+                  { v: true, t: "כשר" },
+                  { v: false, t: "לא כשר" },
+                ].map((o) => (
+                  <Radio key={o.t} name="kosher" required checked={kosher === o.v} onChange={() => setKosher(o.v)}>
+                    {o.t}
+                  </Radio>
+                ))}
+              </div>
+            </fieldset>
+          )}
+          {hasFood && (
+            <fieldset className="mt-5">
               <legend className="font-semibold">
-                האוכל הוא... <span className="font-normal text-ink-500">(אפשר לסמן כמה)</span>
+                עוד על האוכל <span className="font-normal text-ink-500">(אפשר לסמן כמה, או כלום)</span>
               </legend>
               <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2">
                 {(
                   [
-                    ["kosher", "כשר"],
                     ["vegetarian", "צמחוני"],
                     ["gluten_free", "ללא גלוטן"],
                   ] as [FoodTag, string][]
@@ -462,11 +681,7 @@ export default function CreateExperienceForm() {
         <p className="mb-3 font-semibold text-ink-500">ככה זה ייראה:</p>
         <div className="overflow-hidden rounded-3xl bg-white shadow-xl">
           <div className="relative aspect-[4/3]">
-            <Image
-              src={image}
-              alt={HOST_IMAGE_CHOICES.find((c) => c.src === image)?.alt ?? "התמונה שנבחרה לחוויה"}
-              fill
-              sizes="380px" className="object-cover" />
+            <Image src={previewSrc} alt={previewAlt} fill sizes="380px" className="object-cover" />
             <span className="absolute right-3 top-3 rounded-full bg-white/95 px-3 py-1.5 text-sm font-semibold">
               {CATEGORIES[category].label}
             </span>
@@ -514,11 +729,13 @@ function Radio({
   checked,
   onChange,
   children,
+  required,
 }: {
   name: string;
   checked: boolean;
   onChange: () => void;
   children: React.ReactNode;
+  required?: boolean;
 }) {
   return (
     <label
@@ -526,7 +743,7 @@ function Radio({
         checked ? "border-terracotta-700 bg-terracotta-700 text-white" : "border-sand-300 bg-white hover:border-terracotta-700"
       }`}
     >
-      <input type="radio" name={name} checked={checked} onChange={onChange} className="sr-only" />
+      <input type="radio" name={name} required={required} checked={checked} onChange={onChange} className="sr-only" />
       {children}
     </label>
   );

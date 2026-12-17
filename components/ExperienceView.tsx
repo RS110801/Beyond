@@ -156,7 +156,12 @@ export default function ExperienceView({ e, remote = false }: { e: Experience; r
             </li>
             <li className="inline-flex items-center gap-1.5 rounded-full bg-sand-100 px-4 py-2 font-medium text-ink-900">
               <Utensils className="h-4 w-4 text-terracotta-600" aria-hidden="true" />
-              {e.food ? `יש אוכל: ${e.food.map((t) => FOOD[t].label).join(", ")}` : "אין אוכל (אולי שתייה חמה)"}
+              {e.food
+                ? `יש אוכל: ${[
+                    e.food.includes("kosher") ? "כשר" : "לא כשר",
+                    ...e.food.filter((t) => t !== "kosher").map((t) => FOOD[t].label),
+                  ].join(", ")}`
+                : "אין אוכל (אולי שתייה חמה)"}
             </li>
             {e.nearTransit && (
               <li className="inline-flex items-center gap-1.5 rounded-full bg-sand-100 px-4 py-2 font-medium text-ink-900">
