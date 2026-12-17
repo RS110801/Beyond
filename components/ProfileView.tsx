@@ -37,10 +37,9 @@ import { EMPTY_PREFS, GROUPS } from "@/lib/prefs";
 import { INTERESTS, MOODS, NEEDS, REGIONS, STORY_OPTIONS, formatDate, storyVisibleTo } from "@/lib/labels";
 import { MY_HOSTED, MY_PAST, MY_UPCOMING_IDS, useMyProfile } from "@/lib/my-profile";
 import { signOut, useUser } from "@/lib/auth";
-import { useMyJoinedIds } from "@/lib/joins";
-import { useMyHosted, type ExperienceStatus } from "@/lib/experiences-db";
+import { useMyHosted, useMyJoinedExperiences, type ExperienceStatus } from "@/lib/experiences-db";
 import { supabase } from "@/lib/supabase";
-import type { Mood, MyProfile, StoryVisibility } from "@/lib/types";
+import type { Experience, Mood, MyProfile, StoryVisibility } from "@/lib/types";
 
 type Mode = "view" | "edit" | "public";
 
@@ -85,10 +84,14 @@ export default function ProfileView() {
       ? []
       : MY_HOSTED.map((x) => ({ key: x.title + x.date, title: x.title, date: x.date, note: `${x.guests} משתתפים` }));
   // מי שמחובר/ת: החוויות שהצטרפתי אליהן באמת (מהשרת)
-  const joinedIds = useMyJoinedIds();
+  // (כולל חוויות שנוצרו באתר, וכאלה שהמארח/ת ביטל/ה – כדי שיהיה ברור שבוטלו)
+  const joined = useMyJoinedExperiences();
   const today = new Date().toISOString().slice(0, 10);
-  const upcoming = joinedIds
-    ? experiences.filter((e) => joinedIds.includes(e.id) && e.date >= today).sort((x, y) => x.date.localeCompare(y.date))
+  const upcoming: (Experience & { cancelled?: boolean })[] = joined
+    ? joined
+        .filter((j) => j.experience.date >= today)
+        .map((j) => ({ ...j.experience, cancelled: j.status === "cancelled" }))
+        .sort((x, y) => x.date.localeCompare(y.date))
     : profile.fresh
       ? []
       : experiences.filter((e) => MY_UPCOMING_IDS.includes(e.id));
@@ -477,6 +480,11 @@ export default function ProfileView() {
                       <CalendarDays className="h-4 w-4" aria-hidden="true" />
                       {formatDate(e.date, "short")} · {e.start}
                     </span>
+                    {e.cancelled && (
+                      <span className="mt-1 inline-block rounded-full bg-sand-200 px-2.5 py-0.5 text-sm font-semibold text-ink-900">
+                        החוויה בוטלה
+                      </span>
+                    )}
                   </span>
                 </Link>
               </li>
@@ -524,6 +532,17 @@ export default function ProfileView() {
                     )}
                     <span className="text-ink-500">
                       {x.note} · {formatDate(x.date, "short")}
+                      {x.href && (
+                        <>
+                          {" · "}
+                          <Link
+                            href={`/host/manage/${x.key}`}
+                            className="font-semibold text-terracotta-700 underline underline-offset-4"
+                          >
+                            ניהול
+                          </Link>
+                        </>
+                      )}
                     </span>
                   </li>
                 ))}

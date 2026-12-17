@@ -71,7 +71,7 @@ export default function RemoteExperience({ id }: { id: string }) {
           </p>
         </div>
       )}
-      <ExperienceView e={state.experience} remote />
+      <ExperienceView e={state.experience} remote mine={state.mine} />
     </>
   );
 }

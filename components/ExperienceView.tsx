@@ -50,7 +50,16 @@ function LevelDots({ level }: { level: Level }) {
  * דף של חוויה אחת. משמש גם לחוויות לדוגמה וגם לחוויות שנוצרו באתר (מ-Supabase).
  * remote = חוויה מהשרת: בלי משתתפים לדוגמה.
  */
-export default function ExperienceView({ e, remote = false }: { e: Experience; remote?: boolean }) {
+export default function ExperienceView({
+  e,
+  remote = false,
+  mine = false,
+}: {
+  e: Experience;
+  remote?: boolean;
+  /** חוויה שאני מארח/ת – מציגים קישור לדף הניהול */
+  mine?: boolean;
+}) {
   const place = getPlace(e.placeId);
   const host = getHost(e.hostId);
   const cat = CATEGORIES[e.category];
@@ -206,7 +215,7 @@ export default function ExperienceView({ e, remote = false }: { e: Experience; r
                   {host.story}
                 </p>
               )}
-              {!remote && (
+              {(!remote || mine) && (
               <Link
                 href={`/host/manage/${e.id}`}
                 className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-ink-700 underline underline-offset-4 hover:text-terracotta-700"

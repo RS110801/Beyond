@@ -124,8 +124,11 @@ export default function CreateExperienceForm() {
         </button>
         <p className="mt-6 text-ink-700">
           כשמשתתפים יצטרפו, בדף הניהול של החוויה יופיעו מי מגיע והאלרגיות שלהם.{" "}
-          <Link href="/host/manage/jaffa-cafe" className="font-semibold text-terracotta-700 underline underline-offset-4">
-            לדוגמה של דף ניהול
+          <Link
+            href={createdId ? `/host/manage/${createdId}` : "/host/manage/jaffa-cafe"}
+            className="font-semibold text-terracotta-700 underline underline-offset-4"
+          >
+            {createdId ? "לדף הניהול של החוויה" : "לדוגמה של דף ניהול"}
           </Link>
         </p>
       </div>

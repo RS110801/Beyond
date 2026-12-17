@@ -390,3 +390,109 @@ export function useSelectablePlaces() {
   }, []);
   return list;
 }
+
+// ------------------------------------------------------------ דף הניהול של המארח
+
+export interface ManagePerson {
+  id: string;
+  name: string;
+  avatar?: string;
+  plusOne: boolean;
+  relation: string;
+}
+
+export interface ManageAllergy {
+  /** null = לא בחר/ה לשתף את השם */
+  name: string | null;
+  avatar?: string;
+  allergies: string[];
+}
+
+export interface ManageData {
+  experience: Experience;
+  status: ExperienceStatus;
+  mine: boolean;
+  people: ManagePerson[];
+  allergies: ManageAllergy[];
+  /** כמה משתתפים צריכים כל דבר ב"מה עוזר לי" – בלי שמות */
+  needs: { need: string; people: number }[];
+}
+
+/** כל מה שהמארח/ת רואה בדף הניהול. null = לא נמצאה */
+export async function fetchHostManage(id: string): Promise<ManageData | null> {
+  const base = await fetchExperience(id);
+  if (!base || !supabase) return null;
+  if (!base.mine) return { ...base, people: [], allergies: [], needs: [] };
+  const [parts, allergies, needs] = await Promise.all([
+    supabase
+      .from("participants")
+      .select("plus_one, plus_one_relation, created_at, profiles (id, name, photo_url)")
+      .eq("experience_id", id)
+      .order("created_at"),
+    supabase.rpc("host_allergies", { exp: id }),
+    supabase.rpc("host_needs", { exp: id }),
+  ]);
+  const people: ManagePerson[] = (parts.data ?? [])
+    .filter((r) => r.profiles)
+    .map((r) => {
+      const p = r.profiles as unknown as { id: string; name: string; photo_url: string | null };
+      return {
+        id: p.id,
+        name: p.name,
+        avatar: p.photo_url ?? undefined,
+        plusOne: !!r.plus_one,
+        relation: (r.plus_one_relation as string | null) ?? "",
+      };
+    });
+  return {
+    ...base,
+    people,
+    allergies: ((allergies.data ?? []) as { name: string | null; allergies: string[] }[]).map((a) => ({
+      name: a.name,
+      avatar: a.name ? people.find((p) => p.name === a.name)?.avatar : undefined,
+      allergies: a.allergies,
+    })),
+    needs: ((needs.data ?? []) as { need: string; people: number }[]).sort((a, b) => b.people - a.people),
+  };
+}
+
+// ------------------------------------------------------------ החוויות שהצטרפתי אליהן
+
+/** החוויות שהצטרפתי אליהן, כולל כאלה שנוצרו באתר ובוטלו. null = לא מחובר/ת */
+export function useMyJoinedExperiences() {
+  const [list, setList] = useState<{ experience: Experience; status: ExperienceStatus }[] | null>(null);
+  useEffect(() => {
+    if (!supabase) return;
+    let alive = true;
+    const load = async () => {
+      const pid = await myProfileId();
+      if (!pid) {
+        if (alive) setList(null);
+        return;
+      }
+      const { data } = await supabase!
+        .from("participants")
+        .select("experience:experiences (*, place:places (*))")
+        .eq("profile_id", pid);
+      const rows = (data ?? []).map((r) => r.experience as unknown as Record<string, unknown> | null).filter(Boolean);
+      rows.forEach((r) => registerPlace(r!.place));
+      if (alive)
+        setList(
+          rows.map((r) => ({
+            // החוויות לדוגמה – מהנתונים המלאים שבאתר
+            experience: sampleExperiences.find((e) => e.id === r!.id) ?? rowToExperience(r),
+            status: r!.status as ExperienceStatus,
+          })),
+        );
+    };
+    load();
+    window.addEventListener("beyond-joins", load);
+    window.addEventListener("beyond-experiences", load);
+    return () => {
+      alive = false;
+      window.removeEventListener("beyond-joins", load);
+      window.removeEventListener("beyond-experiences", load);
+    };
+  }, []);
+  return list;
+}
