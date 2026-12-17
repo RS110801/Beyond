@@ -2,14 +2,22 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { CalendarDays, Clock, PartyPopper, ShieldCheck, UserPlus, Users, Utensils } from "lucide-react";
+import { CalendarDays, Clock, Hourglass, PartyPopper, ShieldCheck, UserPlus, Users, Utensils } from "lucide-react";
 import { spotsLeftText } from "@/lib/labels";
 import { useAddr } from "./Addr";
 import { VerifyNotice } from "./VerificationBadge";
 import { useMyProfile } from "@/lib/my-profile";
 import { supabase } from "@/lib/supabase";
 import { useUser } from "@/lib/auth";
-import { joinExperience, leaveExperience, useAttendance, type JoinResult } from "@/lib/joins";
+import {
+  joinExperience,
+  joinWaitlist,
+  leaveExperience,
+  leaveWaitlist,
+  useAttendance,
+  useWaitInfo,
+  type JoinResult,
+} from "@/lib/joins";
 import type { Gender } from "@/lib/types";
 
 const RELATIONS = ["חבר/ה", "בן/בת משפחה", "בן/בת זוג", "מלווה"];
@@ -61,7 +69,11 @@ export default function JoinPanel({
   const base = live && att ? att.taken - (mine ? 1 + (mine.plusOne ? 1 : 0) : 0) : joined;
   const taken = base + (isIn ? 1 + (plusOne ? 1 : 0) : 0);
   const left = capacity - taken;
-  const canPlusOne = plusOneAllowed && capacity - base >= 2;
+  const full = left <= 0;
+  // ברשימת ההמתנה אפשר לבקש גם פלוס אחד: נכנסים כשמתפנים שני מקומות
+  const canPlusOne = plusOneAllowed && (full || capacity - base >= 2);
+  const wait = useWaitInfo(experienceId);
+  const waitPos = live && user && !isIn ? (wait?.position ?? null) : null;
   const pct = Math.min(100, Math.round((taken / capacity) * 100));
 
   const join = async () => {
@@ -80,10 +92,20 @@ export default function JoinPanel({
       return;
     }
     setBusy(true);
-    const r = await joinExperience(experienceId, plusOneChoice && canPlusOne, relationChoice);
+    const r = full
+      ? await joinWaitlist(experienceId, plusOneChoice && canPlusOne, relationChoice)
+      : await joinExperience(experienceId, plusOneChoice && canPlusOne, relationChoice);
     setBusy(false);
     if (r === "verify") setNeedVerify(true);
     else if (r !== "ok") setNotice(r);
+  };
+
+  const leaveWait = async () => {
+    setNotice("");
+    setBusy(true);
+    const ok = await leaveWaitlist(experienceId);
+    setBusy(false);
+    if (!ok) setNotice("error");
   };
 
   const leave = async () => {
@@ -148,8 +170,8 @@ export default function JoinPanel({
             <PartyPopper className="mx-auto h-9 w-9 text-terracotta-700" aria-hidden="true" />
             <p className="mt-2 text-xl font-bold text-terracotta-700">{a("איזה כיף, את/ה בפנים!")}</p>
             <p className="mt-1 text-ink-900">
-              שמרנו לך מקום{plusOne ? ` ועוד מקום ל${relation}` : ""}. יום לפני תגיע הודעה מ{hostFirstName} עם
-              כל הפרטים.
+              שמרנו לך מקום{plusOne ? ` ועוד מקום ל${relation}` : ""}. יום לפני נזכיר לך כאן באתר ונבקש לאשר הגעה,
+              כדי ש{hostFirstName} {hostGender === "f" ? "תדע" : hostGender === "m" ? "ידע" : "ידע/תדע"} מי מגיע.
             </p>
             {hasFood && (me.prefs?.allergies.length ?? 0) > 0 && (
               <p className="mt-3 flex items-start gap-2 rounded-xl bg-white p-3 text-start text-ink-900">
@@ -171,6 +193,28 @@ export default function JoinPanel({
             {notice === "error" && (
               <p role="alert" className="mt-2 text-sm font-semibold text-terracotta-700">
                 הביטול לא הצליח. כדאי לנסות שוב בעוד רגע.
+              </p>
+            )}
+          </div>
+        ) : waitPos !== null ? (
+          <div role="status" className="mt-6 rounded-2xl bg-sand-100 p-5 text-center">
+            <Hourglass className="mx-auto h-8 w-8 text-terracotta-700" aria-hidden="true" />
+            <p className="mt-2 text-xl font-bold text-ink-900">{a("את/ה ברשימת ההמתנה", "אתם ברשימת ההמתנה")}</p>
+            <p className="mt-1 text-ink-700">
+              {waitPos === 1 ? "ראשונים בתור." : `מקום ${waitPos} בתור.`} אם יתפנה מקום, נכניס אותך אוטומטית ונספר לך
+              בכניסה הבאה לאתר.
+            </p>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={leaveWait}
+              className="mt-4 text-sm font-medium text-ink-700 underline underline-offset-4 hover:text-ink-900 disabled:opacity-60"
+            >
+              {busy ? "רגע..." : "לצאת מרשימת ההמתנה"}
+            </button>
+            {notice === "error" && (
+              <p role="alert" className="mt-2 text-sm font-semibold text-terracotta-700">
+                זה לא הצליח. כדאי לנסות שוב בעוד רגע.
               </p>
             )}
           </div>
@@ -216,15 +260,17 @@ export default function JoinPanel({
 
             <button
               type="button"
-              disabled={left <= 0 || busy}
+              disabled={busy || (full && !live)}
               aria-busy={busy}
               onClick={join}
               className="mt-5 w-full rounded-full bg-terracotta-500 px-6 py-4 text-lg font-bold text-white shadow-md transition hover:bg-terracotta-600 hover:shadow-lg active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {busy
                 ? "שומרים מקום..."
-                : left <= 0
-                  ? "הקבוצה מלאה"
+                : full
+                  ? live
+                    ? "להיכנס לרשימת המתנה"
+                    : "הקבוצה מלאה"
                   : plusOneChoice && canPlusOne
                     ? "אנחנו מצטרפים"
                     : a("אני מצטרף/ת")}
@@ -260,7 +306,11 @@ export default function JoinPanel({
                 </p>
               )}
             </div>
-            <p className="mt-3 text-center text-sm text-ink-500">אפשר לבטל עד 24 שעות לפני, בלי לתת הסבר.</p>
+            <p className="mt-3 text-center text-sm text-ink-500">
+              {full && live
+                ? `הקבוצה מלאה${wait && wait.waiting > 0 ? ` (${wait.waiting} ברשימת ההמתנה)` : ""}. אם מישהו מבטל, הראשונים בתור נכנסים אוטומטית.`
+                : "אפשר לבטל בכל שלב, בלי לתת הסבר."}
+            </p>
             {needVerify && !verified && (
               <div className="mt-5">
                 <VerifyNotice status={me.verification} action="ההצטרפות לחוויה" />
@@ -276,7 +326,7 @@ export default function JoinPanel({
       </div>
 
       {/* פס תחתון בטלפון */}
-      {!isIn && (
+      {!isIn && waitPos === null && (
         <div className="fixed inset-x-0 bottom-[68px] z-30 md:bottom-0 border-t border-sand-200 bg-white/95 px-5 py-3 backdrop-blur-md lg:hidden">
           <div className="mx-auto flex max-w-md items-center justify-between gap-4">
             <div className="min-w-0">
@@ -291,7 +341,7 @@ export default function JoinPanel({
               }}
               className="shrink-0 rounded-full bg-terracotta-500 px-6 py-3 text-lg font-bold text-white shadow-md"
             >
-              {a("אני מצטרף/ת")}
+              {full && live ? "רשימת המתנה" : a("אני מצטרף/ת")}
             </a>
           </div>
         </div>

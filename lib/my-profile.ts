@@ -154,6 +154,7 @@ async function fetchRemote(): Promise<MyProfile | null> {
       groups: (priv?.pref_groups ?? []) as (GroupType | "any")[],
       allergies: priv?.allergies ?? [],
       shareAllergyName: !!priv?.share_allergy_name,
+      noAllergies: !!priv?.no_allergies,
     },
     // משתמש/ת אמיתי/ת: אין היסטוריה לדוגמה
     fresh: true,
@@ -193,6 +194,7 @@ async function pushRemote(p: MyProfile): Promise<boolean> {
       pref_groups: prefs.groups,
       allergies: prefs.allergies,
       share_allergy_name: prefs.shareAllergyName,
+      no_allergies: !!prefs.noAllergies && prefs.allergies.length === 0,
       plus_one_name: p.plusOne?.name.trim() || null,
       plus_one_relation: p.plusOne?.relation.trim() || null,
       updated_at: new Date().toISOString(),

@@ -399,6 +399,8 @@ export interface ManagePerson {
   avatar?: string;
   plusOne: boolean;
   relation: string;
+  /** אישר/ה הגעה בתזכורת של יום לפני */
+  confirmed?: boolean;
 }
 
 export interface ManageAllergy {
@@ -416,14 +418,16 @@ export interface ManageData {
   allergies: ManageAllergy[];
   /** כמה משתתפים צריכים כל דבר ב"מה עוזר לי" – בלי שמות */
   needs: { need: string; people: number }[];
+  /** כמה מחכים ברשימת ההמתנה */
+  waiting: number;
 }
 
 /** כל מה שהמארח/ת רואה בדף הניהול. null = לא נמצאה */
 export async function fetchHostManage(id: string): Promise<ManageData | null> {
   const base = await fetchExperience(id);
   if (!base || !supabase) return null;
-  if (!base.mine) return { ...base, people: [], allergies: [], needs: [] };
-  const [parts, allergies, needs] = await Promise.all([
+  if (!base.mine) return { ...base, people: [], allergies: [], needs: [], waiting: 0 };
+  const [parts, allergies, needs, attendance, wait] = await Promise.all([
     supabase
       .from("participants")
       .select("plus_one, plus_one_relation, created_at, profiles (id, name, photo_url)")
@@ -431,7 +435,15 @@ export async function fetchHostManage(id: string): Promise<ManageData | null> {
       .order("created_at"),
     supabase.rpc("host_allergies", { exp: id }),
     supabase.rpc("host_needs", { exp: id }),
+    supabase.rpc("host_attendance", { exp: id }),
+    supabase.rpc("waitlist_info", { exp: id }),
   ]);
+  const confirmed = new Set(
+    ((attendance.data ?? []) as { profile_id: string; confirmed_at: string | null }[])
+      .filter((r) => r.confirmed_at)
+      .map((r) => r.profile_id),
+  );
+  const waitRow = (Array.isArray(wait.data) ? wait.data[0] : wait.data) as { waiting: number } | null | undefined;
   const people: ManagePerson[] = (parts.data ?? [])
     .filter((r) => r.profiles)
     .map((r) => {
@@ -442,6 +454,7 @@ export async function fetchHostManage(id: string): Promise<ManageData | null> {
         avatar: p.photo_url ?? undefined,
         plusOne: !!r.plus_one,
         relation: (r.plus_one_relation as string | null) ?? "",
+        confirmed: confirmed.has(p.id),
       };
     });
   return {
@@ -453,6 +466,7 @@ export async function fetchHostManage(id: string): Promise<ManageData | null> {
       allergies: a.allergies,
     })),
     needs: ((needs.data ?? []) as { need: string; people: number }[]).sort((a, b) => b.people - a.people),
+    waiting: waitRow?.waiting ?? 0,
   };
 }
 

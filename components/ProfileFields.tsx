@@ -303,19 +303,35 @@ export function PrefsPicker({
   const presetLabels = ALLERGY_PRESETS.map((p) => p.label);
   const customAllergies = value.allergies.filter((x) => !presetLabels.includes(x));
 
+  // "אין לי העדפות מיוחדות": בלי שבת/כשר/צמחוני, וכל סוג קבוצה מתאים
+  const noPrefs =
+    !value.shabbat && !value.kosher && !value.vegetarian && value.groups.length === 1 && value.groups[0] === "any";
+  const noAllergies = !!value.noAllergies && value.allergies.length === 0;
+
   const toggleGroup = (g: GroupType | "any") => {
     if (g === "any") return set({ groups: value.groups.includes("any") ? [] : ["any"] });
     set({ groups: toggle(value.groups.filter((x) => x !== "any"), g) });
   };
   const addCustom = () => {
     const t = custom.trim();
-    if (t && !value.allergies.includes(t)) set({ allergies: [...value.allergies, t] });
+    if (t && !value.allergies.includes(t)) set({ allergies: [...value.allergies, t], noAllergies: false });
     setCustom("");
     setAdding(false);
   };
 
   return (
     <div className="space-y-7">
+      <div>
+        <PrefChip
+          on={noPrefs}
+          onClick={() =>
+            set(noPrefs ? { groups: [] } : { shabbat: false, kosher: false, vegetarian: false, groups: ["any"] })
+          }
+        >
+          אין לי העדפות מיוחדות
+        </PrefChip>
+        <p className="mt-1.5 text-sm text-ink-700">או לבחור כאן למטה מה מתאים:</p>
+      </div>
       <fieldset>
         <legend className="font-semibold text-ink-900">מה מתאים לי</legend>
         <div className="mt-2 flex flex-wrap gap-2">
@@ -354,8 +370,18 @@ export function PrefsPicker({
           רק המארח של חוויה שהצטרפת אליה יראה את זה, כדי שיוכל להתכונן.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
+          <PrefChip
+            on={noAllergies}
+            onClick={() => set(noAllergies ? { noAllergies: false } : { allergies: [], noAllergies: true })}
+          >
+            אין לי אלרגיות
+          </PrefChip>
           {presetLabels.map((l) => (
-            <PrefChip key={l} on={value.allergies.includes(l)} onClick={() => set({ allergies: toggle(value.allergies, l) })}>
+            <PrefChip
+              key={l}
+              on={value.allergies.includes(l)}
+              onClick={() => set({ allergies: toggle(value.allergies, l), noAllergies: false })}
+            >
               {l}
             </PrefChip>
           ))}

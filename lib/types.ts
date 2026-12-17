@@ -51,6 +51,8 @@ export interface Prefs {
   allergies: string[];
   /** האם המארח רואה את השם ליד האלרגיה */
   shareAllergyName: boolean;
+  /** סימן/ה במפורש "אין לי אלרגיות" (שונה מ"עוד לא מילאתי") */
+  noAllergies?: boolean;
 }
 
 /** "הסיפור שלי" – מי יודע מה קרה לי */

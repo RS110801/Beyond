@@ -813,7 +813,8 @@ function PrefsSummary({ profile, a }: { profile: MyProfile; a: (t: string) => st
   const groups = p.groups.includes("any")
     ? "לא משנה לי"
     : p.groups.map((g) => (g === "any" ? "" : GROUPS[g].label)).join(", ");
-  const empty = items.length === 0 && !groups && p.allergies.length === 0;
+  const noAllergies = !!p.noAllergies && p.allergies.length === 0;
+  const empty = items.length === 0 && !groups && p.allergies.length === 0 && !noAllergies;
   return (
     <section aria-labelledby="prefs-title" className={card}>
       <SectionTitle id="prefs-title">ההעדפות שלי</SectionTitle>
@@ -835,6 +836,12 @@ function PrefsSummary({ profile, a }: { profile: MyProfile; a: (t: string) => st
             <div>
               <dt className="text-sm text-ink-500">איזו קבוצה מתאימה לי</dt>
               <dd className="font-semibold text-ink-900">{groups}</dd>
+            </div>
+          )}
+          {noAllergies && (
+            <div>
+              <dt className="text-sm text-ink-500">אלרגיות</dt>
+              <dd className="font-semibold text-ink-900">אין לי אלרגיות</dd>
             </div>
           )}
           {p.allergies.length > 0 && (

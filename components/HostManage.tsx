@@ -67,6 +67,7 @@ export default function HostManage({ id }: { id: string }) {
       people={d.people}
       allergies={d.allergies}
       needs={d.needs}
+      waiting={d.waiting}
     />
   );
 }

@@ -237,3 +237,169 @@ export function useMyJoinedIds() {
   }, []);
   return ids;
 }
+
+// ------------------------------------------------------------ רשימת המתנה
+
+export interface WaitInfo {
+  /** כמה מחכים ברשימה */
+  waiting: number;
+  /** המקום שלי בתור (1 = הראשון/ה), או null כשאני לא ברשימה */
+  position: number | null;
+}
+
+export async function fetchWaitInfo(experienceId: string): Promise<WaitInfo | null> {
+  if (!supabase) return null;
+  const { data, error } = await supabase.rpc("waitlist_info", { exp: experienceId });
+  if (error || !data) return null;
+  const row = (Array.isArray(data) ? data[0] : data) as { waiting: number; my_position: number | null } | undefined;
+  return { waiting: row?.waiting ?? 0, position: row?.my_position ?? null };
+}
+
+/** רשימת ההמתנה של חוויה. null = לא מחובר/ת או שאין עוד את הטבלה בשרת */
+export function useWaitInfo(experienceId: string) {
+  const [info, setInfo] = useState<WaitInfo | null>(null);
+  useEffect(() => {
+    let alive = true;
+    const load = () =>
+      fetchWaitInfo(experienceId)
+        .then((w) => alive && setInfo(w))
+        .catch(() => {});
+    load();
+    window.addEventListener(EVENT, load);
+    const sub = supabase?.auth.onAuthStateChange(() => setTimeout(load, 0));
+    return () => {
+      alive = false;
+      window.removeEventListener(EVENT, load);
+      sub?.data.subscription.unsubscribe();
+    };
+  }, [experienceId]);
+  return info;
+}
+
+export async function joinWaitlist(experienceId: string, plusOne: boolean, relation: string): Promise<JoinResult> {
+  if (!supabase) return "error";
+  const who = await me();
+  if (!who) return "login";
+  const { error } = await supabase.from("waitlist").insert({
+    experience_id: experienceId,
+    profile_id: who.profileId,
+    plus_one: plusOne,
+    plus_one_relation: plusOne ? relation : null,
+  });
+  if (error && error.code !== "23505") {
+    if (error.code === "42501") {
+      const { data } = await supabase.from("profiles").select("verification").eq("id", who.profileId).single();
+      if (data?.verification !== "verified") return "verify";
+    }
+    console.error("waitlist failed", error);
+    return "error";
+  }
+  changed();
+  return "ok";
+}
+
+export async function leaveWaitlist(experienceId: string): Promise<boolean> {
+  if (!supabase) return false;
+  const who = await me();
+  if (!who) return false;
+  const { error } = await supabase
+    .from("waitlist")
+    .delete()
+    .eq("experience_id", experienceId)
+    .eq("profile_id", who.profileId);
+  if (error) {
+    console.error("leave waitlist failed", error);
+    return false;
+  }
+  changed();
+  return true;
+}
+
+// ------------------------------------------------------------ תזכורת, אישור הגעה, מקום שהתפנה
+
+export interface MyJoin {
+  experienceId: string;
+  title: string;
+  /** YYYY-MM-DD */
+  date: string;
+  /** HH:MM */
+  start: string;
+  status: string;
+  confirmed: boolean;
+  /** נכנס/ה מרשימת ההמתנה ועוד לא ראה/תה את ההודעה */
+  promoted: boolean;
+}
+
+/** ההצטרפויות שלי, עם אישור הגעה והודעת "התפנה לך מקום". null = לא מחובר/ת */
+export async function fetchMyJoins(): Promise<MyJoin[] | null> {
+  if (!supabase) return null;
+  const who = await me();
+  if (!who) return null;
+  const { data, error } = await supabase
+    .from("participants")
+    .select("experience_id, confirmed_at, promoted_at, experience:experiences (title, date, start_time, status)")
+    .eq("profile_id", who.profileId);
+  if (error || !data) return null;
+  type Row = {
+    experience_id: string;
+    confirmed_at: string | null;
+    promoted_at: string | null;
+    experience: { title: string; date: string; start_time: string; status: string } | null;
+  };
+  return (data as unknown as Row[])
+    .filter((r) => r.experience)
+    .map((r) => ({
+      experienceId: r.experience_id,
+      title: r.experience!.title,
+      date: r.experience!.date,
+      start: r.experience!.start_time.slice(0, 5),
+      status: r.experience!.status,
+      confirmed: !!r.confirmed_at,
+      promoted: !!r.promoted_at,
+    }));
+}
+
+export function useMyJoins() {
+  const [joins, setJoins] = useState<MyJoin[] | null>(null);
+  useEffect(() => {
+    if (!supabase) return;
+    let alive = true;
+    const load = () =>
+      fetchMyJoins()
+        .then((j) => alive && setJoins(j))
+        .catch(() => {});
+    load();
+    window.addEventListener(EVENT, load);
+    const sub = supabase.auth.onAuthStateChange(() => setTimeout(load, 0));
+    return () => {
+      alive = false;
+      window.removeEventListener(EVENT, load);
+      sub.data.subscription.unsubscribe();
+    };
+  }, []);
+  return joins;
+}
+
+async function updateMine(experienceId: string, patch: Record<string, string | null>) {
+  if (!supabase) return false;
+  const who = await me();
+  if (!who) return false;
+  const { error } = await supabase
+    .from("participants")
+    .update(patch)
+    .eq("experience_id", experienceId)
+    .eq("profile_id", who.profileId);
+  if (error) {
+    console.error("update join failed", error);
+    return false;
+  }
+  changed();
+  return true;
+}
+
+/** "מגיע/ה ✓" */
+export const confirmAttendance = (experienceId: string) =>
+  updateMine(experienceId, { confirmed_at: new Date().toISOString() });
+
+/** ראיתי את ההודעה "התפנה לך מקום" */
+export const ackPromotion = (experienceId: string) => updateMine(experienceId, { promoted_at: null });

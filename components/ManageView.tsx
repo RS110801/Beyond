@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   ArrowRight,
   CalendarDays,
+  Check,
   CircleSlash,
   HeartHandshake,
   Lock,
@@ -33,6 +34,7 @@ export default function ManageView({
   demo,
   demoLockText,
   status,
+  waiting = 0,
 }: {
   e: Experience;
   people: ManagePerson[];
@@ -44,6 +46,8 @@ export default function ManageView({
   /** בחוויות לדוגמה: מי רואה את הדף (לפי המגדר של המארח לדוגמה) */
   demoLockText?: string;
   status?: ExperienceStatus;
+  /** כמה מחכים ברשימת ההמתנה */
+  waiting?: number;
 }) {
   const a = useAddr();
   const [cancelled, setCancelled] = useState(status === "cancelled");
@@ -142,11 +146,30 @@ export default function ManageView({
                     פלוס אחד{p.relation ? `: ${p.relation}` : ""}
                   </span>
                 )}
+                {p.confirmed && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-sand-100 px-2.5 py-0.5 text-sm font-semibold text-ink-900">
+                    <Check className="h-3.5 w-3.5 text-terracotta-700" aria-hidden="true" />
+                    אישור הגעה
+                  </span>
+                )}
               </li>
             ))}
           </ul>
         ) : (
           <p className="mt-3 text-ink-700">עוד אף אחד לא הצטרף.</p>
+        )}
+        {!demo && people.length > 0 && (
+          <p className="mt-3 text-sm text-ink-700">
+            יום לפני החוויה נבקש מהמשתתפים לאשר הגעה.{" "}
+            {people.filter((p) => p.confirmed).length > 0 &&
+              `עד עכשיו אישרו ${people.filter((p) => p.confirmed).length} מתוך ${people.length}.`}
+          </p>
+        )}
+        {waiting > 0 && (
+          <p className="mt-3 rounded-2xl bg-sand-100 p-3 text-ink-900">
+            <span className="font-semibold">ברשימת ההמתנה: {waiting}.</span> אם מישהו מבטל, הראשונים בתור נכנסים
+            אוטומטית.
+          </p>
         )}
       </section>
 

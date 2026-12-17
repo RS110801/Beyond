@@ -4,6 +4,7 @@ import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import MobileNav from "@/components/MobileNav";
+import AttendanceBar from "@/components/AttendanceBar";
 
 const heebo = Heebo({
   subsets: ["hebrew", "latin"],
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           דילוג לתוכן הראשי
         </a>
         <Header />
+        <AttendanceBar />
         <main id="main" className="pb-24 md:pb-0">
           {children}
         </main>
