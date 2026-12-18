@@ -13,13 +13,30 @@ const SCHEMA = {
       type: "ARRAY",
       items: {
         type: "OBJECT",
-        properties: { id: { type: "STRING" }, reason: { type: "STRING" } },
-        required: ["id", "reason"],
+        properties: {
+          id: { type: "STRING" },
+          shared: { type: "ARRAY", items: { type: "STRING" } },
+          reason: {
+            type: "STRING",
+            description: "ONE Hebrew sentence that starts with 'גם {name}' and names the shared points",
+          },
+        },
+        required: ["id", "shared", "reason"],
+        propertyOrdering: ["id", "shared", "reason"],
       },
     },
   },
   required: ["matches"],
 };
+
+// לפיצ'ר הזה בלבד: המודל שכתב את המשפטים הכי מדויקים בבדיקה (חינמי, כ-6 שניות).
+// gemini-3.5-flash כתב טוב באותה מידה אבל לקח כ-40 שניות – איטי מדי לאתר.
+// אם הוא עמוס או איטי – חוזרים לרשימה הרגילה (gemini-3.5-flash-lite וכו')
+const PREFER = ["gemini-3.1-flash-lite"];
+
+// משפטים שנכונים לכל פצוע/ה, ולכן לא אומרים כלום
+const GENERIC =
+  /עבר[הו]? פציעה|חוו[הת]?ה? פציעה|ימים טובים|ממשיכ[הים]* ביום|דרך מורכבת|תקופה קשה|מתמודד(?:ת|ים|ות)?(?:\/ת)?/;
 
 type PoolRow = {
   profile_id: string;
@@ -28,28 +45,45 @@ type PoolRow = {
   is_me: boolean;
 };
 
+/** כשהמגדר ידוע, מתקנים צורות עם לוכסן שה-AI כתב בטעות: נפצע/ה → נפצע או נפצעה, הוא/היא → הוא או היא */
+function fixSlashes(text: string, gender: PoolRow["gender"]) {
+  if (!gender) return text;
+  return text.replace(/([\u0590-\u05FF]+)\/([\u0590-\u05FF]+)/g, (_, a: string, b: string) => {
+    const suffix = b.length <= 2;
+    if (gender === "m") return a;
+    return suffix ? a + b : b;
+  });
+}
+
 /** ההוראות ל-Gemini */
 function matchSystem() {
   return [
     "You help members of BEYOND, a community of wounded IDF veterans, find peers who went through something similar.",
     SAFETY,
     "You get the user's own short story and a list of other members' stories.",
-    "Match ONLY by the stories: the kind of injury or coping (for example a leg injury, PTSD, hearing loss,",
-    "a long rehabilitation) and how it affects daily life (for example avoiding crowds, preferring small groups,",
-    "returning slowly to life). Ignore hobbies and interests completely.",
-    "ALWAYS return the 3 members whose coping is closest to the user's, closest first (fewer only if the list is shorter).",
-    "Never return an empty list when the list has members: even if nobody is a perfect match, pick the closest ones.",
-    "Use only ids from the list (like p3).",
+    "Every member is a wounded veteran, so being injured, rehabilitation, coping, army or reserve service and 'good and bad days'",
+    "are NOT shared points: they are true for everyone.",
     "",
-    "For each pick write ONE Hebrew sentence (max 22 words) that starts with 'גם {name}' and says what kind of",
-    "coping they share and how it shows in daily life. Write the literal placeholder {name}; it is replaced later.",
-    "If only part of the coping is shared, mention only the shared part, honestly.",
-    "Good examples: 'גם {name} מתמודד עם פציעה ברגל, וגם הוא מחפש מקומות בלי עומס',",
-    "'גם {name} חוזרת לאט לחיים אחרי פוסט טראומה, ומעדיפה קבוצות קטנות'.",
-    "Bad (too general, fits anyone): 'גם {name} עבר דרך מורכבת'.",
+    "Step 1: for each member, list the SPECIFIC points that appear in BOTH stories (the user's and theirs). Only three kinds count:",
+    "(a) the kind or body area of the injury, for example leg, knee, back, hand, hearing, eyes, head, PTSD;",
+    "(b) a daily difficulty, for example crowds, noise, sudden sounds, fatigue, long walks, stairs, pain, sleep;",
+    "(c) what they are returning to, for example hiking, photography, music, the sea, sport, cooking, dogs.",
+    "A point counts only if both stories clearly mention it (similar wording is fine: crowded = full of people).",
+    "Write each point as 2-4 Hebrew words, for example: פציעה ברגל, קושי במקומות עמוסים, רגישות לרעש, חזרה לטיולים, צילום.",
+    "Step 2: return the 3 members with the MOST shared points, most points first. Put the points in 'shared'.",
+    "Always return 3 members when the list has 3 or more, even if some share only one point. Use only ids from the list (like p3).",
+    "",
+    "Step 3: for each pick write ONE Hebrew sentence (max 22 words) that starts with 'גם {name}' and names at least one,",
+    "preferably two, of the shared points in plain words. Write the literal placeholder {name}; it is replaced later.",
+    "Forbidden, because they fit any wounded veteran: 'עבר פציעה', 'חווה פציעה', 'מתמודד', 'ימים טובים ופחות',",
+    "'ממשיך ביום יום', 'דרך מורכבת', 'תקופה קשה'. Never use the word מתמודד in any form.",
+    "Good: 'גם {name} נפצע ברגל, וגם הוא לומד לטייל שוב בקצב שלו'.",
+    "Good: 'גם {name} נמנעת ממקומות עמוסים ורועשים, ומוצאת שקט דרך המצלמה'.",
+    "Bad: 'גם {name} חווה פציעה פיזית'. Bad: 'גם {name} עבר פציעה ומתמודד עם ימים טובים יותר ופחות'.",
     "Use the other member's grammatical gender for every verb and pronoun: m = masculine, f = feminine;",
-    "if unknown, write each gendered word as masculine/feminine with a slash (for example מתמודד/ת).",
-    "Never mention events, places, dates, army units or medical details beyond the type of coping. Never quote the stories.",
+    "only if the gender is unknown, write each gendered word as masculine/feminine with a slash (for example נפצע/ה).",
+    "A shared point must really appear in both stories: check each one again before listing it.",
+    "Never mention events, places, dates, army units, diagnoses or medical details. Never quote the stories.",
     "Write simple, natural and correct Hebrew, using Hebrew letters only.",
   ].join("\n");
 }
@@ -101,25 +135,35 @@ export async function POST(req: Request) {
 
   const prompt = `<user_text>${mine.story}</user_text>\n\nOther members:\n${JSON.stringify(list)}`;
 
+  type Pick = { id: string; gender: PoolRow["gender"]; shared: string[]; reason: string };
   /** מתרגם את התשובה של ה-AI לאנשים מהרשימה. סובלני לפורמט: p3, 3, "P3" */
   const toPicks = (out: unknown) => {
     const arr = Array.isArray((out as { matches?: unknown })?.matches)
-      ? ((out as { matches: unknown[] }).matches as { id?: unknown; reason?: unknown }[])
+      ? ((out as { matches: unknown[] }).matches as { id?: unknown; shared?: unknown; reason?: unknown }[])
       : null;
-    if (!arr) return { arr: null, picks: [] as { id: string; gender: PoolRow["gender"]; reason: string }[] };
+    if (!arr) return { arr: null, picks: [] as Pick[] };
     const seen = new Set<string>();
-    const picks = arr.flatMap((m) => {
+    const picks = arr.flatMap((m): Pick[] => {
       const n = Number(String(m?.id ?? "").replace(/[^0-9]/g, ""));
       const row = others[n - 1];
       if (!row || seen.has(row.profile_id)) return [];
       seen.add(row.profile_id);
-      return [{ id: row.profile_id, gender: row.gender, reason: typeof m.reason === "string" ? m.reason : "" }];
+      const shared = (Array.isArray(m.shared) ? m.shared : [])
+        .filter((s): s is string => typeof s === "string")
+        .map((s) => s.replace(/[\u0600-\u06FF]+/g, "").trim())
+        .filter((s) => s && !GENERIC.test(s))
+        .slice(0, 4);
+      return [{ id: row.profile_id, gender: row.gender, shared, reason: typeof m.reason === "string" ? m.reason : "" }];
     });
-    return { arr, picks: picks.slice(0, 3) };
+    // הדירוג: קודם מי שיש לו/ה הכי הרבה נקודות ספציפיות משותפות.
+    // מי שאין לו/ה אף נקודה משותפת מופיע רק אם אין אף אחד אחר
+    picks.sort((x, y) => y.shared.length - x.shared.length);
+    const withPoints = picks.filter((p) => p.shared.length > 0);
+    return { arr, picks: (withPoints.length ? withPoints : picks).slice(0, 3) };
   };
 
   try {
-    let out = await askGemini<unknown>(matchSystem(), prompt, SCHEMA);
+    let out = await askGemini<unknown>(matchSystem(), prompt, SCHEMA, { prefer: PREFER, preferTimeoutMs: 20_000 });
     let { arr, picks: picked } = toPicks(out);
     // אם ה-AI לא בחר אף אחד – מבקשים פעם נוספת, בניסוח ברור יותר
     if (picked.length === 0) {
@@ -128,6 +172,7 @@ export async function POST(req: Request) {
         matchSystem() + "\nYou MUST return exactly 3 members from the list (the closest ones), never an empty list.",
         prompt,
         SCHEMA,
+        { prefer: PREFER, preferTimeoutMs: 15_000 },
       );
       ({ arr, picks: picked } = toPicks(out));
     }
@@ -150,16 +195,20 @@ export async function POST(req: Request) {
     const first = new Map((names ?? []).map((n) => [n.id as string, String(n.name).split(" ")[0]]));
     const matches = picked.map((p) => {
       const name = first.get(p.id) ?? "";
-      // תיקון אוטומטי: בלי אותיות זרות, עם השם, ולעולם לא בלי משפט
+      // תיקון אוטומטי: בלי אותיות זרות, עם השם
       let reason = p.reason
         .replace(/[\u0600-\u06FF]+/g, "")
         .replace(/\{\s*name\s*\}|\{שם\}|\[name\]/gi, name)
+        .replace(/^גם (הוא|היא|הם)(?= )/, `גם ${name}`)
         .trim();
-      if (!reason) {
+      reason = fixSlashes(reason, p.gender);
+      // משפט ריק, באנגלית, או כללי מדי ("עבר פציעה", "מתמודד"...) – בונים משפט מהנקודות המשותפות עצמן
+      if (!reason || GENERIC.test(reason) || /[a-z]/i.test(reason)) {
+        const pts = p.shared;
+        const list = pts.length > 1 ? `${pts.slice(0, -1).join(", ")} ו${pts[pts.length - 1]}` : pts[0];
         const wrote = p.gender === "f" ? "כתבה" : p.gender === "m" ? "כתב" : "כתב/כתבה";
-        reason = `גם ${name} ${wrote} סיפור שדומה לשלך.`;
-      }
-      else if (name && !reason.includes(name)) reason = `${name}: ${reason}`;
+        reason = list ? `גם אצל ${name}: ${list}.` : `גם ${name} ${wrote} סיפור שדומה לשלך.`;
+      } else if (name && !reason.includes(name)) reason = `${name}: ${reason}`;
       return { id: p.id, reason: reason.slice(0, 220) };
     });
     return Response.json({ matches });

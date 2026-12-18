@@ -95,12 +95,20 @@ const RETRY = new Set([429, 500, 502, 503, 504]);
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** שולח בקשה ל-Gemini ומקבל JSON לפי המבנה שביקשנו */
-export async function askGemini<T>(system: string, prompt: string, schema: object): Promise<T> {
+export async function askGemini<T>(
+  system: string,
+  prompt: string,
+  schema: object,
+  /** מודלים חזקים יותר (גם הם חינמיים) לנסות קודם. אם הם עמוסים או איטיים, חוזרים לרשימה הרגילה */
+  opts: { prefer?: string[]; preferTimeoutMs?: number } = {},
+): Promise<T> {
   // מנקים רווחים, שורה חדשה או מרכאות שאולי נכנסו בהעתקה
   const key = (process.env.GEMINI_API_KEY ?? "").trim().replace(/^["']|["']$/g, "");
   if (!key) throw new AiCallError("K0", "GEMINI_API_KEY is missing");
   let last: AiCallError = new AiCallError("GM", "no gemini model available");
-  for (const [i, model] of MODELS.entries()) {
+  const prefer = opts.prefer ?? [];
+  const models = Array.from(new Set([...prefer, ...MODELS]));
+  for (const [i, model] of models.entries()) {
     if (i > 0) await wait(700);
     let res: Response;
     try {
@@ -112,7 +120,7 @@ export async function askGemini<T>(system: string, prompt: string, schema: objec
           contents: [{ role: "user", parts: [{ text: prompt }] }],
           generationConfig: { responseMimeType: "application/json", responseSchema: schema, temperature: 0.6 },
         }),
-        signal: AbortSignal.timeout(15_000),
+        signal: AbortSignal.timeout(prefer.includes(model) ? (opts.preferTimeoutMs ?? 25_000) : 15_000),
       });
     } catch (e) {
       const timeout = e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError");
