@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { CalendarDays, Check, ImagePlus, MapPin, PartyPopper, Users } from "lucide-react";
+import { CalendarDays, Check, ImagePlus, LoaderCircle, MapPin, PartyPopper, Sparkles, Users } from "lucide-react";
 import { HOST_IMAGE_CHOICES } from "@/lib/data";
 import { CATEGORIES, MOODS, NEEDS, PLACE_NEED_IDS, REGIONS, formatDate } from "@/lib/labels";
 import { GROUPS, GROUP_TYPES, experienceTags, isShabbatTime } from "@/lib/prefs";
@@ -14,6 +14,7 @@ import { useMyProfile } from "@/lib/my-profile";
 import { supabase } from "@/lib/supabase";
 import { useUser } from "@/lib/auth";
 import { createExperience, suggestPlace, uploadExperienceImage, useSelectablePlaces } from "@/lib/experiences-db";
+import { AI_ERROR_TEXT, callAi, type AiFail } from "@/lib/ai";
 
 /** ערך מיוחד ברשימת המקומות: "להציע מקום חדש" */
 const NEW_PLACE = "__new";
@@ -48,6 +49,10 @@ export default function CreateExperienceForm() {
   const [capacity, setCapacity] = useState(8);
   const [plusOne, setPlusOne] = useState(true);
   const [description, setDescription] = useState("");
+  // "עזרו לי לכתוב"
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiText, setAiText] = useState("");
+  const [aiError, setAiError] = useState<AiFail | "">("");
   const [image, setImage] = useState(HOST_IMAGE_CHOICES[0].src);
   // ---- תמונה משלי
   const [customFile, setCustomFile] = useState<File | null>(null);
@@ -293,6 +298,81 @@ export default function CreateExperienceForm() {
               placeholder="איך זה מתחיל, מה הקצב, מה הכי כיף בזה..."
             />
           </label>
+          <div className="mt-3">
+            <button
+              type="button"
+              disabled={aiBusy}
+              aria-busy={aiBusy}
+              onClick={async () => {
+                setAiError("");
+                setAiText("");
+                if (title.trim().length < 3 && description.trim().length < 10) {
+                  setAiError("bad");
+                  return;
+                }
+                setAiBusy(true);
+                const r = await callAi<{ text: string }>("write", {
+                  title,
+                  category,
+                  moods,
+                  place: isNewPlace ? `${npName} ${npCity}`.trim() : `${place.name}, ${place.city}`,
+                  draft: description,
+                });
+                setAiBusy(false);
+                if (r.ok) setAiText(r.data.text);
+                else setAiError(r.error);
+              }}
+              className="inline-flex items-center gap-2 rounded-full border-2 border-terracotta-500 bg-white px-5 py-2.5 font-bold text-terracotta-600 transition hover:bg-terracotta-50 disabled:opacity-60"
+            >
+              {aiBusy ? (
+                <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden="true" />
+              ) : (
+                <Sparkles className="h-5 w-5" aria-hidden="true" />
+              )}
+              {aiBusy ? "כותבים..." : "עזרו לי לכתוב"}
+            </button>
+            <p className="mt-1.5 text-sm text-ink-700">
+              {description.trim()
+                ? "הבינה המלאכותית תשפר את מה שכתבת."
+                : "הבינה המלאכותית תכתוב הצעה לפי השם, סוג הפעילות והמקום."}{" "}
+              נשלחים ל-Google רק פרטי החוויה.
+            </p>
+            <div aria-live="polite">
+              {aiError && (
+                <p role="alert" className="mt-3 rounded-2xl bg-sand-100 p-3 font-semibold text-terracotta-700">
+                  {aiError === "bad" ? "כדי לקבל עזרה, צריך קודם לכתוב שם לחוויה." : AI_ERROR_TEXT[aiError]}
+                </p>
+              )}
+              {aiText && (
+                <div className="mt-3 rounded-2xl bg-sand-100 p-4">
+                  <p className="flex items-center gap-1.5 text-sm font-semibold text-ink-700">
+                    <Sparkles className="h-4 w-4 text-terracotta-500" aria-hidden="true" />
+                    ההצעה:
+                  </p>
+                  <p className="mt-1 leading-relaxed text-ink-900">{aiText}</p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDescription(aiText);
+                        setAiText("");
+                      }}
+                      className="rounded-full bg-terracotta-500 px-5 py-2 font-bold text-white transition hover:bg-terracotta-600"
+                    >
+                      להשתמש בזה
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setAiText("")}
+                      className="rounded-full px-4 py-2 font-semibold text-ink-700 hover:bg-white"
+                    >
+                      לא תודה
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
         </fieldset>
 
         {/* תמונה */}
