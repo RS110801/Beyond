@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "./supabase";
 import { addHosts, addPlaces, experiences as sampleExperiences, places as samplePlaces } from "./data";
 import { PLACE_NEED_IDS } from "./labels";
+import { summarizeFeedback, type FeedbackSummary } from "./feedback";
 import type {
   Category,
   Experience,
@@ -420,14 +421,16 @@ export interface ManageData {
   needs: { need: string; people: number }[];
   /** כמה מחכים ברשימת ההמתנה */
   waiting: number;
+  /** סיכום "איך היה?", בלי שמות */
+  feedback: FeedbackSummary | null;
 }
 
 /** כל מה שהמארח/ת רואה בדף הניהול. null = לא נמצאה */
 export async function fetchHostManage(id: string): Promise<ManageData | null> {
   const base = await fetchExperience(id);
   if (!base || !supabase) return null;
-  if (!base.mine) return { ...base, people: [], allergies: [], needs: [], waiting: 0 };
-  const [parts, allergies, needs, attendance, wait] = await Promise.all([
+  if (!base.mine) return { ...base, people: [], allergies: [], needs: [], waiting: 0, feedback: null };
+  const [parts, allergies, needs, attendance, wait, fb] = await Promise.all([
     supabase
       .from("participants")
       .select("plus_one, plus_one_relation, created_at, profiles (id, name, photo_url)")
@@ -437,6 +440,7 @@ export async function fetchHostManage(id: string): Promise<ManageData | null> {
     supabase.rpc("host_needs", { exp: id }),
     supabase.rpc("host_attendance", { exp: id }),
     supabase.rpc("waitlist_info", { exp: id }),
+    supabase.rpc("host_feedback", { exp: id }),
   ]);
   const confirmed = new Set(
     ((attendance.data ?? []) as { profile_id: string; confirmed_at: string | null }[])
@@ -467,6 +471,7 @@ export async function fetchHostManage(id: string): Promise<ManageData | null> {
     })),
     needs: ((needs.data ?? []) as { need: string; people: number }[]).sort((a, b) => b.people - a.people),
     waiting: waitRow?.waiting ?? 0,
+    feedback: fb.error ? null : summarizeFeedback((fb.data ?? []) as Parameters<typeof summarizeFeedback>[0]),
   };
 }
 

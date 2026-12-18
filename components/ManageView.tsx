@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import Avatar from "./Avatar";
 import IceBreakers from "./IceBreakers";
+import type { FeedbackSummary } from "@/lib/feedback";
 import { useAddr } from "./Addr";
 import { formatDate, NEEDS } from "@/lib/labels";
 import { ALLERGY_PRESETS, FOOD } from "@/lib/prefs";
@@ -36,6 +37,7 @@ export default function ManageView({
   demoLockText,
   status,
   waiting = 0,
+  feedback = null,
 }: {
   e: Experience;
   people: ManagePerson[];
@@ -49,6 +51,8 @@ export default function ManageView({
   status?: ExperienceStatus;
   /** כמה מחכים ברשימת ההמתנה */
   waiting?: number;
+  /** סיכום "איך היה?" */
+  feedback?: FeedbackSummary | null;
 }) {
   const a = useAddr();
   const [cancelled, setCancelled] = useState(status === "cancelled");
@@ -241,6 +245,41 @@ export default function ManageView({
           ) : (
             <p className="mt-3 text-ink-700">עוד לא סומן שום דבר.</p>
           )}
+        </section>
+      )}
+
+      {/* ---------- איך היה? ---------- */}
+      {!demo && feedback && (feedback.count > 0 || e.date < new Date().toISOString().slice(0, 10)) && (
+        <section aria-labelledby="fb-title" className="mt-6 rounded-3xl border border-sand-200 bg-white p-6">
+          <h2 id="fb-title" className="text-2xl font-bold text-ink-900">
+            איך היה? ({feedback.count} {feedback.count === 1 ? "משוב" : "משובים"})
+          </h2>
+          {feedback.count === 0 ? (
+            <p className="mt-3 text-ink-700">עוד אין משובים. המשתתפים יתבקשו למלא אחרי החוויה.</p>
+          ) : (
+            <dl className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="rounded-2xl bg-sand-100 p-4">
+                <dt className="text-sm text-ink-700">דירוג ממוצע</dt>
+                <dd className="text-2xl font-extrabold text-ink-900">
+                  {feedback.average.toFixed(1)} <span className="text-base font-semibold text-ink-700">מתוך 5</span>
+                </dd>
+              </div>
+              <div className="rounded-2xl bg-sand-100 p-4">
+                <dt className="text-sm text-ink-700">היו מגיעים שוב</dt>
+                <dd className="text-2xl font-extrabold text-ink-900">
+                  {feedback.again.yes}{" "}
+                  <span className="text-base font-semibold text-ink-700">מתוך {feedback.again.answered}</span>
+                </dd>
+              </div>
+              <div className="rounded-2xl bg-sand-100 p-4">
+                <dt className="text-sm text-ink-700">המקום היה נגיש כמו שהובטח</dt>
+                <dd className="mt-1 font-semibold text-ink-900">
+                  כן: {feedback.accessible.yes} · חלקית: {feedback.accessible.partial} · לא: {feedback.accessible.no}
+                </dd>
+              </div>
+            </dl>
+          )}
+          <p className="mt-3 text-sm text-ink-700">רק סיכום, בלי שמות.</p>
         </section>
       )}
 

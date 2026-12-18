@@ -21,6 +21,7 @@ import {
 import Avatar from "./Avatar";
 import SupportLink from "./SupportLink";
 import Kindred from "./Kindred";
+import FeedbackPrompt from "./FeedbackPrompt";
 import { VerificationBadge } from "./VerificationBadge";
 import {
   AddressPicker,
@@ -33,7 +34,7 @@ import {
   fieldCls,
 } from "./ProfileFields";
 import { addr } from "@/lib/address";
-import { experiences } from "@/lib/data";
+import { experiences, getPlace } from "@/lib/data";
 import { EMPTY_PREFS, GROUPS } from "@/lib/prefs";
 import { INTERESTS, MOODS, NEEDS, REGIONS, STORY_OPTIONS, formatDate, storyVisibleTo } from "@/lib/labels";
 import { MY_HOSTED, MY_PAST, MY_UPCOMING_IDS, useMyProfile } from "@/lib/my-profile";
@@ -70,7 +71,6 @@ export default function ProfileView() {
   const [saveFailed, setSaveFailed] = useState(false);
   const topRef = useRef<HTMLDivElement>(null);
 
-  const past = profile.fresh ? [] : MY_PAST;
   // מי שמחובר/ת: החוויות שאירחתי או שאני מארח/ת באמת (מהשרת)
   const myHosted = useMyHosted();
   const hosted: { key: string; title: string; date: string; note: string; href?: string }[] = myHosted
@@ -96,6 +96,18 @@ export default function ProfileView() {
     : profile.fresh
       ? []
       : experiences.filter((e) => MY_UPCOMING_IDS.includes(e.id));
+  // חוויות שהשתתפתי בהן (עברו ולא בוטלו) – מהשרת, או מהדוגמה
+  const joinedPast = joined
+    ? joined
+        .filter((j) => j.experience.date < today && j.status !== "cancelled")
+        .map((j) => j.experience)
+        .sort((x, y) => y.date.localeCompare(x.date))
+    : [];
+  const past = joined
+    ? joinedPast.map((e) => ({ title: e.title, place: getPlace(e.placeId)?.name ?? "", date: e.date }))
+    : profile.fresh
+      ? []
+      : MY_PAST;
 
   const switchTo = (m: Mode) => {
     if (m === "edit") setDraft(profile);
@@ -456,6 +468,9 @@ export default function ProfileView() {
           )}
         </section>
       </div>
+
+      {/* ---------- איך היה? ---------- */}
+      {joinedPast.length > 0 && <FeedbackPrompt past={joinedPast} />}
 
       {/* ---------- מישהו שמבין (AI) ---------- */}
       <Kindred />
