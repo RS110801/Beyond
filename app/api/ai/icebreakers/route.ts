@@ -1,7 +1,7 @@
 // שאלות לשבירת קרח: 5 שאלות פתיחה לפי פרטי החוויה בלבד (בלי שום מידע על המשתתפים)
-import { SAFETY, askGemini, fail, takeQuota, userClient } from "@/lib/ai-server";
+import { SAFETY, codeOf, askGemini, fail, takeQuota, userClient } from "@/lib/ai-server";
 
-export const maxDuration = 30;
+export const maxDuration = 60;
 
 const SCHEMA = {
   type: "OBJECT",
@@ -50,6 +50,6 @@ export async function POST(req: Request) {
     return Response.json({ questions });
   } catch (err) {
     console.error("icebreakers: gemini failed", err);
-    return fail("failed", 502);
+    return fail("failed", 502, codeOf(err));
   }
 }

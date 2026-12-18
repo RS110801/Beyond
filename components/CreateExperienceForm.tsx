@@ -14,7 +14,7 @@ import { useMyProfile } from "@/lib/my-profile";
 import { supabase } from "@/lib/supabase";
 import { useUser } from "@/lib/auth";
 import { createExperience, suggestPlace, uploadExperienceImage, useSelectablePlaces } from "@/lib/experiences-db";
-import { AI_ERROR_TEXT, callAi, type AiFail } from "@/lib/ai";
+import { AI_ERROR_TEXT, callAi, codeText, type AiFail } from "@/lib/ai";
 
 /** ערך מיוחד ברשימת המקומות: "להציע מקום חדש" */
 const NEW_PLACE = "__new";
@@ -53,6 +53,7 @@ export default function CreateExperienceForm() {
   const [aiBusy, setAiBusy] = useState(false);
   const [aiText, setAiText] = useState("");
   const [aiError, setAiError] = useState<AiFail | "">("");
+  const [aiCode, setAiCode] = useState<string | undefined>();
   const [image, setImage] = useState(HOST_IMAGE_CHOICES[0].src);
   // ---- תמונה משלי
   const [customFile, setCustomFile] = useState<File | null>(null);
@@ -320,7 +321,10 @@ export default function CreateExperienceForm() {
                 });
                 setAiBusy(false);
                 if (r.ok) setAiText(r.data.text);
-                else setAiError(r.error);
+                else {
+                  setAiError(r.error);
+                  setAiCode(r.code);
+                }
               }}
               className="inline-flex items-center gap-2 rounded-full border-2 border-terracotta-500 bg-white px-5 py-2.5 font-bold text-terracotta-600 transition hover:bg-terracotta-50 disabled:opacity-60"
             >
@@ -340,7 +344,9 @@ export default function CreateExperienceForm() {
             <div aria-live="polite">
               {aiError && (
                 <p role="alert" className="mt-3 rounded-2xl bg-sand-100 p-3 font-semibold text-terracotta-700">
-                  {aiError === "bad" ? "כדי לקבל עזרה, צריך קודם לכתוב שם לחוויה." : AI_ERROR_TEXT[aiError]}
+                  {aiError === "bad"
+                    ? "כדי לקבל עזרה, צריך קודם לכתוב שם לחוויה."
+                    : AI_ERROR_TEXT[aiError] + codeText(aiCode)}
                 </p>
               )}
               {aiText && (

@@ -10,7 +10,7 @@ import { useMyProfile } from "@/lib/my-profile";
 import { useAllExperiences } from "@/lib/experiences-db";
 import { byGender } from "@/lib/gender";
 import { formatDate, REGIONS } from "@/lib/labels";
-import { AI_ERROR_TEXT, callAi, type AiFail } from "@/lib/ai";
+import { AI_ERROR_TEXT, callAi, codeText, type AiFail } from "@/lib/ai";
 import {
   answerProposal,
   sendProposal,
@@ -42,6 +42,7 @@ export default function Kindred() {
   const [busy, setBusy] = useState(false);
   const [matches, setMatches] = useState<Match[] | null>(null);
   const [error, setError] = useState<AiFail | "">("");
+  const [code, setCode] = useState<string | undefined>();
 
   if (!user) return null;
 
@@ -54,7 +55,10 @@ export default function Kindred() {
     const r = await callAi<{ matches: Match[] }>("match", { address: me.address ?? "x" });
     setBusy(false);
     if (r.ok) setMatches(r.data.matches);
-    else setError(r.error);
+    else {
+      setError(r.error);
+      setCode(r.code);
+    }
   };
 
   return (
@@ -150,6 +154,7 @@ export default function Kindred() {
         {error && (
           <p role="alert" className="mt-4 rounded-2xl bg-white p-4 font-semibold text-terracotta-700">
             {AI_ERROR_TEXT[error]}
+            {codeText(code)}
           </p>
         )}
         {matches &&

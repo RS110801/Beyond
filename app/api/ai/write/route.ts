@@ -1,8 +1,8 @@
 // "עזרו לי לכתוב": משפר טיוטה של תיאור חוויה, או כותב הצעה מהשם, מסוג הפעילות ומהמקום.
 // נשלחים ל-Google רק פרטי החוויה שבטופס.
-import { SAFETY, askGemini, fail, takeQuota, userClient } from "@/lib/ai-server";
+import { SAFETY, codeOf, askGemini, fail, takeQuota, userClient } from "@/lib/ai-server";
 
-export const maxDuration = 30;
+export const maxDuration = 60;
 
 const SCHEMA = {
   type: "OBJECT",
@@ -51,6 +51,6 @@ export async function POST(req: Request) {
     return Response.json({ text });
   } catch (e) {
     console.error("write: gemini failed", e);
-    return fail("failed", 502);
+    return fail("failed", 502, codeOf(e));
   }
 }

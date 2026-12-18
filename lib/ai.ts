@@ -4,7 +4,11 @@
 import { supabase } from "./supabase";
 
 export type AiFail = "login" | "verify" | "limit" | "story" | "consent" | "host" | "bad" | "failed";
-export type AiResult<T> = { ok: true; data: T } | { ok: false; error: AiFail };
+/** code = קוד קצר שעוזר להבין מה קרה (מופיע בסוף ההודעה) */
+export type AiResult<T> = { ok: true; data: T } | { ok: false; error: AiFail; code?: string };
+
+/** "(קוד: G429)" – או כלום */
+export const codeText = (code?: string) => (code ? ` (קוד: ${code})` : "");
 
 export async function callAi<T>(path: "search" | "match" | "icebreakers" | "write", body: object): Promise<AiResult<T>> {
   if (!supabase) return { ok: false, error: "failed" };
@@ -17,11 +21,15 @@ export async function callAi<T>(path: "search" | "match" | "icebreakers" | "writ
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
       body: JSON.stringify(body),
     });
-    const json = await res.json().catch(() => ({}));
-    if (!res.ok) return { ok: false, error: (json.error as AiFail) ?? "failed" };
+    const json = await res.json().catch(() => null);
+    if (!res.ok || !json) {
+      // תשובה בלי JSON = השרת עצמו נפל (למשל H504 – לקח יותר מדי זמן)
+      if (!json) return { ok: false, error: "failed", code: `H${res.status}` };
+      return { ok: false, error: (json.error as AiFail) ?? "failed", code: json.code };
+    }
     return { ok: true, data: json as T };
   } catch {
-    return { ok: false, error: "failed" };
+    return { ok: false, error: "failed", code: "N" };
   }
 }
 

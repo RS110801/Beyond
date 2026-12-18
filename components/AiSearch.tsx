@@ -2,20 +2,20 @@
 
 import { useId, useState } from "react";
 import Link from "next/link";
-import { LoaderCircle, Sparkles } from "lucide-react";
+import { HeartHandshake, LoaderCircle, Sparkles } from "lucide-react";
 import ExperienceCard from "./ExperienceCard";
 import { useUser } from "@/lib/auth";
 import { useMyProfile } from "@/lib/my-profile";
 import { useAllExperiences } from "@/lib/experiences-db";
-import { AI_ERROR_TEXT, callAi, type AiFail } from "@/lib/ai";
+import { AI_ERROR_TEXT, callAi, codeText, type AiFail } from "@/lib/ai";
 
 const EXAMPLES = ["משהו שקט בטבע, בלי הרבה אנשים", "בא לי לזוז ולהזיע קצת", "קפה ושיחה טובה, בלי לחץ"];
 
 type State =
   | { kind: "idle" }
   | { kind: "busy" }
-  | { kind: "done"; matches: { id: string; reason: string }[] }
-  | { kind: "error"; error: AiFail };
+  | { kind: "done"; understood: boolean; distress: boolean; matches: { id: string; reason: string }[] }
+  | { kind: "error"; error: AiFail; code?: string };
 
 /**
  * "ספרו מה בא לכם": כותבים במילים שלכם, ו-Gemini מציע עד 3 חוויות.
@@ -34,11 +34,11 @@ export default function AiSearch({ className = "" }: { className?: string }) {
     if (q.trim().length < 2) return setState({ kind: "error", error: "bad" });
     if (!user) return setState({ kind: "error", error: "login" });
     setState({ kind: "busy" });
-    const r = await callAi<{ matches: { id: string; reason: string }[] }>("search", {
+    const r = await callAi<{ understood: boolean; distress: boolean; matches: { id: string; reason: string }[] }>("search", {
       text: q.trim(),
       address: me.address ?? "x",
     });
-    setState(r.ok ? { kind: "done", matches: r.data.matches } : { kind: "error", error: r.error });
+    setState(r.ok ? { kind: "done", understood: r.data.understood !== false, distress: !!r.data.distress, matches: r.data.matches ?? [] } : { kind: "error", error: r.error, code: r.code });
   };
 
   const found =
@@ -115,7 +115,10 @@ export default function AiSearch({ className = "" }: { className?: string }) {
       <div aria-live="polite">
         {state.kind === "error" && (
           <div role="alert" className="mt-5 rounded-2xl bg-white p-4 text-ink-900">
-            <p className="font-semibold">{AI_ERROR_TEXT[state.error]}</p>
+            <p className="font-semibold">
+              {AI_ERROR_TEXT[state.error]}
+              {codeText(state.code)}
+            </p>
             {state.error === "login" ? (
               <div className="mt-3 flex flex-wrap gap-2">
                 <Link
@@ -145,7 +148,25 @@ export default function AiSearch({ className = "" }: { className?: string }) {
           </div>
         )}
 
+        {state.kind === "done" && state.distress && (
+          <p className="mt-5 flex items-start gap-2 rounded-2xl bg-white p-4 text-ink-900">
+            <HeartHandshake className="mt-0.5 h-5 w-5 shrink-0 text-terracotta-600" aria-hidden="true" />
+            <span>
+              נשמע שקשה עכשיו. אם צריך לדבר עם מישהו, יש מי שמקשיב, בכל שעה.{" "}
+              <Link href="/support" className="font-semibold text-terracotta-600 underline underline-offset-4">
+                לקווי התמיכה
+              </Link>
+            </span>
+          </p>
+        )}
+        {state.kind === "done" && !state.understood && (
+          <p className="mt-5 rounded-2xl bg-white p-4 text-ink-900">
+            <span className="font-semibold">לא בטוח שהבנו מה מחפשים.</span> אפשר לנסח אחרת, למשל &quot;בא לי משהו שקט
+            בטבע&quot; או &quot;יום רע, צריך לצאת מהבית&quot;.
+          </p>
+        )}
         {state.kind === "done" &&
+          state.understood &&
           (found.length > 0 ? (
             <>
               <h3 className="mt-6 text-xl font-bold text-ink-900">

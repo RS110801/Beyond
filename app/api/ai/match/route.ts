@@ -1,9 +1,9 @@
 // "מישהו שמבין": Gemini משווה בין הסיפור שלי לסיפורים של אחרים ומציע עד 3 אנשים.
 // רק למי שהסיפור שלו/ה גלוי ל"מי שעבר משהו דומה" או ל"כולם", ורק אחרי הסכמה מפורשת – משני הצדדים.
 // ל-Google נשלחים רק הסיפורים עצמם (בלי שמות), ומגדר דקדוקי כדי לכתוב עברית נכונה.
-import { SAFETY, addressRule, askGemini, fail, takeQuota, userClient } from "@/lib/ai-server";
+import { SAFETY, codeOf, addressRule, askGemini, fail, takeQuota, userClient } from "@/lib/ai-server";
 
-export const maxDuration = 30;
+export const maxDuration = 60;
 
 const SCHEMA = {
   type: "OBJECT",
@@ -58,7 +58,7 @@ export async function POST(req: Request) {
   const { data: pool, error } = await sb.rpc("match_pool");
   if (error) {
     console.error("match: pool failed", error.message);
-    return fail("failed", 500);
+    return fail("failed", 500, `P${error.code ?? ""}`);
   }
   const rows = (pool ?? []) as PoolRow[];
   const mine = rows.find((r) => r.is_me);
@@ -108,6 +108,6 @@ export async function POST(req: Request) {
     return Response.json({ matches });
   } catch (e) {
     console.error("match: gemini failed", e);
-    return fail("failed", 502);
+    return fail("failed", 502, codeOf(e));
   }
 }

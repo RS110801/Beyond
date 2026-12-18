@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 import { Check, Copy, LoaderCircle, MessageCircleQuestion, Sparkles } from "lucide-react";
-import { AI_ERROR_TEXT, callAi, type AiFail } from "@/lib/ai";
+import { AI_ERROR_TEXT, callAi, codeText, type AiFail } from "@/lib/ai";
 
 /** דף הניהול: 5 שאלות פתיחה לחוויה, לפי פרטי החוויה בלבד */
 export default function IceBreakers({ experienceId }: { experienceId: string }) {
   const [busy, setBusy] = useState(false);
   const [questions, setQuestions] = useState<string[] | null>(null);
   const [error, setError] = useState<AiFail | "">("");
+  const [code, setCode] = useState<string | undefined>();
   const [copied, setCopied] = useState(false);
 
   const make = async () => {
@@ -18,7 +19,10 @@ export default function IceBreakers({ experienceId }: { experienceId: string }) 
     const r = await callAi<{ questions: string[] }>("icebreakers", { experienceId });
     setBusy(false);
     if (r.ok) setQuestions(r.data.questions);
-    else setError(r.error);
+    else {
+      setError(r.error);
+      setCode(r.code);
+    }
   };
 
   return (
@@ -50,6 +54,7 @@ export default function IceBreakers({ experienceId }: { experienceId: string }) 
         {error && (
           <p role="alert" className="mt-4 rounded-2xl bg-sand-100 p-4 font-semibold text-terracotta-700">
             {AI_ERROR_TEXT[error]}
+            {codeText(code)}
           </p>
         )}
         {questions && (
