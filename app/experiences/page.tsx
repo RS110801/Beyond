@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import ExperienceBrowser from "@/components/ExperienceBrowser";
 import Addr from "@/components/Addr";
+import AiSearch from "@/components/AiSearch";
 import type { Mood } from "@/lib/types";
 
 export const metadata: Metadata = { title: "חוויות קרובות אלייך" };
@@ -21,6 +22,7 @@ export default async function ExperiencesPage({
       <p className="mt-2 text-lg text-ink-700">
         מה בא לך היום? בוחרים מצב רוח, אזור ומה עוזר לך, ואנחנו נראה רק מה שמתאים.
       </p>
+      <AiSearch className="mt-6" />
       <ExperienceBrowser initialMood={initialMood} />
     </div>
   );

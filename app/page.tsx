@@ -12,6 +12,7 @@ import {
   Users,
 } from "lucide-react";
 import ExperienceCard from "@/components/ExperienceCard";
+import AiSearch from "@/components/AiSearch";
 import Addr from "@/components/Addr";
 import { IMG, experiences, getHost } from "@/lib/data";
 import { MOODS } from "@/lib/labels";
@@ -93,6 +94,13 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* ============ ספרו מה בא לכם (AI) ============ */}
+      <div className="bg-white pt-14 md:pt-16">
+        <div className="mx-auto max-w-7xl px-5 md:px-8">
+          <AiSearch />
+        </div>
+      </div>
 
       {/* ============ מה זה BEYOND? ============ */}
       <section className="bg-white py-20 md:py-24" aria-labelledby="about-title">
