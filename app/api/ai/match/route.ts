@@ -1,7 +1,8 @@
 // "מישהו שמבין": Gemini משווה בין הסיפור שלי לסיפורים של אחרים ומציע עד 3 אנשים.
 // רק למי שהסיפור שלו/ה גלוי ל"מי שעבר משהו דומה" או ל"כולם", ורק אחרי הסכמה מפורשת – משני הצדדים.
-// ל-Google נשלחים רק הסיפורים עצמם (בלי שמות), ומגדר דקדוקי כדי לכתוב עברית נכונה.
-import { SAFETY, codeOf, addressRule, askGemini, fail, takeQuota, userClient } from "@/lib/ai-server";
+// את הסיפורים שולף רק השרת, עם מפתח סודי. הדפדפן מקבל רק את 3 התוצאות (מזהה + משפט הסבר).
+// ל-Google נשלחים רק הסיפורים עצמם (בלי שמות) ומגדר דקדוקי. ההתאמה – רק לפי הסיפור, לא לפי תחביבים.
+import { SAFETY, adminClient, askGemini, codeOf, fail, takeQuota, userClient } from "@/lib/ai-server";
 
 export const maxDuration = 60;
 
@@ -22,16 +23,36 @@ const SCHEMA = {
 
 type PoolRow = {
   profile_id: string;
-  name: string;
   gender: "m" | "f" | null;
-  region: string;
-  photo_url: string | null;
   story: string;
   is_me: boolean;
 };
 
+/** ההוראות ל-Gemini */
+function matchSystem() {
+  return [
+    "You help members of BEYOND, a community of wounded IDF veterans, find peers who went through something similar.",
+    SAFETY,
+    "You get the user's own short story and a list of other members' stories.",
+    "Match ONLY by the stories: the kind of injury or coping (for example a leg injury, PTSD, hearing loss,",
+    "a long rehabilitation) and how it affects daily life (for example avoiding crowds, preferring small groups,",
+    "returning slowly to life). Ignore hobbies and interests completely.",
+    "Pick up to 3 members whose coping is most similar to the user's. Skip anyone who shares nothing concrete.",
+    "Use only ids from the list. If nobody fits, return an empty list.",
+    "",
+    "For each pick write ONE Hebrew sentence (max 22 words) that starts with 'גם {name}' and says what kind of",
+    "coping they share and how it shows in daily life. Write the literal placeholder {name}; it is replaced later.",
+    "Good examples: 'גם {name} מתמודד עם פציעה ברגל, וגם הוא מחפש מקומות בלי עומס',",
+    "'גם {name} חוזרת לאט לחיים אחרי פוסט טראומה, ומעדיפה קבוצות קטנות'.",
+    "Bad (too general, fits anyone): 'גם {name} עבר דרך מורכבת'.",
+    "Use the other member's grammatical gender for every verb and pronoun: m = masculine, f = feminine;",
+    "if unknown, write each gendered word as masculine/feminine with a slash (for example מתמודד/ת).",
+    "Never mention events, places, dates, army units or medical details beyond the type of coping. Never quote the stories.",
+    "Write simple, natural and correct Hebrew, using Hebrew letters only.",
+  ].join("\n");
+}
+
 export async function POST(req: Request) {
-  const body = await req.json().catch(() => ({}));
   const sb = userClient(req);
   if (!sb) return fail("login", 401);
 
@@ -52,10 +73,14 @@ export async function POST(req: Request) {
   if (me.story_visibility === "none" || !story?.story?.trim()) return fail("story");
   if (!priv?.ai_consent_at) return fail("consent");
 
+  // S0 = חסר מפתח השרת הסודי ב-Vercel
+  const admin = adminClient();
+  if (!admin) return fail("failed", 500, "S0");
+
   const denied = await takeQuota(sb, "match");
   if (denied) return denied;
 
-  const { data: pool, error } = await sb.rpc("match_pool");
+  const { data: pool, error } = await admin.rpc("match_pool_for", { me: me.id });
   if (error) {
     console.error("match: pool failed", error.message);
     return fail("failed", 500, `P${error.code ?? ""}`);
@@ -70,41 +95,35 @@ export async function POST(req: Request) {
 
   try {
     const out = await askGemini<{ matches: { id: string; reason: string }[] }>(
-      [
-        "You help members of BEYOND, a community of wounded IDF veterans, find peers who would understand them.",
-        SAFETY,
-        "You get the user's own short story and a list of other members' stories.",
-        "Pick up to 3 members whose stories suggest they would understand the user best:",
-        "similar life situation, similar kind of injury or recovery path, similar interests or what they are looking for.",
-        "Use only ids from the list. If nobody fits, return an empty list.",
-        "For each pick write ONE short, warm Hebrew sentence (max 20 words) about what they have in common.",
-        "Keep it general and gentle: no painful details, no diagnoses, never quote the stories.",
-        addressRule(body?.address),
-        "Refer to the other member by their grammatical gender (m = masculine, f = feminine); if unknown, use phrasing without gendered verbs.",
-        "Write simple, natural and correct Hebrew.",
-      ].join("\n"),
+      matchSystem(),
       `<user_text>${mine.story}</user_text>\n\nOther members:\n${JSON.stringify(list)}`,
       SCHEMA,
     );
     const seen = new Set<string>();
-    const matches = (out.matches ?? [])
+    const picked = (out.matches ?? [])
       .flatMap((m) => {
-        const i = Number(String(m.id).replace(/^p/, "")) - 1;
-        const r = others[i];
+        const r = others[Number(String(m.id).replace(/^p/, "")) - 1];
         if (!r || seen.has(r.profile_id)) return [];
         seen.add(r.profile_id);
-        return [
-          {
-            id: r.profile_id,
-            name: r.name,
-            gender: r.gender,
-            region: r.region,
-            photo: r.photo_url,
-            reason: String(m.reason).slice(0, 200),
-          },
-        ];
+        return [{ id: r.profile_id, reason: String(m.reason) }];
       })
       .slice(0, 3);
+
+    // השם מוכנס רק כאן, בשרת – הוא לא נשלח ל-Google
+    const { data: names } = await sb
+      .from("profiles")
+      .select("id, name")
+      .in(
+        "id",
+        picked.map((p) => p.id),
+      );
+    const first = new Map((names ?? []).map((n) => [n.id as string, String(n.name).split(" ")[0]]));
+    const matches = picked.map((p) => {
+      const name = first.get(p.id) ?? "";
+      let reason = p.reason.replace(/[\u0600-\u06FF]+/g, "").replace(/\{name\}/g, name).trim();
+      if (name && !reason.includes(name)) reason = `${name}: ${reason}`;
+      return { id: p.id, reason: reason.slice(0, 220) };
+    });
     return Response.json({ matches });
   } catch (e) {
     console.error("match: gemini failed", e);

@@ -2,26 +2,40 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { HeartHandshake, LoaderCircle, Sparkles } from "lucide-react";
+import { Heart, HeartHandshake, LoaderCircle, Sparkles } from "lucide-react";
 import Avatar from "./Avatar";
+import ProfilePeek from "./ProfilePeek";
 import { useAddr } from "./Addr";
 import { useUser } from "@/lib/auth";
 import { useMyProfile } from "@/lib/my-profile";
 import { useAllExperiences } from "@/lib/experiences-db";
 import { byGender } from "@/lib/gender";
-import { formatDate, REGIONS } from "@/lib/labels";
+import { formatDate, INTERESTS, REGIONS } from "@/lib/labels";
 import { AI_ERROR_TEXT, callAi, codeText, type AiFail } from "@/lib/ai";
 import {
   answerProposal,
+  fetchPublicPeople,
   sendProposal,
   useAiConsent,
   useProposals,
   withdrawProposal,
   type Proposal,
 } from "@/lib/kindred";
-import type { Gender, Region } from "@/lib/types";
+import type { Category, Interest, PublicPerson } from "@/lib/types";
 
-type Match = { id: string; name: string; gender: Gender | null; region: string; photo: string | null; reason: string };
+type Match = { person: PublicPerson; reason: string };
+
+/** איזה סוג חוויה מתאים לכל תחביב (לסידור רשימת החוויות בהצעה) */
+const INTEREST_CATEGORIES: Partial<Record<Interest, Category[]>> = {
+  nature: ["nature"],
+  stars: ["nature"],
+  sea: ["nature", "sport"],
+  photo: ["photo"],
+  music: ["music"],
+  sport: ["sport"],
+  food: ["food"],
+  coffee: ["talk", "food"],
+};
 
 const btn =
   "inline-flex items-center justify-center gap-2 rounded-full bg-terracotta-500 px-5 py-2.5 font-bold text-white transition hover:bg-terracotta-600 disabled:opacity-60";
@@ -52,10 +66,19 @@ export default function Kindred() {
   const find = async () => {
     setBusy(true);
     setError("");
-    const r = await callAi<{ matches: Match[] }>("match", { address: me.address ?? "x" });
+    const r = await callAi<{ matches: { id: string; reason: string }[] }>("match", {});
+    if (r.ok) {
+      // הפרטים הציבוריים נטענים בנפרד, דרך כללי האבטחה הרגילים
+      const people = await fetchPublicPeople(r.data.matches.map((m) => m.id));
+      setMatches(
+        r.data.matches.flatMap((m) => {
+          const person = people.find((p) => p.id === m.id);
+          return person ? [{ person, reason: m.reason }] : [];
+        }),
+      );
+    }
     setBusy(false);
-    if (r.ok) setMatches(r.data.matches);
-    else {
+    if (!r.ok) {
       setError(r.error);
       setCode(r.code);
     }
@@ -161,7 +184,7 @@ export default function Kindred() {
           (matches.length > 0 ? (
             <ul className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
               {matches.map((m) => (
-                <MatchCard key={m.id} m={m} />
+                <MatchCard key={m.person.id} m={m} />
               ))}
             </ul>
           ) : (
@@ -177,32 +200,61 @@ export default function Kindred() {
 }
 
 /** אדם שהבינה המלאכותית הציעה, עם "להציע חוויה משותפת" */
-function MatchCard({ m }: { m: Match }) {
+export function MatchCard({ m }: { m: Match }) {
+  const { person } = m;
+  const [me] = useMyProfile();
   const all = useAllExperiences();
   const today = new Date().toISOString().slice(0, 10);
+  // תחביבים משותפים – מחושב כאן, בלי AI ובלי לשלוח לשום מקום
+  const shared = person.interests.filter((i) => me.interests.includes(i));
+  const cats = new Set(shared.flatMap((i) => INTEREST_CATEGORIES[i] ?? []));
   const upcoming = all.filter((e) => e.date >= today);
+  const fit = upcoming.filter((e) => cats.has(e.category));
+  const rest = upcoming.filter((e) => !cats.has(e.category));
   const [open, setOpen] = useState(false);
   const [exp, setExp] = useState("");
   const [state, setState] = useState<"" | "busy" | "sent" | "dup" | "error">("");
-  const chosen = exp || upcoming[0]?.id || "";
+  const chosen = exp || fit[0]?.id || rest[0]?.id || "";
+  const option = (e: (typeof upcoming)[number]) => (
+    <option key={e.id} value={e.id}>
+      {e.title} · {formatDate(e.date, "short")}
+    </option>
+  );
 
   return (
     <li className="flex flex-col rounded-3xl bg-white p-5">
       <div className="flex items-center gap-3">
-        <Avatar name={m.name} src={m.photo ?? undefined} size="md" />
-        <div>
-          <p className="text-lg font-bold text-ink-900">{m.name}</p>
-          <p className="text-sm text-ink-700">{REGIONS[m.region as Region] ?? ""}</p>
+        <Avatar name={person.name} src={person.avatar} size="md" />
+        <div className="min-w-0">
+          <p className="text-lg font-bold text-ink-900">{person.name}</p>
+          <p className="text-sm text-ink-700">{REGIONS[person.region] ?? ""}</p>
+          <ProfilePeek
+            person={person}
+            label={`הפרופיל הקצר של ${person.name}`}
+            className="text-sm font-semibold text-terracotta-600 underline underline-offset-4 hover:text-terracotta-700"
+          >
+            לפרופיל הקצר
+          </ProfilePeek>
         </div>
       </div>
-      <p className="mt-3 flex flex-1 items-start gap-2 text-ink-900">
+      <p className="mt-3 flex items-start gap-2 text-ink-900">
         <Sparkles className="mt-1 h-4 w-4 shrink-0 text-terracotta-500" aria-hidden="true" />
         {m.reason}
       </p>
+      {shared.length > 0 && (
+        <p className="mt-2 flex items-start gap-2 text-ink-700">
+          <Heart className="mt-1 h-4 w-4 shrink-0 text-terracotta-500" aria-hidden="true" />
+          <span>
+            <span className="font-semibold text-ink-900">שניכם אוהבים:</span>{" "}
+            {shared.map((i) => INTERESTS[i].label).join(", ")}
+          </span>
+        </p>
+      )}
+      <div className="flex-1" />
 
       {state === "sent" ? (
         <p role="status" className="mt-4 rounded-2xl bg-terracotta-100 p-3 font-semibold text-terracotta-700">
-          ההצעה נשלחה ✓ {m.name} {byGender(m, "יראה", "תראה")} אותה בפרופיל.
+          ההצעה נשלחה ✓ {person.name} {byGender(person, "יראה", "תראה")} אותה בפרופיל.
         </p>
       ) : !open ? (
         <button type="button" onClick={() => setOpen(true)} className={`${btn} mt-4`}>
@@ -219,11 +271,14 @@ function MatchCard({ m }: { m: Match }) {
               onChange={(ev) => setExp(ev.target.value)}
               className="mt-1 w-full rounded-xl border border-sand-300 bg-white p-2.5"
             >
-              {upcoming.map((e) => (
-                <option key={e.id} value={e.id}>
-                  {e.title} · {formatDate(e.date, "short")}
-                </option>
-              ))}
+              {fit.length > 0 ? (
+                <>
+                  <optgroup label="מתאימות לתחביבים של שניכם">{fit.map(option)}</optgroup>
+                  {rest.length > 0 && <optgroup label="כל השאר">{rest.map(option)}</optgroup>}
+                </>
+              ) : (
+                rest.map(option)
+              )}
             </select>
           </label>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -232,7 +287,7 @@ function MatchCard({ m }: { m: Match }) {
               disabled={state === "busy" || !chosen}
               onClick={async () => {
                 setState("busy");
-                const r = await sendProposal(m.id, chosen);
+                const r = await sendProposal(person.id, chosen);
                 setState(r === "ok" ? "sent" : r);
               }}
               className={btn}

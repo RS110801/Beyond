@@ -3,7 +3,7 @@
 // "מישהו שמבין": הסכמה, הצעות לחוויה משותפת (בלי צ'אט – רק לאשר או לדחות)
 import { useEffect, useState } from "react";
 import { supabase } from "./supabase";
-import type { Gender } from "./types";
+import type { Gender, Interest, PublicPerson, Region, StoryVisibility } from "./types";
 
 const EVENT = "beyond-proposals";
 const changed = () => window.dispatchEvent(new Event(EVENT));
@@ -158,4 +158,53 @@ export async function withdrawProposal(id: string) {
   if (error) return false;
   changed();
   return true;
+}
+
+// ------------------------------------------------------------ פרופיל קצר
+
+/**
+ * הפרטים הציבוריים של כמה אנשים, דרך החיבור הרגיל (עם כללי האבטחה):
+ * הסיפור מגיע רק אם האדם בחר שמותר לי לראות אותו.
+ */
+export async function fetchPublicPeople(ids: string[]): Promise<PublicPerson[]> {
+  if (!supabase || ids.length === 0) return [];
+  const [{ data: rows }, { data: stories }] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select(
+        "id, name, gender, region, photo_url, verification, created_at, interests, story_visibility, hosted_count, joined_count",
+      )
+      .in("id", ids),
+    supabase.from("profile_stories").select("profile_id, story").in("profile_id", ids),
+  ]);
+  const story = new Map((stories ?? []).map((s) => [s.profile_id as string, s.story as string]));
+  type Row = {
+    id: string;
+    name: string;
+    gender: Gender | null;
+    region: string;
+    photo_url: string | null;
+    verification: string;
+    created_at: string;
+    interests: string[] | null;
+    story_visibility: string;
+    hosted_count: number;
+    joined_count: number;
+  };
+  const people = ((rows ?? []) as Row[]).map((p) => ({
+    id: p.id,
+    name: p.name.split(" ")[0],
+    gender: p.gender,
+    region: p.region as Region,
+    avatar: p.photo_url ?? undefined,
+    verified: p.verification === "verified",
+    since: String(new Date(p.created_at).getFullYear()),
+    interests: (p.interests ?? []) as Interest[],
+    storyVisibility: p.story_visibility as StoryVisibility,
+    story: story.get(p.id) || undefined,
+    hostedCount: p.hosted_count,
+    joinedCount: p.joined_count,
+  }));
+  // באותו סדר שביקשנו
+  return ids.flatMap((id) => people.filter((p) => p.id === id));
 }

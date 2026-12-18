@@ -39,6 +39,17 @@ export function userClient(req: Request): SupabaseClient | null {
 }
 
 /**
+ * חיבור עם מפתח השרת הסודי (SUPABASE_SECRET_KEY, רק ב-Vercel, אף פעם לא בדפדפן).
+ * משמש רק לדברים שאסור שמשתמשים יקראו ישירות, כמו הסיפורים להשוואה ב"מישהו שמבין".
+ */
+export function adminClient(): SupabaseClient | null {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = (process.env.SUPABASE_SECRET_KEY ?? "").trim().replace(/^["']|["']$/g, "");
+  if (!url || !key) return null;
+  return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+}
+
+/**
  * בודק שמותר להשתמש (מחובר/ת, מאומת/ת כשצריך) ושלא עברו את ההגבלה היומית.
  * מחזיר null כשמותר, או תשובת שגיאה מוכנה.
  */

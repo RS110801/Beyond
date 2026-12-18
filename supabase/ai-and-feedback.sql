@@ -4,7 +4,7 @@
 --  איך מריצים: Supabase → SQL Editor → New query → מדביקים את כל הקובץ → Run.
 --  מותר להריץ שוב.
 --  שימו לב: אם מריצים שוב את setup.sql, צריך להריץ אחריו גם את
---  host-manage.sql, waitlist-and-reminders.sql, no-limits.sql ואת הקובץ הזה.
+--  host-manage.sql, waitlist-and-reminders.sql, no-limits.sql, הקובץ הזה ואחריו kindred-private.sql.
 -- =====================================================================
 
 begin;
@@ -73,48 +73,7 @@ grant execute on function public.ai_take(text) to authenticated;
 -- ---------------------------------------------------------------------
 alter table public.profile_private add column if not exists ai_consent_at timestamptz;
 
--- הסיפור שלי + סיפורים של אחרים שמתאימים להשוואה.
--- ריק אם אני לא מאומת/ת, בלי סיפור גלוי או בלי הסכמה.
--- אנשים לדוגמה (is_sample) נחשבים כמי שהסכימו – הם לא אנשים אמיתיים.
-create or replace function public.match_pool()
-returns table (profile_id uuid, name text, gender text, region text, photo_url text, story text, is_me boolean)
-language plpgsql stable security definer set search_path = '' as $$
-#variable_conflict use_column
-declare
-  me uuid := (select p.id from public.profiles p where p.user_id = auth.uid());
-begin
-  if me is null or not public.is_verified() then
-    return;
-  end if;
-  if not exists (
-    select 1
-    from public.profiles p
-    join public.profile_stories s on s.profile_id = p.id
-    join public.profile_private v on v.profile_id = p.id
-    where p.id = me
-      and p.story_visibility in ('similar', 'everyone')
-      and s.story <> ''
-      and v.ai_consent_at is not null
-  ) then
-    return;
-  end if;
-  return query
-    select p.id, split_part(p.name, ' ', 1), p.gender, p.region, p.photo_url, s.story, p.id = me
-    from public.profiles p
-    join public.profile_stories s on s.profile_id = p.id
-    left join public.profile_private v on v.profile_id = p.id
-    where p.story_visibility in ('similar', 'everyone')
-      and s.story <> ''
-      and (
-        p.id = me
-        or (p.verification = 'verified' and (v.ai_consent_at is not null or p.is_sample))
-      )
-    order by (p.id = me) desc, random()
-    limit 31;
-end;
-$$;
-revoke execute on function public.match_pool() from public, anon;
-grant execute on function public.match_pool() to authenticated;
+-- את הסיפורים להשוואה שולף רק השרת: ראו kindred-private.sql
 
 -- הצעה לחוויה משותפת. בלי צ'אט: הצד השני מאשר או דוחה, והמפגש תמיד בחוויה קבוצתית
 create table if not exists public.meet_proposals (
