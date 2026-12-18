@@ -15,6 +15,7 @@ import {
   Utensils,
 } from "lucide-react";
 import Avatar from "./Avatar";
+import IceBreakers from "./IceBreakers";
 import { useAddr } from "./Addr";
 import { formatDate, NEEDS } from "@/lib/labels";
 import { ALLERGY_PRESETS, FOOD } from "@/lib/prefs";
@@ -242,6 +243,9 @@ export default function ManageView({
           )}
         </section>
       )}
+
+      {/* ---------- שאלות לשבירת קרח (AI) ---------- */}
+      {!demo && !cancelled && <IceBreakers experienceId={e.id} />}
 
       {/* ---------- ביטול החוויה ---------- */}
       {!demo && !cancelled && (
