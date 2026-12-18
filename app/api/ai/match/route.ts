@@ -37,11 +37,13 @@ function matchSystem() {
     "Match ONLY by the stories: the kind of injury or coping (for example a leg injury, PTSD, hearing loss,",
     "a long rehabilitation) and how it affects daily life (for example avoiding crowds, preferring small groups,",
     "returning slowly to life). Ignore hobbies and interests completely.",
-    "Pick up to 3 members whose coping is most similar to the user's. Skip anyone who shares nothing concrete.",
-    "Use only ids from the list. If nobody fits, return an empty list.",
+    "ALWAYS return the 3 members whose coping is closest to the user's, closest first (fewer only if the list is shorter).",
+    "Never return an empty list when the list has members: even if nobody is a perfect match, pick the closest ones.",
+    "Use only ids from the list (like p3).",
     "",
     "For each pick write ONE Hebrew sentence (max 22 words) that starts with 'גם {name}' and says what kind of",
     "coping they share and how it shows in daily life. Write the literal placeholder {name}; it is replaced later.",
+    "If only part of the coping is shared, mention only the shared part, honestly.",
     "Good examples: 'גם {name} מתמודד עם פציעה ברגל, וגם הוא מחפש מקומות בלי עומס',",
     "'גם {name} חוזרת לאט לחיים אחרי פוסט טראומה, ומעדיפה קבוצות קטנות'.",
     "Bad (too general, fits anyone): 'גם {name} עבר דרך מורכבת'.",
@@ -97,25 +99,44 @@ export async function POST(req: Request) {
   // כינויים קצרים במקום מזהים, ובלי שמות
   const list = others.map((r, i) => ({ id: `p${i + 1}`, gender: r.gender ?? "unknown", story: r.story }));
 
-  try {
-    const out = await askGemini<{ matches: { id: string; reason: string }[] }>(
-      matchSystem(),
-      `<user_text>${mine.story}</user_text>\n\nOther members:\n${JSON.stringify(list)}`,
-      SCHEMA,
-    );
+  const prompt = `<user_text>${mine.story}</user_text>\n\nOther members:\n${JSON.stringify(list)}`;
+
+  /** מתרגם את התשובה של ה-AI לאנשים מהרשימה. סובלני לפורמט: p3, 3, "P3" */
+  const toPicks = (out: unknown) => {
+    const arr = Array.isArray((out as { matches?: unknown })?.matches)
+      ? ((out as { matches: unknown[] }).matches as { id?: unknown; reason?: unknown }[])
+      : null;
+    if (!arr) return { arr: null, picks: [] as { id: string; gender: PoolRow["gender"]; reason: string }[] };
     const seen = new Set<string>();
-    const picked = (out.matches ?? [])
-      .flatMap((m) => {
-        const r = others[Number(String(m.id).replace(/^p/, "")) - 1];
-        if (!r || seen.has(r.profile_id)) return [];
-        seen.add(r.profile_id);
-        return [{ id: r.profile_id, reason: String(m.reason) }];
-      })
-      .slice(0, 3);
-    console.log("match: ai", { returned: out.matches?.length ?? 0, picked: picked.length, pool: others.length });
-    // E3 = ה-AI לא בחר אף אחד (המספרים: כמה החזיר / כמה אנשים היו ברשימה)
+    const picks = arr.flatMap((m) => {
+      const n = Number(String(m?.id ?? "").replace(/[^0-9]/g, ""));
+      const row = others[n - 1];
+      if (!row || seen.has(row.profile_id)) return [];
+      seen.add(row.profile_id);
+      return [{ id: row.profile_id, gender: row.gender, reason: typeof m.reason === "string" ? m.reason : "" }];
+    });
+    return { arr, picks: picks.slice(0, 3) };
+  };
+
+  try {
+    let out = await askGemini<unknown>(matchSystem(), prompt, SCHEMA);
+    let { arr, picks: picked } = toPicks(out);
+    // אם ה-AI לא בחר אף אחד – מבקשים פעם נוספת, בניסוח ברור יותר
     if (picked.length === 0) {
-      return Response.json({ matches: [], empty: `E3-${out.matches?.length ?? 0}/${others.length}` });
+      console.warn("match: empty answer, asking again", JSON.stringify(out)?.slice(0, 300));
+      out = await askGemini<unknown>(
+        matchSystem() + "\nYou MUST return exactly 3 members from the list (the closest ones), never an empty list.",
+        prompt,
+        SCHEMA,
+      );
+      ({ arr, picks: picked } = toPicks(out));
+    }
+    console.log("match: ai", { returned: arr?.length ?? -1, picked: picked.length, pool: others.length });
+    // E3 = ה-AI לא בחר אף אחד. כמה החזיר / כמה היו ברשימה, ולמה:
+    // none = רשימה ריקה גם בניסיון השני, parse = תשובה בלי רשימה, ids = מזהים שלא קיימים
+    if (picked.length === 0) {
+      const why = !arr ? "parse" : arr.length === 0 ? "none" : "ids";
+      return Response.json({ matches: [], empty: `E3-${arr?.length ?? 0}/${others.length}-${why}` });
     }
 
     // השם מוכנס רק כאן, בשרת – הוא לא נשלח ל-Google
@@ -129,8 +150,16 @@ export async function POST(req: Request) {
     const first = new Map((names ?? []).map((n) => [n.id as string, String(n.name).split(" ")[0]]));
     const matches = picked.map((p) => {
       const name = first.get(p.id) ?? "";
-      let reason = p.reason.replace(/[\u0600-\u06FF]+/g, "").replace(/\{name\}/g, name).trim();
-      if (name && !reason.includes(name)) reason = `${name}: ${reason}`;
+      // תיקון אוטומטי: בלי אותיות זרות, עם השם, ולעולם לא בלי משפט
+      let reason = p.reason
+        .replace(/[\u0600-\u06FF]+/g, "")
+        .replace(/\{\s*name\s*\}|\{שם\}|\[name\]/gi, name)
+        .trim();
+      if (!reason) {
+        const wrote = p.gender === "f" ? "כתבה" : p.gender === "m" ? "כתב" : "כתב/כתבה";
+        reason = `גם ${name} ${wrote} סיפור שדומה לשלך.`;
+      }
+      else if (name && !reason.includes(name)) reason = `${name}: ${reason}`;
       return { id: p.id, reason: reason.slice(0, 220) };
     });
     return Response.json({ matches });

@@ -37,7 +37,7 @@ begin
   -- כמה פעמים ביום מותר לכל משתמש/ת
   lim := case what
     when 'search' then 20
-    when 'match' then 5
+    when 'match' then 15
     when 'icebreakers' then 10
     when 'write' then 10
     else 0
