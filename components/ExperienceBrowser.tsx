@@ -77,8 +77,9 @@ function Chip({
 
 export default function ExperienceBrowser({ initialMood }: { initialMood: Mood | null }) {
   const [mood, setMood] = useState<Mood | null>(initialMood);
-  const [category, setCategory] = useState<Category | null>(null);
-  const [region, setRegion] = useState<Region | null>(null);
+  // בחירה מרובה. רשימה ריקה = "הכל" / "כל הארץ"
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [regions, setRegions] = useState<Region[]>([]);
   const [needs, setNeeds] = useState<NeedId[]>([]);
   // ---- עוד העדפות
   const [when, setWhen] = useState<WhenId[]>([]);
@@ -123,18 +124,18 @@ export default function ExperienceBrowser({ initialMood }: { initialMood: Mood |
     () =>
       experiences
         .filter((e) => !mood || e.moods.includes(mood))
-        .filter((e) => !category || e.category === category)
-        .filter((e) => !region || getPlace(e.placeId).region === region)
+        .filter((e) => categories.length === 0 || categories.includes(e.category))
+        .filter((e) => regions.length === 0 || regions.includes(getPlace(e.placeId).region))
         .filter((e) => {
           const place = getPlace(e.placeId);
           return needs.every((n) => meetsNeed(e, place, n));
         })
         .filter((e) => matchesMore(e, { when, food, groups, transit }))
         .sort((a, b) => a.date.localeCompare(b.date)),
-    [experiences, mood, category, region, needs, when, food, groups, transit],
+    [experiences, mood, categories, regions, needs, when, food, groups, transit],
   );
 
-  const hasFilters = mood || category || region || needs.length > 0 || moreCount > 0;
+  const hasFilters = mood || categories.length > 0 || regions.length > 0 || needs.length > 0 || moreCount > 0;
 
   return (
     <>
@@ -180,14 +181,19 @@ export default function ExperienceBrowser({ initialMood }: { initialMood: Mood |
       <section aria-labelledby="region-filter" className="mt-7">
         <h2 id="region-filter" className="font-bold text-ink-900">
           איפה בארץ?
+          <span className="ms-2 text-sm font-normal text-ink-500">(אפשר לבחור כמה)</span>
         </h2>
         <div className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1 md:mx-0 md:flex-wrap md:px-0">
-          <Chip active={!region} onClick={() => setRegion(null)}>
+          <Chip active={regions.length === 0} onClick={() => setRegions([])}>
             כל הארץ
           </Chip>
           {(Object.keys(REGIONS) as Region[]).map((r) => (
-            <Chip key={r} active={region === r} onClick={() => setRegion(region === r ? null : r)}>
-              <MapPin className="h-4 w-4" aria-hidden="true" />
+            <Chip key={r} active={regions.includes(r)} onClick={() => setRegions(toggle(regions, r))}>
+              {regions.includes(r) ? (
+                <Check className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <MapPin className="h-4 w-4" aria-hidden="true" />
+              )}
               {REGIONS[r]}
             </Chip>
           ))}
@@ -198,16 +204,21 @@ export default function ExperienceBrowser({ initialMood }: { initialMood: Mood |
       <section aria-labelledby="cat-filter" className="mt-6">
         <h2 id="cat-filter" className="font-bold text-ink-900">
           סוג פעילות
+          <span className="ms-2 text-sm font-normal text-ink-500">(אפשר לבחור כמה)</span>
         </h2>
         <div className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1 md:mx-0 md:flex-wrap md:px-0">
-          <Chip active={!category} onClick={() => setCategory(null)}>
+          <Chip active={categories.length === 0} onClick={() => setCategories([])}>
             הכל
           </Chip>
           {(Object.keys(CATEGORIES) as Category[]).map((c) => {
             const C = CATEGORIES[c];
             return (
-              <Chip key={c} active={category === c} onClick={() => setCategory(category === c ? null : c)}>
-                <C.icon className="h-4 w-4" aria-hidden="true" />
+              <Chip key={c} active={categories.includes(c)} onClick={() => setCategories(toggle(categories, c))}>
+                {categories.includes(c) ? (
+                  <Check className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <C.icon className="h-4 w-4" aria-hidden="true" />
+                )}
                 {C.label}
               </Chip>
             );
@@ -332,8 +343,8 @@ export default function ExperienceBrowser({ initialMood }: { initialMood: Mood |
             type="button"
             onClick={() => {
               setMood(null);
-              setCategory(null);
-              setRegion(null);
+              setCategories([]);
+              setRegions([]);
               setNeeds([]);
               clearMore();
             }}

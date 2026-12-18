@@ -11,6 +11,23 @@ const SCHEMA = {
 };
 
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+const strs = (v: unknown, n: number) => (Array.isArray(v) ? v.slice(0, n).map((x) => str(x, 60)).filter(Boolean) : []);
+
+/** פרטים מהטופס: נגישות המקום, שעה, גודל קבוצה, אוכל, שבת, פלוס אחד. רק מה שמולא באמת */
+function facts(v: unknown) {
+  const f = (v && typeof v === "object" ? v : {}) as Record<string, unknown>;
+  const size = Number(f.groupSize);
+  return {
+    accessibleAtPlace: strs(f.accessible, 10),
+    startTime: str(f.start, 5),
+    groupSize: Number.isFinite(size) && size > 0 ? Math.min(Math.round(size), 30) : undefined,
+    group: str(f.group, 40),
+    food: strs(f.food, 8),
+    shabbat: str(f.shabbat, 10),
+    plusOneWelcome: f.plusOne === true,
+    nearPublicTransit: f.nearTransit === true,
+  };
+}
 
 export async function POST(req: Request) {
   const body = await req.json().catch(() => ({}));
@@ -28,6 +45,7 @@ export async function POST(req: Request) {
     category: str(body?.category, 20),
     moods: Array.isArray(body?.moods) ? body.moods.slice(0, 3).map((m: unknown) => str(m, 20)) : [],
     place: str(body?.place, 120),
+    ...facts(body?.facts),
   };
 
   try {
@@ -37,8 +55,14 @@ export async function POST(req: Request) {
         SAFETY,
         draft
           ? "Improve the host's draft: clearer, warmer and more inviting, keeping every fact and the host's voice. Do not add facts that are not in the draft or the details."
-          : "Write a short description from the details only. Do not invent specific facts like times, food, equipment or distances.",
-        "3 to 5 short sentences, max 550 characters. Plain text, no emojis, no titles, no lists.",
+          : "Write a short description from the details only. Do not invent specific facts like food, equipment, distances or a schedule.",
+        "Use the concrete details you were given: the place and what is accessible there, the start time, the group size,",
+        "the food (if the list is empty, simply don't mention food), Shabbat, and the plus-one.",
+        "If plusOneWelcome is true, say that it is possible to come with a פלוס אחד (a friend or family member). If false, don't mention it.",
+        "Say what the pace is (calm, with breaks, no rush) and what to expect, step by step, as far as the details allow.",
+        "Exactly 3 or 4 short sentences, max 550 characters. Plain text, no emojis, no titles, no lists.",
+        "Warm and simple, like a friend explaining. No advertising cliches such as חוויה נעימה ומשוחררת, חוויה בלתי נשכחת,",
+        "אווירה קסומה, הזדמנות מושלמת, בואו ליהנות. No exclamation marks.",
         "Speak to the future participants in Hebrew plural (אתם), never with slash forms like את/ה.",
         "Never mention prices or costs. Write simple, natural and correct Hebrew.",
         "Categories: nature, photo, music, sport, food, talk. Moods: live = adventure/doing, understand = with people who went through something similar, talk = relaxed conversation.",

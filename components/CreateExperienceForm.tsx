@@ -6,7 +6,7 @@ import Link from "next/link";
 import { CalendarDays, Check, ImagePlus, LoaderCircle, MapPin, PartyPopper, Sparkles, Users } from "lucide-react";
 import { HOST_IMAGE_CHOICES } from "@/lib/data";
 import { CATEGORIES, MOODS, NEEDS, PLACE_NEED_IDS, REGIONS, formatDate } from "@/lib/labels";
-import { GROUPS, GROUP_TYPES, experienceTags, isShabbatTime } from "@/lib/prefs";
+import { FOOD, GROUPS, GROUP_TYPES, experienceTags, isShabbatTime } from "@/lib/prefs";
 import type { Category, FoodTag, GroupType, Mood, Place, PlaceNeedId, Region } from "@/lib/types";
 import { useAddr } from "./Addr";
 import { VerifyNotice } from "./VerificationBadge";
@@ -318,6 +318,19 @@ export default function CreateExperienceForm() {
                   moods,
                   place: isNewPlace ? `${npName} ${npCity}`.trim() : `${place.name}, ${place.city}`,
                   draft: description,
+                  // פרטים שכבר מולאו בטופס, כדי שהתיאור יהיה מדויק ולא כללי
+                  facts: {
+                    accessible: PLACE_NEED_IDS.filter((n) => place.features[n] !== "no").map(
+                      (n) => NEEDS[n].label + (place.features[n] === "partial" ? " (חלקית)" : ""),
+                    ),
+                    start,
+                    groupSize: capacity,
+                    group: GROUPS[group].label,
+                    food: foodFinal ? (foodFinal.length ? foodFinal.map((f) => FOOD[f].label) : ["יש אוכל"]) : [],
+                    shabbat: shabbat ? "בשבת" : "",
+                    plusOne,
+                    nearTransit: transit,
+                  },
                 });
                 setAiBusy(false);
                 if (r.ok) setAiText(r.data.text);

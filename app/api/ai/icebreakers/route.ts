@@ -3,6 +3,26 @@ import { SAFETY, codeOf, askGemini, fail, takeQuota, userClient } from "@/lib/ai
 
 export const maxDuration = 60;
 
+// מילים שלא יופיעו בשאלות: אלכוהול (חלק מהמשתתפים לוקחים תרופות), צבא, פציעה ועבר
+const BANNED = new Set([
+  "אלכוהול", "יין", "יינות", "בירה", "בירות", "משקה", "משקאות", "לשתות", "שותים", "כוסית", "לחיים", "וויסקי", "ויסקי",
+  "קוקטייל", "קוקטיילים", "בר", "צבא", "צבאי", "צבאית", "שירות", "שירתם", "מילואים", "יחידה", "פציעה", "פציעות",
+  "פצוע", "פצועים", "שיקום", "טראומה", "בעבר", "ילדות", "זיכרון", "זכרון", "זיכרונות", "זוכרים",
+]);
+/** האם יש בשאלה מילה אסורה, גם עם אותיות שימוש בתחילתה (ו, ה, ב, ל, מ, ש, כ) */
+function banned(q: string) {
+  return q
+    .split(/[^\u0590-\u05FF]+/)
+    .filter(Boolean)
+    .some((w) => {
+      for (let i = 0; i <= 2 && i < w.length; i++) {
+        if (i > 0 && !"והבלמשכ".includes(w[i - 1])) break;
+        if (BANNED.has(w.slice(i))) return true;
+      }
+      return false;
+    });
+}
+
 const SCHEMA = {
   type: "OBJECT",
   properties: { questions: { type: "ARRAY", items: { type: "STRING" } } },
@@ -32,20 +52,32 @@ export async function POST(req: Request) {
 
   const { host_id: _host, ...details } = e;
   try {
-    const out = await askGemini<{ questions: string[] }>(
+    const ask = () => askGemini<{ questions: string[] }>(
       [
         "You help a volunteer host open a small group meeting on BEYOND, a community of wounded IDF veterans.",
         SAFETY,
-        "Write exactly 5 light, friendly ice-breaker questions in Hebrew for the start of this experience.",
+        "Write exactly 7 light, friendly ice-breaker questions in Hebrew for the start of this experience.",
         "Base them on the experience details: the activity, the place, the mood.",
         "Everyone should be able to answer easily and may choose to pass. Max 15 words each.",
-        "Never ask about the army, combat, injuries, health, trauma, family status or anything personal and painful.",
+        "Ask only about the here and now and the near future: the place, the activity, senses, small preferences, plans and wishes.",
+        "Never ask about the past (no memories, childhood, 'the last time you...', 'how was it before'),",
+        "the army or military service, combat, injuries, health, medication, trauma or family status.",
+        "Never mention alcohol, wine, beer or drinking toasts, even if the experience includes wine: some participants take",
+        "medication or cope with PTSD. Nothing personal or painful.",
         "Address the group in Hebrew plural (אתם), never with slash forms. Write simple, natural and correct Hebrew.",
       ].join("\n"),
       `Experience details:\n${JSON.stringify({ ...details, description: String(details.description ?? "").slice(0, 600) })}`,
       SCHEMA,
     );
-    const questions = (out.questions ?? []).map((q) => String(q).trim()).filter(Boolean).slice(0, 5);
+    const clean = (out: { questions?: string[] }) =>
+      (out.questions ?? []).map((q) => String(q).trim()).filter((q) => q && !banned(q));
+    let questions = clean(await ask());
+    // אם נפסלו יותר מדי שאלות – מבקשים שוב פעם אחת ומשלימים
+    if (questions.length < 5) {
+      const more = clean(await ask().catch(() => ({ questions: [] })));
+      questions = Array.from(new Set([...questions, ...more]));
+    }
+    questions = questions.slice(0, 5);
     if (questions.length === 0) return fail("failed", 502);
     return Response.json({ questions });
   } catch (err) {

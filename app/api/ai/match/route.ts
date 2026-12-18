@@ -84,6 +84,7 @@ function matchSystem() {
     "only if the gender is unknown, write each gendered word as masculine/feminine with a slash (for example נפצע/ה).",
     "A shared point must really appear in both stories: check each one again before listing it.",
     "Never mention events, places, dates, army units, diagnoses or medical details. Never quote the stories.",
+    "Write about the other member only, never in the user's voice (no כמוני, אני, שלי).",
     "Write simple, natural and correct Hebrew, using Hebrew letters only.",
   ].join("\n");
 }
@@ -155,27 +156,36 @@ export async function POST(req: Request) {
         .slice(0, 4);
       return [{ id: row.profile_id, gender: row.gender, shared, reason: typeof m.reason === "string" ? m.reason : "" }];
     });
-    // הדירוג: קודם מי שיש לו/ה הכי הרבה נקודות ספציפיות משותפות.
-    // מי שאין לו/ה אף נקודה משותפת מופיע רק אם אין אף אחד אחר
-    picks.sort((x, y) => y.shared.length - x.shared.length);
-    const withPoints = picks.filter((p) => p.shared.length > 0);
-    return { arr, picks: (withPoints.length ? withPoints : picks).slice(0, 3) };
+    return { arr, picks };
   };
+  // הדירוג: קודם מי שיש לו/ה הכי הרבה נקודות ספציפיות משותפות. מי שאין לו/ה נקודה משותפת – בסוף
+  const rank = (picks: Pick[]) => [...picks].sort((x, y) => y.shared.length - x.shared.length).slice(0, 3);
+  const want = Math.min(3, others.length);
 
   try {
-    let out = await askGemini<unknown>(matchSystem(), prompt, SCHEMA, { prefer: PREFER, preferTimeoutMs: 20_000 });
+    const out = await askGemini<unknown>(matchSystem(), prompt, SCHEMA, { prefer: PREFER, preferTimeoutMs: 20_000 });
     let { arr, picks: picked } = toPicks(out);
-    // אם ה-AI לא בחר אף אחד – מבקשים פעם נוספת, בניסוח ברור יותר
-    if (picked.length === 0) {
-      console.warn("match: empty answer, asking again", JSON.stringify(out)?.slice(0, 300));
-      out = await askGemini<unknown>(
-        matchSystem() + "\nYou MUST return exactly 3 members from the list (the closest ones), never an empty list.",
+    // אם ה-AI בחר פחות מ-3 – מבקשים פעם נוספת, בניסוח ברור יותר, ומשלימים מהתשובה השנייה
+    if (picked.length < want) {
+      console.warn("match: short answer, asking again", picked.length, JSON.stringify(out)?.slice(0, 300));
+      const already = picked.map((p) => `p${others.findIndex((r) => r.profile_id === p.id) + 1}`);
+      const again = await askGemini<unknown>(
+        matchSystem() +
+          `\nYou MUST return exactly ${want} different members from the list (the closest ones), never fewer.` +
+          (already.length ? ` Do not return ${already.join(", ")}; they were already chosen.` : ""),
         prompt,
         SCHEMA,
         { prefer: PREFER, preferTimeoutMs: 15_000 },
-      );
-      ({ arr, picks: picked } = toPicks(out));
+      ).catch((e) => {
+        console.warn("match: second ask failed", e);
+        return null;
+      });
+      const more = toPicks(again);
+      arr = arr ?? more.arr;
+      const seen = new Set(picked.map((p) => p.id));
+      picked = [...picked, ...more.picks.filter((p) => !seen.has(p.id))];
     }
+    picked = rank(picked);
     console.log("match: ai", { returned: arr?.length ?? -1, picked: picked.length, pool: others.length });
     // E3 = ה-AI לא בחר אף אחד. כמה החזיר / כמה היו ברשימה, ולמה:
     // none = רשימה ריקה גם בניסיון השני, parse = תשובה בלי רשימה, ids = מזהים שלא קיימים
