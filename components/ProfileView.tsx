@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import Avatar from "./Avatar";
 import SupportLink from "./SupportLink";
+import Kindred from "./Kindred";
 import { VerificationBadge } from "./VerificationBadge";
 import {
   AddressPicker,
@@ -455,6 +456,9 @@ export default function ProfileView() {
           )}
         </section>
       </div>
+
+      {/* ---------- מישהו שמבין (AI) ---------- */}
+      <Kindred />
 
       {/* ---------- החוויות שלי ---------- */}
       <section aria-labelledby="mine-title" className="mt-12">
