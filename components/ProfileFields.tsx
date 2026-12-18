@@ -303,9 +303,8 @@ export function PrefsPicker({
   const presetLabels = ALLERGY_PRESETS.map((p) => p.label);
   const customAllergies = value.allergies.filter((x) => !presetLabels.includes(x));
 
-  // "אין לי העדפות מיוחדות": בלי שבת/כשר/צמחוני, וכל סוג קבוצה מתאים
-  const noPrefs =
-    !value.shabbat && !value.kosher && !value.vegetarian && value.groups.length === 1 && value.groups[0] === "any";
+  // "אין לי הגבלות": בלי שבת/כשר/צמחוני. בחירה באחד מהם מורידה אותו, ולהפך
+  const noLimits = !!value.noLimits && !value.shabbat && !value.kosher && !value.vegetarian;
   const noAllergies = !!value.noAllergies && value.allergies.length === 0;
 
   const toggleGroup = (g: GroupType | "any") => {
@@ -321,27 +320,24 @@ export function PrefsPicker({
 
   return (
     <div className="space-y-7">
-      <div>
-        <PrefChip
-          on={noPrefs}
-          onClick={() =>
-            set(noPrefs ? { groups: [] } : { shabbat: false, kosher: false, vegetarian: false, groups: ["any"] })
-          }
-        >
-          אין לי העדפות מיוחדות
-        </PrefChip>
-        <p className="mt-1.5 text-sm text-ink-700">או לבחור כאן למטה מה מתאים:</p>
-      </div>
       <fieldset>
         <legend className="font-semibold text-ink-900">מה מתאים לי</legend>
         <div className="mt-2 flex flex-wrap gap-2">
-          <PrefChip on={value.shabbat} onClick={() => set({ shabbat: !value.shabbat })}>
+          <PrefChip
+            on={noLimits}
+            onClick={() =>
+              set(noLimits ? { noLimits: false } : { noLimits: true, shabbat: false, kosher: false, vegetarian: false })
+            }
+          >
+            אין לי הגבלות
+          </PrefChip>
+          <PrefChip on={value.shabbat} onClick={() => set({ shabbat: !value.shabbat, noLimits: false })}>
             {a("שומר/ת שבת")}
           </PrefChip>
-          <PrefChip on={value.kosher} onClick={() => set({ kosher: !value.kosher })}>
+          <PrefChip on={value.kosher} onClick={() => set({ kosher: !value.kosher, noLimits: false })}>
             {a("אוכל/ת רק כשר")}
           </PrefChip>
-          <PrefChip on={value.vegetarian} onClick={() => set({ vegetarian: !value.vegetarian })}>
+          <PrefChip on={value.vegetarian} onClick={() => set({ vegetarian: !value.vegetarian, noLimits: false })}>
             {a("צמחוני/ת או טבעוני/ת")}
           </PrefChip>
         </div>

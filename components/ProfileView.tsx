@@ -809,6 +809,7 @@ function PrefsSummary({ profile, a }: { profile: MyProfile; a: (t: string) => st
     p.shabbat && a("שומר/ת שבת"),
     p.kosher && a("אוכל/ת רק כשר"),
     p.vegetarian && a("צמחוני/ת או טבעוני/ת"),
+    p.noLimits && !p.shabbat && !p.kosher && !p.vegetarian && "אין לי הגבלות",
   ].filter(Boolean) as string[];
   const groups = p.groups.includes("any")
     ? "לא משנה לי"

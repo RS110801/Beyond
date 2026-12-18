@@ -53,6 +53,8 @@ export interface Prefs {
   shareAllergyName: boolean;
   /** סימן/ה במפורש "אין לי אלרגיות" (שונה מ"עוד לא מילאתי") */
   noAllergies?: boolean;
+  /** סימן/ה במפורש "אין לי הגבלות" (בלי שבת/כשר/צמחוני) */
+  noLimits?: boolean;
 }
 
 /** "הסיפור שלי" – מי יודע מה קרה לי */
