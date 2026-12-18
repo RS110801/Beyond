@@ -88,7 +88,11 @@ export async function POST(req: Request) {
   const rows = (pool ?? []) as PoolRow[];
   const mine = rows.find((r) => r.is_me);
   const others = rows.filter((r) => !r.is_me);
-  if (!mine || others.length === 0) return Response.json({ matches: [] });
+  console.log("match: pool", { rows: rows.length, mine: !!mine, others: others.length });
+  // E1 = השרת לא מצא את הסיפור שלי ברשימה (מפתח, הרשאה או התנאים בפונקציה)
+  // E2 = אין עוד אנשים שאפשר להשוות אליהם
+  if (!mine) return Response.json({ matches: [], empty: `E1-${rows.length}` });
+  if (others.length === 0) return Response.json({ matches: [], empty: "E2" });
 
   // כינויים קצרים במקום מזהים, ובלי שמות
   const list = others.map((r, i) => ({ id: `p${i + 1}`, gender: r.gender ?? "unknown", story: r.story }));
@@ -108,6 +112,11 @@ export async function POST(req: Request) {
         return [{ id: r.profile_id, reason: String(m.reason) }];
       })
       .slice(0, 3);
+    console.log("match: ai", { returned: out.matches?.length ?? 0, picked: picked.length, pool: others.length });
+    // E3 = ה-AI לא בחר אף אחד (המספרים: כמה החזיר / כמה אנשים היו ברשימה)
+    if (picked.length === 0) {
+      return Response.json({ matches: [], empty: `E3-${out.matches?.length ?? 0}/${others.length}` });
+    }
 
     // השם מוכנס רק כאן, בשרת – הוא לא נשלח ל-Google
     const { data: names } = await sb

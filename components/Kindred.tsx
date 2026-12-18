@@ -55,6 +55,8 @@ export default function Kindred() {
   const [agree, setAgree] = useState(false);
   const [busy, setBusy] = useState(false);
   const [matches, setMatches] = useState<Match[] | null>(null);
+  // למה הרשימה ריקה (קוד קצר לבדיקה)
+  const [emptyCode, setEmptyCode] = useState("");
   const [error, setError] = useState<AiFail | "">("");
   const [code, setCode] = useState<string | undefined>();
 
@@ -66,16 +68,19 @@ export default function Kindred() {
   const find = async () => {
     setBusy(true);
     setError("");
-    const r = await callAi<{ matches: { id: string; reason: string }[] }>("match", {});
+    setEmptyCode("");
+    const r = await callAi<{ matches: { id: string; reason: string }[]; empty?: string }>("match", {});
     if (r.ok) {
+      if (r.data.empty) setEmptyCode(r.data.empty);
       // הפרטים הציבוריים נטענים בנפרד, דרך כללי האבטחה הרגילים
       const people = await fetchPublicPeople(r.data.matches.map((m) => m.id));
-      setMatches(
-        r.data.matches.flatMap((m) => {
-          const person = people.find((p) => p.id === m.id);
-          return person ? [{ person, reason: m.reason }] : [];
-        }),
-      );
+      const found = r.data.matches.flatMap((m) => {
+        const person = people.find((p) => p.id === m.id);
+        return person ? [{ person, reason: m.reason }] : [];
+      });
+      // E4 = השרת מצא אנשים, אבל לא הצלחנו לטעון את הפרופיל הציבורי שלהם
+      if (found.length === 0 && r.data.matches.length > 0) setEmptyCode(`E4-${r.data.matches.length}/${people.length}`);
+      setMatches(found);
     }
     setBusy(false);
     if (!r.ok) {
@@ -190,6 +195,7 @@ export default function Kindred() {
           ) : (
             <p className="mt-5 rounded-2xl bg-white p-4 text-ink-900">
               עוד לא מצאנו מישהו שמתאים. ככל שיותר אנשים ישתפו, יהיו יותר התאמות. אפשר לנסות שוב בעוד כמה ימים.
+              {codeText(emptyCode)}
             </p>
           ))}
       </div>
