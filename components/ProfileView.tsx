@@ -26,6 +26,7 @@ import { VerificationBadge } from "./VerificationBadge";
 import {
   AddressPicker,
   InterestPicker,
+  MoodPicker,
   NeedPicker,
   PhotoPicker,
   PrefsPicker,
@@ -41,7 +42,7 @@ import { MY_HOSTED, MY_PAST, MY_UPCOMING_IDS, useMyProfile } from "@/lib/my-prof
 import { signOut, useUser } from "@/lib/auth";
 import { useMyHosted, useMyJoinedExperiences, type ExperienceStatus } from "@/lib/experiences-db";
 import { supabase } from "@/lib/supabase";
-import type { Experience, Mood, MyProfile, StoryVisibility } from "@/lib/types";
+import type { Experience, MyProfile, StoryVisibility } from "@/lib/types";
 
 type Mode = "view" | "edit" | "public";
 
@@ -173,22 +174,9 @@ export default function ProfileView() {
 
           <section aria-labelledby="e-mood" className={card}>
             <SectionTitle id="e-mood">בדרך כלל בא לי...</SectionTitle>
-            <div className="mt-4 flex flex-wrap gap-2">
-              {(Object.keys(MOODS) as Mood[]).map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  aria-pressed={draft.mood === m}
-                  onClick={() => set({ mood: m })}
-                  className={`rounded-full border-2 px-5 py-2.5 font-semibold transition ${
-                    draft.mood === m
-                      ? "border-ink-900 bg-ink-900 text-white"
-                      : "border-sand-300 bg-white hover:border-ink-900"
-                  }`}
-                >
-                  {MOODS[m].label}
-                </button>
-              ))}
+            <p className="mt-1 text-ink-700">אפשר לבחור כמה.</p>
+            <div className="mt-4">
+              <MoodPicker value={draft.moods} onChange={(moods) => set({ moods })} />
             </div>
           </section>
 
@@ -292,7 +280,6 @@ export default function ProfileView() {
     { on: hosted.length > 0, icon: Megaphone, t: a("מארח/ת"), d: a("אירח/ה חוויה"), cls: "bg-terracotta-100 text-terracotta-700" },
     { on: past.length >= 5, icon: Award, t: a("השתתף/ה ב-5 חוויות"), d: "חלק מהקהילה", cls: "bg-terracotta-100 text-terracotta-700" },
   ];
-  const mood = MOODS[profile.mood];
   const story = STORY_OPTIONS[profile.storyVisibility];
 
   return (
@@ -390,21 +377,28 @@ export default function ProfileView() {
         {/* ---------- בדרך כלל בא לי ---------- */}
         <section aria-labelledby="mood-title" className={card}>
           <SectionTitle id="mood-title">בדרך כלל בא לי</SectionTitle>
-          <Link
-            href={`/experiences?mood=${profile.mood}`}
-            className="group mt-4 flex items-center gap-4 rounded-2xl bg-sand-50 p-3 transition hover:bg-sand-100"
-          >
-            <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl">
-              <Image src={mood.image} alt={mood.imageAlt} fill sizes="64px" className="object-cover" />
-            </span>
-            <span>
-              <span className="flex items-center gap-1.5 text-lg font-bold text-ink-900">
-                <mood.icon className="h-5 w-5 text-terracotta-500" aria-hidden="true" />
-                {mood.label}
-              </span>
-              <span className="block text-ink-700">{mood.description}</span>
-            </span>
-          </Link>
+          {profile.moods.length === 0 && <p className="mt-3 text-ink-500">עוד לא בחרת. אפשר להוסיף בעריכה.</p>}
+          {profile.moods.map((m) => {
+            const mood = MOODS[m];
+            return (
+              <Link
+                key={m}
+                href={`/experiences?mood=${m}`}
+                className="group mt-4 flex items-center gap-4 rounded-2xl bg-sand-50 p-3 transition hover:bg-sand-100"
+              >
+                <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl">
+                  <Image src={mood.image} alt={mood.imageAlt} fill sizes="64px" className="object-cover" />
+                </span>
+                <span>
+                  <span className="flex items-center gap-1.5 text-lg font-bold text-ink-900">
+                    <mood.icon className="h-5 w-5 text-terracotta-500" aria-hidden="true" />
+                    {mood.label}
+                  </span>
+                  <span className="block text-ink-700">{mood.description}</span>
+                </span>
+              </Link>
+            );
+          })}
         </section>
 
         {/* ---------- מה עוזר לי ---------- */}

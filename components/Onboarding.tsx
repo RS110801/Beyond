@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, PartyPopper } from "lucide-react";
 import {
   AddressPicker,
   InterestPicker,
+  MoodPicker,
   NeedPicker,
   PhotoPicker,
   PrefsPicker,
@@ -57,7 +58,7 @@ export default function Onboarding() {
     const saved = readProfile();
     const restore: Partial<MyProfile>[] = [
       { address: saved.address, region: saved.region, photo: saved.photo },
-      { interests: saved.interests },
+      { interests: saved.interests, moods: saved.moods },
       { needs: saved.needs },
       { prefs: saved.prefs },
       { storyVisibility: saved.storyVisibility, story: saved.story },
@@ -162,7 +163,16 @@ export default function Onboarding() {
               <PhotoPicker name={p.name} photo={p.photo} onChange={(photo) => set({ photo })} />
             </div>
           )}
-          {step === 1 && <InterestPicker value={p.interests} onChange={(interests) => set({ interests })} />}
+          {step === 1 && (
+            <div className="space-y-8">
+              <InterestPicker value={p.interests} onChange={(interests) => set({ interests })} />
+              <fieldset>
+                <legend className="text-lg font-bold text-ink-900">בדרך כלל בא לי...</legend>
+                <p className="mb-3 text-ink-700">אפשר לבחור כמה.</p>
+                <MoodPicker value={p.moods ?? []} onChange={(moods) => set({ moods })} />
+              </fieldset>
+            </div>
+          )}
           {step === 2 && (
             <>
               <NeedPicker value={p.needs} onChange={(needs) => set({ needs })} />

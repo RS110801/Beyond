@@ -84,7 +84,9 @@ export function matchesMore(
   if (hours.length && !hours.some((w) => matchesWhen(e, w))) return false;
   // חוויה בלי אוכל מתאימה לכל העדפת אוכל
   if (f.food.length && e.food && !f.food.every((t) => e.food!.includes(t))) return false;
-  if (f.groups.length && !f.groups.includes(e.group)) return false;
+  // "מעורב" = לא רק נשים ולא רק גברים, ולכן כולל גם חוויות למשפחות
+  if (f.groups.length && !f.groups.includes(e.group) && !(e.group === "families" && f.groups.includes("mixed")))
+    return false;
   if (f.transit && !e.nearTransit) return false;
   return true;
 }
@@ -111,8 +113,8 @@ export function experienceTags(e: Pick<Experience, "shabbat" | "group" | "food">
   const tags: string[] = [];
   if (!e.shabbat) tags.push("לא בשבת");
   if (e.group !== "mixed") tags.push(GROUPS[e.group].tag);
-  if (e.food?.includes("kosher")) tags.push("כשר");
-  if (e.food?.includes("gluten_free")) tags.push("ללא גלוטן");
+  // כל סוגי האוכל שסומנו, בסדר קבוע (כשר, צמחוני, ללא גלוטן...)
+  for (const t of FOOD_TAGS) if (e.food?.includes(t)) tags.push(FOOD[t].label);
   return tags;
 }
 

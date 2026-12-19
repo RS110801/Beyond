@@ -17,7 +17,7 @@ export const DEFAULT_PROFILE: MyProfile = {
   region: "center",
   interests: ["nature", "photo", "dogs", "coffee"],
   needs: ["quiet", "parking", "leave_anytime", "no_sudden"],
-  mood: "understand",
+  moods: ["understand", "talk"],
   storyVisibility: "similar",
   story: "נפצעתי במילואים ב-2024. היום אני בעיקר מחפש אנשים לצאת איתם, בלי להסביר יותר מדי.",
   plusOne: { name: "דנה", relation: "אחותי" },
@@ -34,7 +34,7 @@ export function newProfile(name: string): MyProfile {
     region: "center",
     interests: [],
     needs: [],
-    mood: "live",
+    moods: [],
     storyVisibility: "none",
     story: "",
     plusOne: null,
@@ -67,6 +67,9 @@ export function readProfile(): MyProfile {
       stored.verification = stored.verified ? "verified" : "none";
     }
     delete stored.verified;
+    // פרופיל מלפני הבחירה המרובה: mood אחד → רשימה
+    if (!Array.isArray(stored.moods)) stored.moods = stored.mood ? [stored.mood] : DEFAULT_PROFILE.moods;
+    delete stored.mood;
     // פרופיל ששמור מלפני שהיו העדפות – מתחיל בלי העדפות (חוץ מרוני לדוגמה)
     if (!stored.prefs && stored.name !== DEFAULT_PROFILE.name) stored.prefs = EMPTY_PREFS;
     // רוני (הפרופיל לדוגמה) נשמר פעם בלי מגדר – מעדכנים לזכר
@@ -139,7 +142,8 @@ async function fetchRemote(): Promise<MyProfile | null> {
     photo: pr.photo_url ?? undefined,
     interests: (pr.interests ?? []) as Interest[],
     needs: (priv?.needs ?? []) as NeedId[],
-    mood: pr.mood as Mood,
+    // moods (רשימה) – ואם עוד לא הורץ ה-SQL החדש, mood הישן
+    moods: (Array.isArray(pr.moods) && pr.moods.length ? pr.moods : pr.mood ? [pr.mood] : []) as Mood[],
     storyVisibility: pr.story_visibility as StoryVisibility,
     story: st?.story ?? "",
     plusOne: priv?.plus_one_name
@@ -166,20 +170,25 @@ async function fetchRemote(): Promise<MyProfile | null> {
 async function pushRemote(p: MyProfile): Promise<boolean> {
   const uid = await currentUserId();
   if (!supabase || !uid) return true;
-  const { data: pr, error } = await supabase
-    .from("profiles")
-    .update({
-      name: p.name.trim().slice(0, 60) || "חבר/ה חדש/ה",
-      address: p.address ?? "x",
-      region: p.region,
-      photo_url: p.photo ?? null,
-      interests: p.interests,
-      mood: p.mood,
-      story_visibility: p.storyVisibility,
-    })
-    .eq("user_id", uid)
-    .select("id")
-    .single();
+  const fields = {
+    name: p.name.trim().slice(0, 60) || "חבר/ה חדש/ה",
+    address: p.address ?? "x",
+    region: p.region,
+    photo_url: p.photo ?? null,
+    interests: p.interests,
+    // העמודה הישנה (אחד) נשארת מעודכנת לראשון ברשימה
+    mood: p.moods[0] ?? "live",
+    moods: p.moods,
+    story_visibility: p.storyVisibility,
+  };
+  const save = (f: Partial<typeof fields>) =>
+    supabase!.from("profiles").update(f).eq("user_id", uid).select("id").single();
+  let { data: pr, error } = await save(fields);
+  // אם עוד לא הורץ moods.sql – שומרים בלי העמודה החדשה, כדי שהפרופיל לא ייכשל
+  if (error && /moods/.test(error.message ?? "")) {
+    const { moods: _skip, ...rest } = fields;
+    ({ data: pr, error } = await save(rest));
+  }
   if (error || !pr) {
     console.error("profile save failed", error);
     return false;

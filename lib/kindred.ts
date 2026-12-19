@@ -66,6 +66,8 @@ export interface Proposal {
   other: Person;
   experience: { id: string; title: string; date: string; start: string };
   status: "pending" | "accepted" | "declined";
+  /** אני המארח/ת של החוויה */
+  iAmHost: boolean;
 }
 
 export function useProposals() {
@@ -79,7 +81,7 @@ export function useProposals() {
       const { data, error } = await supabase!
         .from("meet_proposals")
         .select(
-          "id, from_profile, status, created_at, from:profiles!meet_proposals_from_profile_fkey (id, name, gender, photo_url), to:profiles!meet_proposals_to_profile_fkey (id, name, gender, photo_url), experience:experiences (id, title, date, start_time)",
+          "id, from_profile, status, created_at, from:profiles!meet_proposals_from_profile_fkey (id, name, gender, photo_url), to:profiles!meet_proposals_to_profile_fkey (id, name, gender, photo_url), experience:experiences (id, title, date, start_time, host_id)",
         )
         .order("created_at", { ascending: false });
       if (error || !data) {
@@ -93,7 +95,7 @@ export function useProposals() {
         status: Proposal["status"];
         from: P | null;
         to: P | null;
-        experience: { id: string; title: string; date: string; start_time: string } | null;
+        experience: { id: string; title: string; date: string; start_time: string; host_id: string } | null;
       };
       const out = (data as unknown as Row[]).flatMap((r) => {
         const outgoing = r.from_profile === pid;
@@ -104,6 +106,7 @@ export function useProposals() {
             id: r.id,
             outgoing,
             status: r.status,
+            iAmHost: r.experience.host_id === pid,
             other: { id: o.id, name: o.name.split(" ")[0], gender: o.gender, photo: o.photo_url ?? undefined },
             experience: {
               id: r.experience.id,

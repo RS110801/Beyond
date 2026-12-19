@@ -4,11 +4,11 @@
 import { useId, useState } from "react";
 import { Camera, Check, Lock, Plus, Trash2, X } from "lucide-react";
 import Avatar from "./Avatar";
-import { INTERESTS, INTEREST_IDS, NEEDS, NEED_IDS, REGIONS, STORY_OPTIONS } from "@/lib/labels";
+import { INTERESTS, INTEREST_IDS, MOODS, NEEDS, NEED_IDS, REGIONS, STORY_OPTIONS } from "@/lib/labels";
 import { resizePhoto } from "@/lib/my-profile";
 import { ADDRESS_OPTIONS, addr } from "@/lib/address";
 import { ALLERGY_PRESETS, GROUPS, GROUP_TYPES } from "@/lib/prefs";
-import type { Address, GroupType, Interest, NeedId, Prefs, Region, StoryVisibility } from "@/lib/types";
+import type { Address, GroupType, Interest, Mood, NeedId, Prefs, Region, StoryVisibility } from "@/lib/types";
 
 export const fieldCls =
   "mt-1.5 w-full rounded-2xl border border-sand-300 bg-white px-4 py-3.5 text-ink-900 focus:border-terracotta-500";
@@ -155,6 +155,33 @@ export function InterestPicker({ value, onChange }: { value: Interest[]; onChang
             >
               {on && <Check className="h-4 w-4" aria-hidden="true" />}
               {INTERESTS[i].label}
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** "בדרך כלל בא לי" – בחירה מרובה */
+export function MoodPicker({ value, onChange }: { value: Mood[]; onChange: (v: Mood[]) => void }) {
+  return (
+    <ul className="flex flex-wrap gap-2.5" aria-label="בדרך כלל בא לי">
+      {(Object.keys(MOODS) as Mood[]).map((m) => {
+        const on = value.includes(m);
+        const M = MOODS[m];
+        return (
+          <li key={m}>
+            <button
+              type="button"
+              aria-pressed={on}
+              onClick={() => onChange(toggle(value, m))}
+              className={`inline-flex items-center gap-1.5 rounded-full border-2 px-5 py-2.5 font-semibold transition ${
+                on ? "border-ink-900 bg-ink-900 text-white" : "border-sand-300 bg-white text-ink-900 hover:border-ink-900"
+              }`}
+            >
+              {on ? <Check className="h-4 w-4" aria-hidden="true" /> : <M.icon className="h-4 w-4 text-terracotta-500" aria-hidden="true" />}
+              {M.label}
             </button>
           </li>
         );

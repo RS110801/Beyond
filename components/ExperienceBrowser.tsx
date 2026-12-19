@@ -120,7 +120,8 @@ export default function ExperienceBrowser({ initialMood }: { initialMood: Mood |
 
   // חוויות לדוגמה + חוויות שנוצרו באתר ואושרו
   const experiences = useAllExperiences();
-  const results = useMemo(
+  // כל הסינונים חוץ מ"עוד העדפות" – כדי לדעת כמה חוויות הוסתרו בגלל ההעדפות
+  const basic = useMemo(
     () =>
       experiences
         .filter((e) => !mood || e.moods.includes(mood))
@@ -130,10 +131,14 @@ export default function ExperienceBrowser({ initialMood }: { initialMood: Mood |
           const place = getPlace(e.placeId);
           return needs.every((n) => meetsNeed(e, place, n));
         })
-        .filter((e) => matchesMore(e, { when, food, groups, transit }))
         .sort((a, b) => a.date.localeCompare(b.date)),
-    [experiences, mood, categories, regions, needs, when, food, groups, transit],
+    [experiences, mood, categories, regions, needs],
   );
+  const results = useMemo(
+    () => basic.filter((e) => matchesMore(e, { when, food, groups, transit })),
+    [basic, when, food, groups, transit],
+  );
+  const hiddenByPrefs = auto ? basic.length - results.length : 0;
 
   const hasFilters = mood || categories.length > 0 || regions.length > 0 || needs.length > 0 || moreCount > 0;
 
@@ -337,6 +342,18 @@ export default function ExperienceBrowser({ initialMood }: { initialMood: Mood |
       <div className="mt-8 flex items-center justify-between gap-4 border-t border-sand-200 pt-6">
         <p role="status" aria-live="polite" className="text-lg font-semibold text-ink-900">
           {results.length === 0 ? "לא מצאנו חוויות" : `${results.length} חוויות מחכות לך`}
+          {hiddenByPrefs > 0 && (
+            <span className="mt-1 block text-base font-normal text-ink-700">
+              {hiddenByPrefs === 1 ? "חוויה אחת מוסתרת" : `${hiddenByPrefs} חוויות מוסתרות`} לפי ההעדפות שלך ·{" "}
+              <button
+                type="button"
+                onClick={clearMore}
+                className="font-semibold text-terracotta-700 underline underline-offset-4 hover:text-terracotta-600"
+              >
+                להציג בכל זאת
+              </button>
+            </span>
+          )}
         </p>
         {hasFilters && (
           <button

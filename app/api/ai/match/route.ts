@@ -51,6 +51,8 @@ function fixSlashes(text: string, gender: PoolRow["gender"]) {
   return text.replace(/([\u0590-\u05FF]+)\/([\u0590-\u05FF]+)/g, (_, a: string, b: string) => {
     const suffix = b.length <= 2;
     if (gender === "m") return a;
+    // חווה/ית, רואה/ה – בנקבה זו אותה מילה
+    if (suffix && a.endsWith("ה")) return a;
     return suffix ? a + b : b;
   });
 }
@@ -203,17 +205,76 @@ export async function POST(req: Request) {
         picked.map((p) => p.id),
       );
     const first = new Map((names ?? []).map((n) => [n.id as string, String(n.name).split(" ")[0]]));
-    const matches = picked.map((p) => {
+    /** ניקוי ותיקון אוטומטי: בלי אותיות זרות, עם השם, מגדר נכון */
+    const tidy = (p: Pick, name: string, text: string) =>
+      fixSlashes(
+        text
+          .replace(/[\u0600-\u06FF]+/g, "")
+          .replace(/\{\s*name\s*\}|\{שם\}|\[name\]/gi, name)
+          .replace(/^גם (הוא|היא|הם)(?= )/, `גם ${name}`)
+          .trim(),
+        p.gender,
+      );
+    /** המשפט מזכיר לפחות מילה אחת מהנקודות המשותפות (למשל "ברגל", "עמוסים") */
+    const mentions = (p: Pick, text: string) =>
+      p.shared.some((s) =>
+        s
+          .split(/\s+/)
+          .filter((w) => w.length >= 3)
+          .some((w) => text.includes(w) || text.includes(w.replace(/^[הבלו]/, ""))),
+      );
+    /** משפט שצריך לנסח מחדש: ריק, באנגלית, או כללי מדי ("עבר פציעה", "מתמודד"...) */
+    const isBad = (p: Pick, text: string) => !text || /[a-z]/i.test(text) || GENERIC.test(text);
+
+    const draft = picked.map((p) => {
       const name = first.get(p.id) ?? "";
-      // תיקון אוטומטי: בלי אותיות זרות, עם השם
-      let reason = p.reason
-        .replace(/[\u0600-\u06FF]+/g, "")
-        .replace(/\{\s*name\s*\}|\{שם\}|\[name\]/gi, name)
-        .replace(/^גם (הוא|היא|הם)(?= )/, `גם ${name}`)
-        .trim();
-      reason = fixSlashes(reason, p.gender);
-      // משפט ריק, באנגלית, או כללי מדי ("עבר פציעה", "מתמודד"...) – בונים משפט מהנקודות המשותפות עצמן
-      if (!reason || GENERIC.test(reason) || /[a-z]/i.test(reason)) {
+      return { p, name, text: tidy(p, name, p.reason) };
+    });
+
+    // ניסוח מחדש של משפטים בעייתיים, בבקשה קצרה אחת – לפני שנכנס הגיבוי
+    const bad = draft.filter((d) => isBad(d.p, d.text) && d.p.shared.length > 0);
+    if (bad.length) {
+      console.warn("match: rewriting", bad.length, bad.map((d) => d.text));
+      const fixed = await askGemini<{ items?: { i?: unknown; reason?: unknown }[] }>(
+        [
+          "Rewrite each item as ONE natural, warm Hebrew sentence (max 20 words) that starts with 'גם {name}'",
+          "and names the shared points in plain words, like: 'גם {name} נפצע ברגל, וגם הוא לומד לטייל שוב בקצב שלו'.",
+          "Write the literal placeholder {name}. Use the gender: m = masculine, f = feminine, unknown = masculine/feminine with a slash.",
+          "Never use: עבר פציעה, חווה פציעה, מתמודד (any form), ימים טובים, ממשיך ביום יום, דרך מורכבת, תקופה קשה.",
+          "No lists, no colons, no English. Never mention events, places, dates or diagnoses.",
+        ].join("\n"),
+        JSON.stringify(bad.map((d, i) => ({ i, gender: d.p.gender ?? "unknown", shared: d.p.shared }))),
+        {
+          type: "OBJECT",
+          properties: {
+            items: {
+              type: "ARRAY",
+              items: {
+                type: "OBJECT",
+                properties: { i: { type: "INTEGER" }, reason: { type: "STRING" } },
+                required: ["i", "reason"],
+              },
+            },
+          },
+          required: ["items"],
+        },
+        { prefer: PREFER, preferTimeoutMs: 12_000 },
+      ).catch((e) => {
+        console.warn("match: rewrite failed", e);
+        return null;
+      });
+      for (const it of fixed?.items ?? []) {
+        const d = bad[Number(it.i)];
+        if (!d || typeof it.reason !== "string") continue;
+        const text = tidy(d.p, d.name, it.reason);
+        if (!isBad(d.p, text)) d.text = text;
+      }
+    }
+
+    const matches = draft.map(({ p, name, text }) => {
+      let reason = text;
+      // הגיבוי – רק כשאין ברירה: המשפט עדיין בעייתי ולא מזכיר שום נקודה משותפת
+      if (isBad(p, reason) && !(reason && !/[a-z]/i.test(reason) && mentions(p, reason))) {
         const pts = p.shared;
         const list = pts.length > 1 ? `${pts.slice(0, -1).join(", ")} ו${pts[pts.length - 1]}` : pts[0];
         const wrote = p.gender === "f" ? "כתבה" : p.gender === "m" ? "כתב" : "כתב/כתבה";

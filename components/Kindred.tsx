@@ -9,6 +9,7 @@ import { useAddr } from "./Addr";
 import { useUser } from "@/lib/auth";
 import { useMyProfile } from "@/lib/my-profile";
 import { useAllExperiences } from "@/lib/experiences-db";
+import { useMyJoins } from "@/lib/joins";
 import { byGender } from "@/lib/gender";
 import { formatDate, INTERESTS, REGIONS } from "@/lib/labels";
 import { AI_ERROR_TEXT, callAi, codeText, type AiFail } from "@/lib/ai";
@@ -320,6 +321,9 @@ function Proposals({ list }: { list: Proposal[] }) {
   const incoming = list.filter((p) => !p.outgoing);
   const outgoing = list.filter((p) => p.outgoing);
   const [busy, setBusy] = useState("");
+  // החוויות שכבר נרשמתי אליהן – כדי לא לבקש להירשם שוב
+  const joins = useMyJoins();
+  const joined = (p: Proposal) => !!joins?.some((j) => j.experienceId === p.experience.id);
 
   const act = async (id: string, fn: () => Promise<boolean>) => {
     setBusy(id);
@@ -352,6 +356,9 @@ function Proposals({ list }: { list: Proposal[] }) {
                     {byGender(p.other, "מציע", "מציעה")} להגיע יחד ל{expLink(p)} ({when(p)})
                   </p>
                 </div>
+                {p.status === "pending" && joined(p) && (
+                  <p className="mt-2 text-ink-700">כבר נרשמת לחוויה הזאת.</p>
+                )}
                 {p.status === "pending" ? (
                   <div className="mt-3 flex flex-wrap gap-2">
                     <button
@@ -372,10 +379,17 @@ function Proposals({ list }: { list: Proposal[] }) {
                     </button>
                   </div>
                 ) : p.status === "accepted" ? (
-                  <p className="mt-3 text-ink-900">
-                    {a("אישרת ✓ כדי לשמור מקום, צריך גם להצטרף לחוויה:", "אישרתם ✓ כדי לשמור מקום, צריך גם להצטרף לחוויה:")}{" "}
-                    {expLink(p)}
-                  </p>
+                  joined(p) || p.iAmHost ? (
+                    <p className="mt-3 text-ink-900">
+                      {a("אישרת ✓", "אישרתם ✓")}{" "}
+                      {p.iAmHost ? "נתראה בחוויה שלך." : "כבר נרשמת לחוויה, אז הכל מוכן. נתראה שם."}
+                    </p>
+                  ) : (
+                    <p className="mt-3 text-ink-900">
+                      {a("אישרת ✓ כדי לשמור מקום, צריך גם להצטרף לחוויה:", "אישרתם ✓ כדי לשמור מקום, צריך גם להצטרף לחוויה:")}{" "}
+                      {expLink(p)}
+                    </p>
+                  )
                 ) : (
                   <p className="mt-3 text-ink-700">{a("ענית \"לא הפעם\".", "עניתם \"לא הפעם\".")}</p>
                 )}
@@ -400,7 +414,12 @@ function Proposals({ list }: { list: Proposal[] }) {
                   {p.status === "pending"
                     ? "מחכה לתשובה"
                     : p.status === "accepted"
-                      ? `${p.other.name} ${byGender(p.other, "אישר", "אישרה")} ✓ נתראה בחוויה. כדאי לוודא שגם ${a("את/ה", "אתם")} רשומים אליה.`
+                      ? `${p.other.name} ${byGender(p.other, "אישר", "אישרה")} ✓ ` +
+                        (p.iAmHost
+                          ? "נתראה בחוויה שלך."
+                          : joined(p)
+                            ? "נתראה בחוויה."
+                            : "כדי לשמור לך מקום, צריך להצטרף גם לחוויה.")
                       : "הפעם זה לא הסתדר. זה בסדר."}
                 </p>
                 {p.status === "pending" && (

@@ -138,7 +138,8 @@ export interface MyProfile {
   photo?: string;
   interests: Interest[];
   needs: NeedId[];
-  mood: Mood;
+  /** "בדרך כלל בא לי" – אפשר כמה. ריק = לא נבחר */
+  moods: Mood[];
   storyVisibility: StoryVisibility;
   story: string;
   plusOne: { name: string; relation: string } | null;

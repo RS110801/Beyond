@@ -68,6 +68,8 @@ create table public.profiles (
                     check (interests <@ array['nature', 'photo', 'sport', 'music', 'food', 'dogs', 'games',
                                               'sea', 'coffee', 'stars', 'art', 'volunteering']::text[]),
   mood              text not null default 'live' check (mood in ('live', 'understand', 'talk')),
+  -- "בדרך כלל בא לי" – בחירה מרובה (mood נשאר = הראשון ברשימה)
+  moods             text[] not null default '{}' constraint profiles_moods_check check (moods <@ array['live', 'understand', 'talk']::text[]),
   -- מי רואה את "הסיפור שלי": אף אחד / מי שעבר משהו דומה / כולם
   story_visibility  text not null default 'none' check (story_visibility in ('none', 'similar', 'everyone')),
   -- אימות כפצוע/ה בצה"ל. משתנה רק דרך טבלת verifications
