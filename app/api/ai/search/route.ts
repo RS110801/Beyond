@@ -1,5 +1,5 @@
 // "ספרו מה בא לכם": Gemini בוחר עד 3 חוויות שמתאימות למה שכתבו.
-// נשלחים ל-Google רק הטקסט שנכתב בשדה ופרטי החוויות שפורסמו. בלי שום מידע אישי.
+// נשלחים ל-Google רק הטקסט שנכתב בשדה, פרטי החוויות שפורסמו, והאזור שנבחר בפרופיל. בלי שום מידע אישי אחר.
 import { SAFETY, codeOf, addressRule, askGemini, fail, israelToday, takeQuota, userClient } from "@/lib/ai-server";
 
 export const maxDuration = 60;
@@ -23,8 +23,36 @@ const SCHEMA = {
   required: ["understood", "distress", "matches"],
 };
 
+// שמות האזורים, כדי ש-Gemini יוכל לכתוב "באזור אחר" בצורה ברורה
+const REGION_NAMES: Record<string, string> = {
+  north: "הצפון והגליל",
+  golan: "הגולן",
+  haifa: "חיפה והסביבה",
+  center: "המרכז ותל אביב",
+  jerusalem: "ירושלים",
+  south: "הדרום",
+  eilat: "אילת",
+};
+
+/** כלל האזור: מעדיפים את האזור מהפרופיל, אלא אם כתבו מקום אחר או שלא משנה להם */
+function regionRule(region: string | null) {
+  if (!region || !REGION_NAMES[region]) return "The user's home region is unknown: do not prefer any region.";
+  return [
+    `The user's home region (from their profile) is "${region}" (${REGION_NAMES[region]}).`,
+    "Experiences in that region have in_user_region = true and come first in the list.",
+    "Region rules, in this order:",
+    "1. If the text names a specific place or region (for example 'משהו בצפון', 'בירושלים', 'ליד הים באילת'),",
+    "   follow what they wrote and ignore the profile region.",
+    "2. Otherwise, if the text says the place does not matter (for example 'לא משנה לי לאן', 'מוכן לנסוע'),",
+    "   choose from all regions.",
+    "3. Otherwise, choose ONLY experiences with in_user_region = true.",
+    "   Use an experience from another region only if fewer than 3 experiences in the user's region fit reasonably,",
+    "   and then say gently in its sentence that it is in another region (name the region in Hebrew).",
+  ].join("\n");
+}
+
 /** ההוראות ל-Gemini (בקובץ route מותר לייצא רק POST וכדומה, לכן לא מיוצא) */
-function searchSystem(address: unknown) {
+function searchSystem(address: unknown, region: string | null) {
   return [
     "You recommend group experiences on BEYOND, an Israeli site for wounded IDF veterans.",
     SAFETY,
@@ -44,6 +72,8 @@ function searchSystem(address: unknown) {
     "",
     "distress = true only if the text suggests serious emotional distress, hopelessness or a crisis",
     "(not just a bad day or boredom). Still recommend experiences as usual.",
+    "",
+    regionRule(region),
     "",
     "Use only ids from the list. Base every claim only on the experience details. Never mention prices.",
     addressRule(address),
@@ -66,6 +96,13 @@ export async function POST(req: Request) {
   const denied = await takeQuota(sb, "search");
   if (denied) return denied;
 
+  // רק האזור מהפרופיל – בלי שום מידע אישי אחר
+  const { data: auth } = await sb.auth.getUser();
+  const { data: me } = auth.user
+    ? await sb.from("profiles").select("region").eq("user_id", auth.user.id).maybeSingle()
+    : { data: null };
+  const region = typeof me?.region === "string" && REGION_NAMES[me.region] ? me.region : null;
+
   const { data, error } = await sb
     .from("experiences")
     .select(
@@ -81,18 +118,25 @@ export async function POST(req: Request) {
   }
   if (data.length === 0) return Response.json({ understood: true, distress: false, matches: [] });
 
-  // רשימה קצרה ונקייה – רק פרטי החוויה
-  const list = data.map((e) => ({
-    ...e,
-    description: String(e.description ?? "").slice(0, 400),
-  }));
+  // רשימה קצרה ונקייה – רק פרטי החוויה. חוויות באזור של המשתמש/ת ראשונות (ובתוכן לפי תאריך)
+  const placeRegion = (e: (typeof data)[number]) => {
+    const pl = e.place as unknown as { region?: string } | { region?: string }[] | null;
+    return (Array.isArray(pl) ? pl[0]?.region : pl?.region) ?? null;
+  };
+  const list = data
+    .map((e) => ({
+      ...e,
+      in_user_region: region ? placeRegion(e) === region : undefined,
+      description: String(e.description ?? "").slice(0, 400),
+    }))
+    .sort((a, b) => Number(!!b.in_user_region) - Number(!!a.in_user_region));
 
   try {
     const out = await askGemini<{
       understood: boolean;
       distress: boolean;
       matches: { id: string; reason: string }[];
-    }>(searchSystem(body?.address), `<user_text>${text}</user_text>\n\nExperiences:\n${JSON.stringify(list)}`, SCHEMA);
+    }>(searchSystem(body?.address, region), `<user_text>${text}</user_text>\n\nExperiences:\n${JSON.stringify(list)}`, SCHEMA);
     const ids = new Set(list.map((e) => e.id as string));
     const seen = new Set<string>();
     const matches = (out.matches ?? [])
