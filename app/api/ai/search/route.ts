@@ -34,6 +34,35 @@ const REGION_NAMES: Record<string, string> = {
   eilat: "אילת",
 };
 
+// איך לכתוב "איפה זה" בסוף המשפט, ואילו מילים אומרות שהמשפט כבר ציין את האזור
+const REGION_AREA: Record<string, { phrase: string; words: string[] }> = {
+  north: { phrase: "בצפון", words: ["צפון", "גליל"] },
+  golan: { phrase: "ברמת הגולן", words: ["גולן"] },
+  haifa: { phrase: "באזור חיפה", words: ["חיפה"] },
+  center: { phrase: "במרכז", words: ["מרכז", "תל אביב"] },
+  jerusalem: { phrase: "באזור ירושלים", words: ["ירושלים"] },
+  south: { phrase: "בדרום", words: ["דרום", "נגב"] },
+  eilat: { phrase: "באילת", words: ["אילת"] },
+};
+
+/**
+ * בקוד, לא רק בהוראות: אם החוויה לא באזור של המשתמש/ת והמשפט לא אומר איפה היא – מוסיפים בעדינות.
+ * לא מוסיפים אם כתבו בחיפוש את האזור הזה בעצמם (למשל "משהו בצפון").
+ */
+function withRegionNote(reason: string, place: { region: string | null; city: string }, home: string | null, asked: string) {
+  if (!home || !place.region || place.region === home) return reason;
+  const area = REGION_AREA[place.region];
+  if (!area) return reason;
+  const said = (s: string) => [place.city, ...area.words].some((w) => w && s.includes(w));
+  if (said(reason) || area.words.some((w) => asked.includes(w))) return reason;
+  const city = place.city.trim();
+  const where = !city || area.phrase.includes(city)
+    ? area.phrase
+    : `${city.startsWith("ליד") ? city : `ב${city}`}, ${area.phrase}`;
+  const base = reason.trim().replace(/[.!]*$/, "");
+  return `${base}. החוויה הזאת ${where}.`;
+}
+
 /** כלל האזור: מעדיפים את האזור מהפרופיל, אלא אם כתבו מקום אחר או שלא משנה להם */
 function regionRule(region: string | null) {
   if (!region || !REGION_NAMES[region]) return "The user's home region is unknown: do not prefer any region.";
@@ -119,10 +148,14 @@ export async function POST(req: Request) {
   if (data.length === 0) return Response.json({ understood: true, distress: false, matches: [] });
 
   // רשימה קצרה ונקייה – רק פרטי החוויה. חוויות באזור של המשתמש/ת ראשונות (ובתוכן לפי תאריך)
-  const placeRegion = (e: (typeof data)[number]) => {
-    const pl = e.place as unknown as { region?: string } | { region?: string }[] | null;
-    return (Array.isArray(pl) ? pl[0]?.region : pl?.region) ?? null;
+  const placeOf = (e: (typeof data)[number]) => {
+    type Pl = { region?: string; city?: string };
+    const raw = e.place as unknown as Pl | Pl[] | null;
+    const pl = Array.isArray(raw) ? raw[0] : raw;
+    return { region: pl?.region ?? null, city: pl?.city ?? "" };
   };
+  const placeRegion = (e: (typeof data)[number]) => placeOf(e).region;
+  const places = new Map(data.map((e) => [e.id as string, placeOf(e)]));
   const list = data
     .map((e) => ({
       ...e,
@@ -143,7 +176,12 @@ export async function POST(req: Request) {
       .filter((m) => ids.has(m.id) && !seen.has(m.id) && seen.add(m.id))
       .slice(0, 3)
       // ליתר ביטחון: בלי אותיות בערבית או בכתב אחר שהמודל פולט לפעמים בטעות
-      .map((m) => ({ id: m.id, reason: String(m.reason).replace(/[\u0600-\u06FF]+/g, "").slice(0, 260) }));
+      .map((m) => ({ id: m.id, reason: String(m.reason).replace(/[\u0600-\u06FF]+/g, "").slice(0, 260) }))
+      // אם החוויה באזור אחר והמשפט לא אמר את זה – מוסיפים
+      .map((m) => {
+        const place = places.get(m.id);
+        return place ? { ...m, reason: withRegionNote(m.reason, place, region, text) } : m;
+      });
     return Response.json({
       understood: out.understood !== false || matches.length > 0,
       distress: out.distress === true,
