@@ -58,6 +58,10 @@ export async function POST(req: Request) {
           : "Write a short description from the details only. Do not invent specific facts like food, equipment, distances or a schedule.",
         "Use the concrete details you were given: the place and what is accessible there, the start time, the group size,",
         "the food (if the list is empty, simply don't mention food), Shabbat, and the plus-one.",
+        // גודל הקבוצה מהטופס – במפורש, כדי שלא ייכתב מספר אחר
+        details.groupSize
+          ? `The host chose a group of exactly ${details.groupSize} participants. If you mention the group size, write exactly ${details.groupSize} (in words or digits) and never any other number, even if the draft says otherwise. You may also leave the number out.`
+          : "No group size was given: do not mention a number of participants.",
         "If plusOneWelcome is true, say that it is possible to come with a פלוס אחד (a friend or family member). If false, don't mention it.",
         "Say what the pace is (calm, with breaks, no rush) and what to expect, step by step, as far as the details allow.",
         "Exactly 3 or 4 short sentences, max 550 characters. Plain text, no emojis, no titles, no lists.",

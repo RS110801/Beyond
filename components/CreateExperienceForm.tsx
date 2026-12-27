@@ -46,7 +46,7 @@ export default function CreateExperienceForm() {
   const [npAccessible, setNpAccessible] = useState<PlaceNeedId[]>([]);
   const [date, setDate] = useState("2027-01-20");
   const [start, setStart] = useState("16:00");
-  const [capacity, setCapacity] = useState(8);
+  const [capacity, setCapacity] = useState(6);
   const [plusOne, setPlusOne] = useState(true);
   const [description, setDescription] = useState("");
   // "עזרו לי לכתוב"
@@ -614,15 +614,16 @@ export default function CreateExperienceForm() {
               <input
                 type="number"
                 min={4}
-                max={12}
+                max={6}
                 required
                 value={capacity}
-                onChange={(e) => setCapacity(Number(e.target.value))}
+                /* ב-BEYOND הקבוצות הן עד 6 משתתפים – גם אם מקלידים מספר גדול יותר */
+                onChange={(e) => setCapacity(Math.min(6, Number(e.target.value)))}
                 className={field}
               />
             </label>
           </div>
-          <p className="mt-2 text-sm text-ink-500">קבוצות קטנות עובדות הכי טוב: 4-12 אנשים.</p>
+          <p className="mt-2 text-sm text-ink-500">קבוצות קטנות עובדות הכי טוב: 4-6 אנשים.</p>
 
           <fieldset className="mt-5">
             <legend className="font-semibold">בשבת?</legend>
