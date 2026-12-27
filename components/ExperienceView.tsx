@@ -149,7 +149,7 @@ export default function ExperienceView({
               </span>
               <span>
                 <span className="block text-sm text-ink-500">גודל הקבוצה</span>
-                <span className="font-semibold">עד {e.capacity} אנשים</span>
+                <span className="font-semibold">עד {e.capacity} משתתפים</span>
               </span>
             </li>
           </ul>

@@ -27,7 +27,7 @@ async function me(): Promise<{ uid: string; profileId: string } | null> {
 
 let takenCache: Promise<Record<string, number> | null> | null = null;
 
-/** כמה מקומות תפוסים בכל החוויות (כולל פלוס אחד) */
+/** כמה משתתפים בכל החוויות (בלי פלוס אחד – הוא לא תופס מקום) */
 function allTaken() {
   if (!supabase) return Promise.resolve(null);
   if (!takenCache) {
@@ -66,7 +66,7 @@ export function useTaken(experienceId: string, fallback: number) {
 // ------------------------------------------------------------ מי מגיע
 
 export interface Attendance {
-  /** כל המקומות התפוסים, כולל פלוס אחד ומשתתפים לדוגמה בלי פרופיל */
+  /** כל המשתתפים, כולל משתתפים לדוגמה בלי פרופיל. בלי פלוס אחד – הוא לא תופס מקום */
   taken: number;
   people: PublicPerson[];
   /** ההצטרפות שלי, אם יש */

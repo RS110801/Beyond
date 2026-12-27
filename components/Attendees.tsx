@@ -17,7 +17,7 @@ export default function Attendees({
 }) {
   const att = useAttendance(experienceId);
   const people = att ? att.people : fallbackPeople;
-  // עוד מקומות תפוסים בלי פרופיל להצגה (פלוס אחד, משתתפים לדוגמה)
+  // עוד משתתפים בלי פרופיל להצגה (משתתפים לדוגמה)
   const extra = Math.max(0, (att ? att.taken : fallbackTaken) - people.length);
 
   if (people.length === 0 && extra === 0) return null;

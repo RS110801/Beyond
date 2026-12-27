@@ -219,13 +219,11 @@ create index on public.place_reviews (place_id);
 create index on public.verifications (profile_id);
 create index on public.feedback (experience_id);
 
--- כמה מקומות תפוסים בכל חוויה (כולל פלוס אחד ומשתתפים לדוגמה)
+-- כמה מקומות תפוסים בכל חוויה (משתתפים ומשתתפים לדוגמה. פלוס אחד לא תופס מקום)
 create view public.experience_stats with (security_invoker = on) as
 select
   e.id as experience_id,
-  e.seed_joined
-    + count(p.profile_id)::int
-    + count(*) filter (where p.plus_one)::int as taken
+  e.seed_joined + count(p.profile_id)::int as taken
 from public.experiences e
 left join public.participants p on p.experience_id = e.id
 group by e.id;
@@ -282,7 +280,7 @@ language sql stable security definer set search_path = '' as $$
     where e.id = exp
       and e.status = 'published'
       and e.date >= current_date
-      and s.taken + 1 + (case when with_plus_one then 1 else 0 end) <= e.capacity
+      and s.taken + 1 <= e.capacity
       and (not with_plus_one or e.plus_one)
       and e.host_id is distinct from (select id from public.profiles where user_id = auth.uid())
   )

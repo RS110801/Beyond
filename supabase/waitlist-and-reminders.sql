@@ -113,8 +113,8 @@ begin
     select * from public.waitlist where experience_id = exp_id order by created_at
   loop
     select s.taken into taken from public.experience_stats s where s.experience_id = exp_id;
-    if taken + 1 + (case when w.plus_one then 1 else 0 end) > cap then
-      exit; -- אין מספיק מקום בשביל הראשון בתור – מחכים (לא מדלגים עליו)
+    if taken + 1 > cap then
+      exit; -- אין מקום – מחכים (פלוס אחד לא תופס מקום)
     end if;
     insert into public.participants (experience_id, profile_id, plus_one, plus_one_relation, promoted_at)
     values (exp_id, w.profile_id, w.plus_one, w.plus_one_relation, now())

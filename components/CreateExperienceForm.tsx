@@ -623,7 +623,7 @@ export default function CreateExperienceForm() {
               />
             </label>
           </div>
-          <p className="mt-2 text-sm text-ink-500">קבוצות קטנות עובדות הכי טוב: 4-6 אנשים.</p>
+          <p className="mt-2 text-sm text-ink-500">קבוצות קטנות: עד 6 משתתפים, וכל אחד יכול להגיע עם פלוס אחד.</p>
 
           <fieldset className="mt-5">
             <legend className="font-semibold">בשבת?</legend>
@@ -801,7 +801,7 @@ export default function CreateExperienceForm() {
             </p>
             <p className="mt-1 flex items-center gap-1.5 text-ink-700">
               <Users className="h-4 w-4" aria-hidden="true" />
-              עד {capacity} אנשים{plusOne ? " · פלוס אחד" : ""}
+              עד {capacity} משתתפים{plusOne ? " · פלוס אחד" : ""}
             </p>
             {tags.length > 0 && (
               <div className="mt-2 flex flex-wrap gap-1.5">

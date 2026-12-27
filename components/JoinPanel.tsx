@@ -65,13 +65,13 @@ export default function JoinPanel({
   const isIn = live && user ? !!mine : isInLocal;
   const plusOne = mine ? mine.plusOne : plusOneChoice;
   const relation = mine ? mine.relation || RELATIONS[0] : relationChoice;
-  // כמה תפוסים בלעדיי
-  const base = live && att ? att.taken - (mine ? 1 + (mine.plusOne ? 1 : 0) : 0) : joined;
-  const taken = base + (isIn ? 1 + (plusOne ? 1 : 0) : 0);
+  // כמה משתתפים בלעדיי. פלוס אחד לא תופס מקום של משתתף, ולכן לא נספר
+  const base = live && att ? att.taken - (mine ? 1 : 0) : joined;
+  const taken = base + (isIn ? 1 : 0);
   const left = capacity - taken;
   const full = left <= 0;
-  // ברשימת ההמתנה אפשר לבקש גם פלוס אחד: נכנסים כשמתפנים שני מקומות
-  const canPlusOne = plusOneAllowed && (full || capacity - base >= 2);
+  // פלוס אחד לא תופס מקום, אז תמיד אפשר (אם המארח/ת אפשר/ה), גם ברשימת ההמתנה
+  const canPlusOne = plusOneAllowed;
   const wait = useWaitInfo(experienceId);
   const waitPos = live && user && !isIn ? (wait?.position ?? null) : null;
   const pct = Math.min(100, Math.round((taken / capacity) * 100));
@@ -170,7 +170,7 @@ export default function JoinPanel({
             <PartyPopper className="mx-auto h-9 w-9 text-terracotta-700" aria-hidden="true" />
             <p className="mt-2 text-xl font-bold text-terracotta-700">{a("איזה כיף, את/ה בפנים!")}</p>
             <p className="mt-1 text-ink-900">
-              שמרנו לך מקום{plusOne ? ` ועוד מקום ל${relation}` : ""}. יום לפני נזכיר לך כאן באתר ונבקש לאשר הגעה,
+              שמרנו לך מקום{plusOne ? `, ו${relation} מגיע/ה איתך כפלוס אחד` : ""}. יום לפני נזכיר לך כאן באתר ונבקש לאשר הגעה,
               כדי ש{hostFirstName} {hostGender === "f" ? "תדע" : hostGender === "m" ? "ידע" : "ידע/תדע"} מי מגיע.
             </p>
             {hasFood && (me.prefs?.allergies.length ?? 0) > 0 && (
@@ -237,7 +237,7 @@ export default function JoinPanel({
                       פלוס אחד
                     </span>
                     <span className="text-sm text-ink-700">
-                      {canPlusOne ? "להגיע עם מישהו קרוב. בני משפחה וחברים מצטרפים רק כפלוס אחד, וגם הם חלק מהקבוצה." : "אין מספיק מקום לפלוס אחד הפעם."}
+                      להגיע עם מישהו קרוב. בני משפחה וחברים מצטרפים רק כפלוס אחד. פלוס אחד לא תופס מקום של משתתף. אם יש בחוויה עלות כניסה, המלווה משלם עליה בעצמו.
                     </span>
                   </span>
                 </label>
