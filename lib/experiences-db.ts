@@ -201,11 +201,29 @@ export async function fetchExperience(
   return { experience: rowToExperience(data), status: data.status, mine: data.host_id === pid };
 }
 
-let extraCache: Promise<Experience[]> | null = null;
+type Published = { extra: Experience[]; live: Map<string, Partial<Experience>> };
+let extraCache: Promise<Published> | null = null;
 
-/** חוויות שנוצרו באתר ופורסמו (בלי החוויות לדוגמה, ובלי כאלה שכבר עברו) */
-function fetchPublishedExtra(): Promise<Experience[]> {
-  if (!supabase) return Promise.resolve([]);
+/**
+ * הנתונים העדכניים מהמסד לחוויה לדוגמה: תאריך, שעות, מקומות, תיאור וכו'.
+ * המזהה, המארח/ת, המקום והתמונות נשארים מהנתונים הקבועים באתר. ערכים ריקים במסד לא דורסים.
+ */
+function liveFields(r: unknown): Partial<Experience> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { id, hostId, placeId, image, imageAlt, gallery, joined, ...rest } = rowToExperience(r);
+  return Object.fromEntries(Object.entries(rest).filter(([, v]) => v !== null && v !== undefined)) as Partial<Experience>;
+}
+
+/** חוויה לדוגמה עם הנתונים העדכניים מהמסד (אם יש) */
+const withLive = (e: Experience, live: Map<string, Partial<Experience>>) => {
+  const l = live.get(e.id);
+  return l ? { ...e, ...l } : e;
+};
+
+/** חוויות שנוצרו באתר ופורסמו, והנתונים העדכניים של החוויות לדוגמה (בלי כאלה שכבר עברו) */
+function fetchPublished(): Promise<Published> {
+  const empty: Published = { extra: [], live: new Map() };
+  if (!supabase) return Promise.resolve(empty);
   if (!extraCache) {
     const today = new Date().toISOString().slice(0, 10);
     extraCache = Promise.resolve(
@@ -214,16 +232,30 @@ function fetchPublishedExtra(): Promise<Experience[]> {
         .select(`*, host:profiles!experiences_host_id_fkey (${HOST_FIELDS}), place:places (*)`)
         .eq("status", "published")
         .gte("date", today)
-        .then(({ data, error }) => {
-          if (error || !data) return [];
+        .then(({ data, error }): Published => {
+          if (error || !data) return empty;
           const rows = data.filter((r) => !SAMPLE_IDS.has(r.id) && r.host);
           addHosts(rows.map((r) => rowToHost(r.host)));
           rows.forEach((r) => registerPlace(r.place));
-          return rows.map(rowToExperience);
+          const live = new Map(data.filter((r) => SAMPLE_IDS.has(r.id)).map((r) => [r.id as string, liveFields(r)]));
+          return { extra: rows.map(rowToExperience), live };
         }),
-    ).catch(() => []);
+    ).catch(() => empty);
   }
   return extraCache;
+}
+
+/** חוויה לדוגמה אחת, עם הנתונים העדכניים מהמסד ברגע שהם מגיעים */
+export function useLiveSample(e: Experience) {
+  const [exp, setExp] = useState(e);
+  useEffect(() => {
+    let alive = true;
+    fetchPublished().then(({ live }) => alive && setExp(withLive(e, live)));
+    return () => {
+      alive = false;
+    };
+  }, [e]);
+  return exp;
 }
 
 /** כל החוויות: לדוגמה + שנוצרו באתר, לפי תאריך */
@@ -231,10 +263,12 @@ export function useAllExperiences() {
   const [list, setList] = useState<Experience[]>(sampleExperiences);
   useEffect(() => {
     let alive = true;
-    fetchPublishedExtra().then((extra) => {
-      if (!alive || extra.length === 0) return;
+    fetchPublished().then(({ extra, live }) => {
+      if (!alive || (extra.length === 0 && live.size === 0)) return;
       setList(
-        [...sampleExperiences, ...extra].sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start)),
+        [...sampleExperiences.map((e) => withLive(e, live)), ...extra].sort((a, b) =>
+          (a.date + a.start).localeCompare(b.date + b.start),
+        ),
       );
     });
     return () => {

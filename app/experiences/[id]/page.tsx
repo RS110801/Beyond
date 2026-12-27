@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import ExperienceView from "@/components/ExperienceView";
 import RemoteExperience from "@/components/RemoteExperience";
+import LiveSampleExperience from "@/components/LiveSampleExperience";
 import { experiences, getExperience } from "@/lib/data";
 
 export function generateStaticParams() {
@@ -22,5 +22,5 @@ export default async function ExperiencePage({ params }: { params: Promise<{ id:
   const e = getExperience(id);
   // חוויה שנוצרה באתר: נטענת מ-Supabase בדפדפן
   if (!e) return <RemoteExperience id={id} />;
-  return <ExperienceView e={e} />;
+  return <LiveSampleExperience e={e} />;
 }
